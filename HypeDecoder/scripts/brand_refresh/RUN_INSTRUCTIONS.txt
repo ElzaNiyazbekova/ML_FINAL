@@ -1,0 +1,48 @@
+BRAND REFRESH, NUMBERS 152–304
+Numbers refer to data/processed/all-brands.txt: 152 Kate Somerville, 304 Yves Saint Laurent.
+
+Run from HypeDecoder using .venv-scraper/bin/python.
+Install dependencies if needed:
+.venv-scraper/bin/python -m pip install playwright beautifulsoup4
+
+Example, Kate Somerville:
+.venv-scraper/bin/python scripts/brand_refresh/brand_152.py --fetch --delay 5
+
+One shared implementation, separate launcher for every brand.
+See commands.txt for all 153 brand commands.
+Run only one scraper at a time.
+
+Without --fetch the command only compares already captured records and does not access websites.
+--limit 5 limits page requests per brand for a test.
+--max-age-days 0 revisits previously captured product pages.
+--interactive adds an initial manual pause.
+The regular Chrome profile is not used.
+
+Targets are products already present in product_info.csv, not all store products.
+Existing official page matches are preferred. Otherwise Sephora /product/PID is used.
+Sephora may block requests. The scraper stops requesting a host after 403/429.
+Missing source, blocked access and ambiguous shade are UNVERIFIED, never UNCHANGED.
+The parser has not been validated on all 153 brands or every website.
+Different page structures and renamed products require review.
+
+To supply a verified official page for a specific product, create:
+data/processed/brand-refresh/targets.json
+Example:
+{"P123456": {"url": "https://brand.example/products/example", "same_product_verified": true}}
+Use actual product IDs and real verified product pages, not this example.
+A mapping confirms product identity only. It does not bypass shade/formula checks.
+
+Outputs:
+data/processed/brand-refresh/brand-NNN/products-updated.jsonl
+data/processed/brand-refresh/brand-NNN/summary.json
+data/processed/brand-refresh/products-all-brands.jsonl
+data/processed/brand-refresh/captures.json
+data/processed/brand-refresh/target-plan.jsonl
+
+Different declared ingredient lists update ingredients and preserve ingredients_historical_cell.
+Matching lists retain the original cell. Concentrations are not compared.
+Only an explicit matched shade or one non-color formula is used.
+Historical reviews remain stored. For changed declarations, use_historical_reviews_for_current_formula=false.
+This means exclude from current-formula analysis until version and date are checked, not fake reviews.
+SQLite view reviews_with_current_formula_status exposes the flags when the review database exists.
+No formula change date is inferred from two captures.

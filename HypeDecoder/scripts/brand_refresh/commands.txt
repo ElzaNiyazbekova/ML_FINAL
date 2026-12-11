@@ -1,0 +1,458 @@
+# 152 Kate Somerville
+.venv-scraper/bin/python scripts/brand_refresh/brand_152.py --fetch --delay 5
+
+# 153 KAYALI
+.venv-scraper/bin/python scripts/brand_refresh/brand_153.py --fetch --delay 5
+
+# 154 Kiehl's Since 1851
+.venv-scraper/bin/python scripts/brand_refresh/brand_154.py --fetch --delay 5
+
+# 155 KILIAN Paris
+.venv-scraper/bin/python scripts/brand_refresh/brand_155.py --fetch --delay 5
+
+# 156 Koh Gen Do
+.venv-scraper/bin/python scripts/brand_refresh/brand_156.py --fetch --delay 5
+
+# 157 Kopari
+.venv-scraper/bin/python scripts/brand_refresh/brand_157.py --fetch --delay 5
+
+# 158 KORA Organics
+.venv-scraper/bin/python scripts/brand_refresh/brand_158.py --fetch --delay 5
+
+# 159 KORRES
+.venv-scraper/bin/python scripts/brand_refresh/brand_159.py --fetch --delay 5
+
+# 160 Kosas
+.venv-scraper/bin/python scripts/brand_refresh/brand_160.py --fetch --delay 5
+
+# 161 Kulfi
+.venv-scraper/bin/python scripts/brand_refresh/brand_161.py --fetch --delay 5
+
+# 162 KVD Beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_162.py --fetch --delay 5
+
+# 163 Kérastase
+.venv-scraper/bin/python scripts/brand_refresh/brand_163.py --fetch --delay 5
+
+# 164 L'Occitane
+.venv-scraper/bin/python scripts/brand_refresh/brand_164.py --fetch --delay 5
+
+# 165 L'Oreal Professionnel
+.venv-scraper/bin/python scripts/brand_refresh/brand_165.py --fetch --delay 5
+
+# 166 La Mer
+.venv-scraper/bin/python scripts/brand_refresh/brand_166.py --fetch --delay 5
+
+# 167 Lancôme
+.venv-scraper/bin/python scripts/brand_refresh/brand_167.py --fetch --delay 5
+
+# 168 LANEIGE
+.venv-scraper/bin/python scripts/brand_refresh/brand_168.py --fetch --delay 5
+
+# 169 Laura Mercier
+.venv-scraper/bin/python scripts/brand_refresh/brand_169.py --fetch --delay 5
+
+# 170 LAWLESS
+.venv-scraper/bin/python scripts/brand_refresh/brand_170.py --fetch --delay 5
+
+# 171 lilah b.
+.venv-scraper/bin/python scripts/brand_refresh/brand_171.py --fetch --delay 5
+
+# 172 Lilly Lashes
+.venv-scraper/bin/python scripts/brand_refresh/brand_172.py --fetch --delay 5
+
+# 173 Living Proof
+.venv-scraper/bin/python scripts/brand_refresh/brand_173.py --fetch --delay 5
+
+# 174 LYS Beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_174.py --fetch --delay 5
+
+# 175 MACRENE actives
+.venv-scraper/bin/python scripts/brand_refresh/brand_175.py --fetch --delay 5
+
+# 176 Maison Louis Marie
+.venv-scraper/bin/python scripts/brand_refresh/brand_176.py --fetch --delay 5
+
+# 177 Maison Margiela
+.venv-scraper/bin/python scripts/brand_refresh/brand_177.py --fetch --delay 5
+
+# 178 MAKE UP FOR EVER
+.venv-scraper/bin/python scripts/brand_refresh/brand_178.py --fetch --delay 5
+
+# 179 MAKEUP BY MARIO
+.venv-scraper/bin/python scripts/brand_refresh/brand_179.py --fetch --delay 5
+
+# 180 MARA
+.venv-scraper/bin/python scripts/brand_refresh/brand_180.py --fetch --delay 5
+
+# 181 Marc Jacobs Fragrances
+.venv-scraper/bin/python scripts/brand_refresh/brand_181.py --fetch --delay 5
+
+# 182 Mario Badescu
+.venv-scraper/bin/python scripts/brand_refresh/brand_182.py --fetch --delay 5
+
+# 183 maude
+.venv-scraper/bin/python scripts/brand_refresh/brand_183.py --fetch --delay 5
+
+# 184 Melanin Haircare
+.venv-scraper/bin/python scripts/brand_refresh/brand_184.py --fetch --delay 5
+
+# 185 Melt Cosmetics
+.venv-scraper/bin/python scripts/brand_refresh/brand_185.py --fetch --delay 5
+
+# 186 MERIT
+.venv-scraper/bin/python scripts/brand_refresh/brand_186.py --fetch --delay 5
+
+# 187 MILK MAKEUP
+.venv-scraper/bin/python scripts/brand_refresh/brand_187.py --fetch --delay 5
+
+# 188 Mizani
+.venv-scraper/bin/python scripts/brand_refresh/brand_188.py --fetch --delay 5
+
+# 189 Montblanc
+.venv-scraper/bin/python scripts/brand_refresh/brand_189.py --fetch --delay 5
+
+# 190 Moon Juice
+.venv-scraper/bin/python scripts/brand_refresh/brand_190.py --fetch --delay 5
+
+# 191 Moroccanoil
+.venv-scraper/bin/python scripts/brand_refresh/brand_191.py --fetch --delay 5
+
+# 192 Mount Lai
+.venv-scraper/bin/python scripts/brand_refresh/brand_192.py --fetch --delay 5
+
+# 193 Mugler
+.venv-scraper/bin/python scripts/brand_refresh/brand_193.py --fetch --delay 5
+
+# 194 Murad
+.venv-scraper/bin/python scripts/brand_refresh/brand_194.py --fetch --delay 5
+
+# 195 NAILS INC.
+.venv-scraper/bin/python scripts/brand_refresh/brand_195.py --fetch --delay 5
+
+# 196 Narciso Rodriguez
+.venv-scraper/bin/python scripts/brand_refresh/brand_196.py --fetch --delay 5
+
+# 197 NARS
+.venv-scraper/bin/python scripts/brand_refresh/brand_197.py --fetch --delay 5
+
+# 198 Natasha Denona
+.venv-scraper/bin/python scripts/brand_refresh/brand_198.py --fetch --delay 5
+
+# 199 Naturally Serious
+.venv-scraper/bin/python scripts/brand_refresh/brand_199.py --fetch --delay 5
+
+# 200 NEST New York
+.venv-scraper/bin/python scripts/brand_refresh/brand_200.py --fetch --delay 5
+
+# 201 NUDESTIX
+.venv-scraper/bin/python scripts/brand_refresh/brand_201.py --fetch --delay 5
+
+# 202 NuFACE
+.venv-scraper/bin/python scripts/brand_refresh/brand_202.py --fetch --delay 5
+
+# 203 Nutrafol
+.venv-scraper/bin/python scripts/brand_refresh/brand_203.py --fetch --delay 5
+
+# 204 Nécessaire
+.venv-scraper/bin/python scripts/brand_refresh/brand_204.py --fetch --delay 5
+
+# 205 Olaplex
+.venv-scraper/bin/python scripts/brand_refresh/brand_205.py --fetch --delay 5
+
+# 206 OLEHENRIKSEN
+.venv-scraper/bin/python scripts/brand_refresh/brand_206.py --fetch --delay 5
+
+# 207 ONE/SIZE by Patrick Starrr
+.venv-scraper/bin/python scripts/brand_refresh/brand_207.py --fetch --delay 5
+
+# 208 Oribe
+.venv-scraper/bin/python scripts/brand_refresh/brand_208.py --fetch --delay 5
+
+# 209 Origins
+.venv-scraper/bin/python scripts/brand_refresh/brand_209.py --fetch --delay 5
+
+# 210 OTHERLAND
+.venv-scraper/bin/python scripts/brand_refresh/brand_210.py --fetch --delay 5
+
+# 211 OUAI
+.venv-scraper/bin/python scripts/brand_refresh/brand_211.py --fetch --delay 5
+
+# 212 Overose
+.venv-scraper/bin/python scripts/brand_refresh/brand_212.py --fetch --delay 5
+
+# 213 Paco Rabanne
+.venv-scraper/bin/python scripts/brand_refresh/brand_213.py --fetch --delay 5
+
+# 214 PAT McGRATH LABS
+.venv-scraper/bin/python scripts/brand_refresh/brand_214.py --fetch --delay 5
+
+# 215 PATRICK TA
+.venv-scraper/bin/python scripts/brand_refresh/brand_215.py --fetch --delay 5
+
+# 216 PATTERN by Tracee Ellis Ross
+.venv-scraper/bin/python scripts/brand_refresh/brand_216.py --fetch --delay 5
+
+# 217 Paula's Choice
+.venv-scraper/bin/python scripts/brand_refresh/brand_217.py --fetch --delay 5
+
+# 218 Peace Out
+.venv-scraper/bin/python scripts/brand_refresh/brand_218.py --fetch --delay 5
+
+# 219 Peter Thomas Roth
+.venv-scraper/bin/python scripts/brand_refresh/brand_219.py --fetch --delay 5
+
+# 220 philosophy
+.venv-scraper/bin/python scripts/brand_refresh/brand_220.py --fetch --delay 5
+
+# 221 PHLUR
+.venv-scraper/bin/python scripts/brand_refresh/brand_221.py --fetch --delay 5
+
+# 222 PMD
+.venv-scraper/bin/python scripts/brand_refresh/brand_222.py --fetch --delay 5
+
+# 223 Prada
+.venv-scraper/bin/python scripts/brand_refresh/brand_223.py --fetch --delay 5
+
+# 224 Prima
+.venv-scraper/bin/python scripts/brand_refresh/brand_224.py --fetch --delay 5
+
+# 225 PROVEN Skincare
+.venv-scraper/bin/python scripts/brand_refresh/brand_225.py --fetch --delay 5
+
+# 226 Pureology
+.venv-scraper/bin/python scripts/brand_refresh/brand_226.py --fetch --delay 5
+
+# 227 Rahua
+.venv-scraper/bin/python scripts/brand_refresh/brand_227.py --fetch --delay 5
+
+# 228 Ralph Lauren
+.venv-scraper/bin/python scripts/brand_refresh/brand_228.py --fetch --delay 5
+
+# 229 RANAVAT
+.venv-scraper/bin/python scripts/brand_refresh/brand_229.py --fetch --delay 5
+
+# 230 Rare Beauty by Selena Gomez
+.venv-scraper/bin/python scripts/brand_refresh/brand_230.py --fetch --delay 5
+
+# 231 REFY
+.venv-scraper/bin/python scripts/brand_refresh/brand_231.py --fetch --delay 5
+
+# 232 REN Clean Skincare
+.venv-scraper/bin/python scripts/brand_refresh/brand_232.py --fetch --delay 5
+
+# 233 RIES
+.venv-scraper/bin/python scripts/brand_refresh/brand_233.py --fetch --delay 5
+
+# 234 rms beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_234.py --fetch --delay 5
+
+# 235 ROSE INC
+.venv-scraper/bin/python scripts/brand_refresh/brand_235.py --fetch --delay 5
+
+# 236 ROSE Ingleton MD
+.venv-scraper/bin/python scripts/brand_refresh/brand_236.py --fetch --delay 5
+
+# 237 Rosebud Perfume Co.
+.venv-scraper/bin/python scripts/brand_refresh/brand_237.py --fetch --delay 5
+
+# 238 Rossano Ferretti Parma
+.venv-scraper/bin/python scripts/brand_refresh/brand_238.py --fetch --delay 5
+
+# 239 Saie
+.venv-scraper/bin/python scripts/brand_refresh/brand_239.py --fetch --delay 5
+
+# 240 Saint Jane Beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_240.py --fetch --delay 5
+
+# 241 SEPHORA COLLECTION
+.venv-scraper/bin/python scripts/brand_refresh/brand_241.py --fetch --delay 5
+
+# 242 Sephora Favorites
+.venv-scraper/bin/python scripts/brand_refresh/brand_242.py --fetch --delay 5
+
+# 243 Shani Darden Skin Care
+.venv-scraper/bin/python scripts/brand_refresh/brand_243.py --fetch --delay 5
+
+# 244 Shiseido
+.venv-scraper/bin/python scripts/brand_refresh/brand_244.py --fetch --delay 5
+
+# 245 shu uemura
+.venv-scraper/bin/python scripts/brand_refresh/brand_245.py --fetch --delay 5
+
+# 246 SIMIHAZE BEAUTY
+.venv-scraper/bin/python scripts/brand_refresh/brand_246.py --fetch --delay 5
+
+# 247 SK-II
+.venv-scraper/bin/python scripts/brand_refresh/brand_247.py --fetch --delay 5
+
+# 248 Skin Laundry
+.venv-scraper/bin/python scripts/brand_refresh/brand_248.py --fetch --delay 5
+
+# 249 Skinfix
+.venv-scraper/bin/python scripts/brand_refresh/brand_249.py --fetch --delay 5
+
+# 250 SKYLAR
+.venv-scraper/bin/python scripts/brand_refresh/brand_250.py --fetch --delay 5
+
+# 251 Slip
+.venv-scraper/bin/python scripts/brand_refresh/brand_251.py --fetch --delay 5
+
+# 252 Smashbox
+.venv-scraper/bin/python scripts/brand_refresh/brand_252.py --fetch --delay 5
+
+# 253 SOBEL SKIN Rx
+.venv-scraper/bin/python scripts/brand_refresh/brand_253.py --fetch --delay 5
+
+# 254 Sol de Janeiro
+.venv-scraper/bin/python scripts/brand_refresh/brand_254.py --fetch --delay 5
+
+# 255 Soleil Toujours
+.venv-scraper/bin/python scripts/brand_refresh/brand_255.py --fetch --delay 5
+
+# 256 St. Tropez
+.venv-scraper/bin/python scripts/brand_refresh/brand_256.py --fetch --delay 5
+
+# 257 stila
+.venv-scraper/bin/python scripts/brand_refresh/brand_257.py --fetch --delay 5
+
+# 258 StriVectin
+.venv-scraper/bin/python scripts/brand_refresh/brand_258.py --fetch --delay 5
+
+# 259 Sulwhasoo
+.venv-scraper/bin/python scripts/brand_refresh/brand_259.py --fetch --delay 5
+
+# 260 Summer Fridays
+.venv-scraper/bin/python scripts/brand_refresh/brand_260.py --fetch --delay 5
+
+# 261 SUNDAY II SUNDAY
+.venv-scraper/bin/python scripts/brand_refresh/brand_261.py --fetch --delay 5
+
+# 262 Sunday Riley
+.venv-scraper/bin/python scripts/brand_refresh/brand_262.py --fetch --delay 5
+
+# 263 Supergoop!
+.venv-scraper/bin/python scripts/brand_refresh/brand_263.py --fetch --delay 5
+
+# 264 Susteau
+.venv-scraper/bin/python scripts/brand_refresh/brand_264.py --fetch --delay 5
+
+# 265 T3
+.venv-scraper/bin/python scripts/brand_refresh/brand_265.py --fetch --delay 5
+
+# 266 TAN-LUXE
+.venv-scraper/bin/python scripts/brand_refresh/brand_266.py --fetch --delay 5
+
+# 267 tarte
+.venv-scraper/bin/python scripts/brand_refresh/brand_267.py --fetch --delay 5
+
+# 268 Tata Harper
+.venv-scraper/bin/python scripts/brand_refresh/brand_268.py --fetch --delay 5
+
+# 269 Tatcha
+.venv-scraper/bin/python scripts/brand_refresh/brand_269.py --fetch --delay 5
+
+# 270 The 7 Virtues
+.venv-scraper/bin/python scripts/brand_refresh/brand_270.py --fetch --delay 5
+
+# 271 The INKEY List
+.venv-scraper/bin/python scripts/brand_refresh/brand_271.py --fetch --delay 5
+
+# 272 The Maker
+.venv-scraper/bin/python scripts/brand_refresh/brand_272.py --fetch --delay 5
+
+# 273 The Nue Co.
+.venv-scraper/bin/python scripts/brand_refresh/brand_273.py --fetch --delay 5
+
+# 274 The Ordinary
+.venv-scraper/bin/python scripts/brand_refresh/brand_274.py --fetch --delay 5
+
+# 275 The Original MakeUp Eraser
+.venv-scraper/bin/python scripts/brand_refresh/brand_275.py --fetch --delay 5
+
+# 276 The Outset
+.venv-scraper/bin/python scripts/brand_refresh/brand_276.py --fetch --delay 5
+
+# 277 The Phluid Project
+.venv-scraper/bin/python scripts/brand_refresh/brand_277.py --fetch --delay 5
+
+# 278 TOCCA
+.venv-scraper/bin/python scripts/brand_refresh/brand_278.py --fetch --delay 5
+
+# 279 TOM FORD
+.venv-scraper/bin/python scripts/brand_refresh/brand_279.py --fetch --delay 5
+
+# 280 Too Faced
+.venv-scraper/bin/python scripts/brand_refresh/brand_280.py --fetch --delay 5
+
+# 281 Topicals
+.venv-scraper/bin/python scripts/brand_refresh/brand_281.py --fetch --delay 5
+
+# 282 Touchland
+.venv-scraper/bin/python scripts/brand_refresh/brand_282.py --fetch --delay 5
+
+# 283 Tower 28 Beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_283.py --fetch --delay 5
+
+# 284 TULA Skincare
+.venv-scraper/bin/python scripts/brand_refresh/brand_284.py --fetch --delay 5
+
+# 285 TWEEZERMAN
+.venv-scraper/bin/python scripts/brand_refresh/brand_285.py --fetch --delay 5
+
+# 286 Urban Decay
+.venv-scraper/bin/python scripts/brand_refresh/brand_286.py --fetch --delay 5
+
+# 287 Valentino
+.venv-scraper/bin/python scripts/brand_refresh/brand_287.py --fetch --delay 5
+
+# 288 Vegamour
+.venv-scraper/bin/python scripts/brand_refresh/brand_288.py --fetch --delay 5
+
+# 289 Velour Lashes
+.venv-scraper/bin/python scripts/brand_refresh/brand_289.py --fetch --delay 5
+
+# 290 Verb
+.venv-scraper/bin/python scripts/brand_refresh/brand_290.py --fetch --delay 5
+
+# 291 Versace
+.venv-scraper/bin/python scripts/brand_refresh/brand_291.py --fetch --delay 5
+
+# 292 Viktor&Rolf
+.venv-scraper/bin/python scripts/brand_refresh/brand_292.py --fetch --delay 5
+
+# 293 Violet Voss
+.venv-scraper/bin/python scripts/brand_refresh/brand_293.py --fetch --delay 5
+
+# 294 Viori
+.venv-scraper/bin/python scripts/brand_refresh/brand_294.py --fetch --delay 5
+
+# 295 Virtue
+.venv-scraper/bin/python scripts/brand_refresh/brand_295.py --fetch --delay 5
+
+# 296 Viseart
+.venv-scraper/bin/python scripts/brand_refresh/brand_296.py --fetch --delay 5
+
+# 297 VOLUSPA
+.venv-scraper/bin/python scripts/brand_refresh/brand_297.py --fetch --delay 5
+
+# 298 Wander Beauty
+.venv-scraper/bin/python scripts/brand_refresh/brand_298.py --fetch --delay 5
+
+# 299 WASO
+.venv-scraper/bin/python scripts/brand_refresh/brand_299.py --fetch --delay 5
+
+# 300 Westman Atelier
+.venv-scraper/bin/python scripts/brand_refresh/brand_300.py --fetch --delay 5
+
+# 301 Wishful
+.venv-scraper/bin/python scripts/brand_refresh/brand_301.py --fetch --delay 5
+
+# 302 World of Chris Collins
+.venv-scraper/bin/python scripts/brand_refresh/brand_302.py --fetch --delay 5
+
+# 303 Youth To The People
+.venv-scraper/bin/python scripts/brand_refresh/brand_303.py --fetch --delay 5
+
+# 304 Yves Saint Laurent
+.venv-scraper/bin/python scripts/brand_refresh/brand_304.py --fetch --delay 5

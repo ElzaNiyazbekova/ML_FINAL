@@ -1,0 +1,920 @@
+[
+  {
+    "number": 152,
+    "brand": "Kate Somerville",
+    "script": "scripts/brand_refresh/brand_152.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_152.py --fetch --delay 5"
+  },
+  {
+    "number": 153,
+    "brand": "KAYALI",
+    "script": "scripts/brand_refresh/brand_153.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_153.py --fetch --delay 5"
+  },
+  {
+    "number": 154,
+    "brand": "Kiehl's Since 1851",
+    "script": "scripts/brand_refresh/brand_154.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_154.py --fetch --delay 5"
+  },
+  {
+    "number": 155,
+    "brand": "KILIAN Paris",
+    "script": "scripts/brand_refresh/brand_155.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_155.py --fetch --delay 5"
+  },
+  {
+    "number": 156,
+    "brand": "Koh Gen Do",
+    "script": "scripts/brand_refresh/brand_156.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_156.py --fetch --delay 5"
+  },
+  {
+    "number": 157,
+    "brand": "Kopari",
+    "script": "scripts/brand_refresh/brand_157.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_157.py --fetch --delay 5"
+  },
+  {
+    "number": 158,
+    "brand": "KORA Organics",
+    "script": "scripts/brand_refresh/brand_158.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_158.py --fetch --delay 5"
+  },
+  {
+    "number": 159,
+    "brand": "KORRES",
+    "script": "scripts/brand_refresh/brand_159.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_159.py --fetch --delay 5"
+  },
+  {
+    "number": 160,
+    "brand": "Kosas",
+    "script": "scripts/brand_refresh/brand_160.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_160.py --fetch --delay 5"
+  },
+  {
+    "number": 161,
+    "brand": "Kulfi",
+    "script": "scripts/brand_refresh/brand_161.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_161.py --fetch --delay 5"
+  },
+  {
+    "number": 162,
+    "brand": "KVD Beauty",
+    "script": "scripts/brand_refresh/brand_162.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_162.py --fetch --delay 5"
+  },
+  {
+    "number": 163,
+    "brand": "Kérastase",
+    "script": "scripts/brand_refresh/brand_163.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_163.py --fetch --delay 5"
+  },
+  {
+    "number": 164,
+    "brand": "L'Occitane",
+    "script": "scripts/brand_refresh/brand_164.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_164.py --fetch --delay 5"
+  },
+  {
+    "number": 165,
+    "brand": "L'Oreal Professionnel",
+    "script": "scripts/brand_refresh/brand_165.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_165.py --fetch --delay 5"
+  },
+  {
+    "number": 166,
+    "brand": "La Mer",
+    "script": "scripts/brand_refresh/brand_166.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_166.py --fetch --delay 5"
+  },
+  {
+    "number": 167,
+    "brand": "Lancôme",
+    "script": "scripts/brand_refresh/brand_167.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_167.py --fetch --delay 5"
+  },
+  {
+    "number": 168,
+    "brand": "LANEIGE",
+    "script": "scripts/brand_refresh/brand_168.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_168.py --fetch --delay 5"
+  },
+  {
+    "number": 169,
+    "brand": "Laura Mercier",
+    "script": "scripts/brand_refresh/brand_169.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_169.py --fetch --delay 5"
+  },
+  {
+    "number": 170,
+    "brand": "LAWLESS",
+    "script": "scripts/brand_refresh/brand_170.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_170.py --fetch --delay 5"
+  },
+  {
+    "number": 171,
+    "brand": "lilah b.",
+    "script": "scripts/brand_refresh/brand_171.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_171.py --fetch --delay 5"
+  },
+  {
+    "number": 172,
+    "brand": "Lilly Lashes",
+    "script": "scripts/brand_refresh/brand_172.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_172.py --fetch --delay 5"
+  },
+  {
+    "number": 173,
+    "brand": "Living Proof",
+    "script": "scripts/brand_refresh/brand_173.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_173.py --fetch --delay 5"
+  },
+  {
+    "number": 174,
+    "brand": "LYS Beauty",
+    "script": "scripts/brand_refresh/brand_174.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_174.py --fetch --delay 5"
+  },
+  {
+    "number": 175,
+    "brand": "MACRENE actives",
+    "script": "scripts/brand_refresh/brand_175.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_175.py --fetch --delay 5"
+  },
+  {
+    "number": 176,
+    "brand": "Maison Louis Marie",
+    "script": "scripts/brand_refresh/brand_176.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_176.py --fetch --delay 5"
+  },
+  {
+    "number": 177,
+    "brand": "Maison Margiela",
+    "script": "scripts/brand_refresh/brand_177.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_177.py --fetch --delay 5"
+  },
+  {
+    "number": 178,
+    "brand": "MAKE UP FOR EVER",
+    "script": "scripts/brand_refresh/brand_178.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_178.py --fetch --delay 5"
+  },
+  {
+    "number": 179,
+    "brand": "MAKEUP BY MARIO",
+    "script": "scripts/brand_refresh/brand_179.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_179.py --fetch --delay 5"
+  },
+  {
+    "number": 180,
+    "brand": "MARA",
+    "script": "scripts/brand_refresh/brand_180.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_180.py --fetch --delay 5"
+  },
+  {
+    "number": 181,
+    "brand": "Marc Jacobs Fragrances",
+    "script": "scripts/brand_refresh/brand_181.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_181.py --fetch --delay 5"
+  },
+  {
+    "number": 182,
+    "brand": "Mario Badescu",
+    "script": "scripts/brand_refresh/brand_182.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_182.py --fetch --delay 5"
+  },
+  {
+    "number": 183,
+    "brand": "maude",
+    "script": "scripts/brand_refresh/brand_183.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_183.py --fetch --delay 5"
+  },
+  {
+    "number": 184,
+    "brand": "Melanin Haircare",
+    "script": "scripts/brand_refresh/brand_184.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_184.py --fetch --delay 5"
+  },
+  {
+    "number": 185,
+    "brand": "Melt Cosmetics",
+    "script": "scripts/brand_refresh/brand_185.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_185.py --fetch --delay 5"
+  },
+  {
+    "number": 186,
+    "brand": "MERIT",
+    "script": "scripts/brand_refresh/brand_186.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_186.py --fetch --delay 5"
+  },
+  {
+    "number": 187,
+    "brand": "MILK MAKEUP",
+    "script": "scripts/brand_refresh/brand_187.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_187.py --fetch --delay 5"
+  },
+  {
+    "number": 188,
+    "brand": "Mizani",
+    "script": "scripts/brand_refresh/brand_188.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_188.py --fetch --delay 5"
+  },
+  {
+    "number": 189,
+    "brand": "Montblanc",
+    "script": "scripts/brand_refresh/brand_189.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_189.py --fetch --delay 5"
+  },
+  {
+    "number": 190,
+    "brand": "Moon Juice",
+    "script": "scripts/brand_refresh/brand_190.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_190.py --fetch --delay 5"
+  },
+  {
+    "number": 191,
+    "brand": "Moroccanoil",
+    "script": "scripts/brand_refresh/brand_191.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_191.py --fetch --delay 5"
+  },
+  {
+    "number": 192,
+    "brand": "Mount Lai",
+    "script": "scripts/brand_refresh/brand_192.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_192.py --fetch --delay 5"
+  },
+  {
+    "number": 193,
+    "brand": "Mugler",
+    "script": "scripts/brand_refresh/brand_193.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_193.py --fetch --delay 5"
+  },
+  {
+    "number": 194,
+    "brand": "Murad",
+    "script": "scripts/brand_refresh/brand_194.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_194.py --fetch --delay 5"
+  },
+  {
+    "number": 195,
+    "brand": "NAILS INC.",
+    "script": "scripts/brand_refresh/brand_195.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_195.py --fetch --delay 5"
+  },
+  {
+    "number": 196,
+    "brand": "Narciso Rodriguez",
+    "script": "scripts/brand_refresh/brand_196.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_196.py --fetch --delay 5"
+  },
+  {
+    "number": 197,
+    "brand": "NARS",
+    "script": "scripts/brand_refresh/brand_197.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_197.py --fetch --delay 5"
+  },
+  {
+    "number": 198,
+    "brand": "Natasha Denona",
+    "script": "scripts/brand_refresh/brand_198.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_198.py --fetch --delay 5"
+  },
+  {
+    "number": 199,
+    "brand": "Naturally Serious",
+    "script": "scripts/brand_refresh/brand_199.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_199.py --fetch --delay 5"
+  },
+  {
+    "number": 200,
+    "brand": "NEST New York",
+    "script": "scripts/brand_refresh/brand_200.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_200.py --fetch --delay 5"
+  },
+  {
+    "number": 201,
+    "brand": "NUDESTIX",
+    "script": "scripts/brand_refresh/brand_201.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_201.py --fetch --delay 5"
+  },
+  {
+    "number": 202,
+    "brand": "NuFACE",
+    "script": "scripts/brand_refresh/brand_202.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_202.py --fetch --delay 5"
+  },
+  {
+    "number": 203,
+    "brand": "Nutrafol",
+    "script": "scripts/brand_refresh/brand_203.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_203.py --fetch --delay 5"
+  },
+  {
+    "number": 204,
+    "brand": "Nécessaire",
+    "script": "scripts/brand_refresh/brand_204.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_204.py --fetch --delay 5"
+  },
+  {
+    "number": 205,
+    "brand": "Olaplex",
+    "script": "scripts/brand_refresh/brand_205.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_205.py --fetch --delay 5"
+  },
+  {
+    "number": 206,
+    "brand": "OLEHENRIKSEN",
+    "script": "scripts/brand_refresh/brand_206.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_206.py --fetch --delay 5"
+  },
+  {
+    "number": 207,
+    "brand": "ONE/SIZE by Patrick Starrr",
+    "script": "scripts/brand_refresh/brand_207.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_207.py --fetch --delay 5"
+  },
+  {
+    "number": 208,
+    "brand": "Oribe",
+    "script": "scripts/brand_refresh/brand_208.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_208.py --fetch --delay 5"
+  },
+  {
+    "number": 209,
+    "brand": "Origins",
+    "script": "scripts/brand_refresh/brand_209.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_209.py --fetch --delay 5"
+  },
+  {
+    "number": 210,
+    "brand": "OTHERLAND",
+    "script": "scripts/brand_refresh/brand_210.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_210.py --fetch --delay 5"
+  },
+  {
+    "number": 211,
+    "brand": "OUAI",
+    "script": "scripts/brand_refresh/brand_211.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_211.py --fetch --delay 5"
+  },
+  {
+    "number": 212,
+    "brand": "Overose",
+    "script": "scripts/brand_refresh/brand_212.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_212.py --fetch --delay 5"
+  },
+  {
+    "number": 213,
+    "brand": "Paco Rabanne",
+    "script": "scripts/brand_refresh/brand_213.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_213.py --fetch --delay 5"
+  },
+  {
+    "number": 214,
+    "brand": "PAT McGRATH LABS",
+    "script": "scripts/brand_refresh/brand_214.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_214.py --fetch --delay 5"
+  },
+  {
+    "number": 215,
+    "brand": "PATRICK TA",
+    "script": "scripts/brand_refresh/brand_215.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_215.py --fetch --delay 5"
+  },
+  {
+    "number": 216,
+    "brand": "PATTERN by Tracee Ellis Ross",
+    "script": "scripts/brand_refresh/brand_216.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_216.py --fetch --delay 5"
+  },
+  {
+    "number": 217,
+    "brand": "Paula's Choice",
+    "script": "scripts/brand_refresh/brand_217.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_217.py --fetch --delay 5"
+  },
+  {
+    "number": 218,
+    "brand": "Peace Out",
+    "script": "scripts/brand_refresh/brand_218.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_218.py --fetch --delay 5"
+  },
+  {
+    "number": 219,
+    "brand": "Peter Thomas Roth",
+    "script": "scripts/brand_refresh/brand_219.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_219.py --fetch --delay 5"
+  },
+  {
+    "number": 220,
+    "brand": "philosophy",
+    "script": "scripts/brand_refresh/brand_220.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_220.py --fetch --delay 5"
+  },
+  {
+    "number": 221,
+    "brand": "PHLUR",
+    "script": "scripts/brand_refresh/brand_221.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_221.py --fetch --delay 5"
+  },
+  {
+    "number": 222,
+    "brand": "PMD",
+    "script": "scripts/brand_refresh/brand_222.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_222.py --fetch --delay 5"
+  },
+  {
+    "number": 223,
+    "brand": "Prada",
+    "script": "scripts/brand_refresh/brand_223.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_223.py --fetch --delay 5"
+  },
+  {
+    "number": 224,
+    "brand": "Prima",
+    "script": "scripts/brand_refresh/brand_224.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_224.py --fetch --delay 5"
+  },
+  {
+    "number": 225,
+    "brand": "PROVEN Skincare",
+    "script": "scripts/brand_refresh/brand_225.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_225.py --fetch --delay 5"
+  },
+  {
+    "number": 226,
+    "brand": "Pureology",
+    "script": "scripts/brand_refresh/brand_226.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_226.py --fetch --delay 5"
+  },
+  {
+    "number": 227,
+    "brand": "Rahua",
+    "script": "scripts/brand_refresh/brand_227.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_227.py --fetch --delay 5"
+  },
+  {
+    "number": 228,
+    "brand": "Ralph Lauren",
+    "script": "scripts/brand_refresh/brand_228.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_228.py --fetch --delay 5"
+  },
+  {
+    "number": 229,
+    "brand": "RANAVAT",
+    "script": "scripts/brand_refresh/brand_229.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_229.py --fetch --delay 5"
+  },
+  {
+    "number": 230,
+    "brand": "Rare Beauty by Selena Gomez",
+    "script": "scripts/brand_refresh/brand_230.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_230.py --fetch --delay 5"
+  },
+  {
+    "number": 231,
+    "brand": "REFY",
+    "script": "scripts/brand_refresh/brand_231.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_231.py --fetch --delay 5"
+  },
+  {
+    "number": 232,
+    "brand": "REN Clean Skincare",
+    "script": "scripts/brand_refresh/brand_232.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_232.py --fetch --delay 5"
+  },
+  {
+    "number": 233,
+    "brand": "RIES",
+    "script": "scripts/brand_refresh/brand_233.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_233.py --fetch --delay 5"
+  },
+  {
+    "number": 234,
+    "brand": "rms beauty",
+    "script": "scripts/brand_refresh/brand_234.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_234.py --fetch --delay 5"
+  },
+  {
+    "number": 235,
+    "brand": "ROSE INC",
+    "script": "scripts/brand_refresh/brand_235.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_235.py --fetch --delay 5"
+  },
+  {
+    "number": 236,
+    "brand": "ROSE Ingleton MD",
+    "script": "scripts/brand_refresh/brand_236.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_236.py --fetch --delay 5"
+  },
+  {
+    "number": 237,
+    "brand": "Rosebud Perfume Co.",
+    "script": "scripts/brand_refresh/brand_237.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_237.py --fetch --delay 5"
+  },
+  {
+    "number": 238,
+    "brand": "Rossano Ferretti Parma",
+    "script": "scripts/brand_refresh/brand_238.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_238.py --fetch --delay 5"
+  },
+  {
+    "number": 239,
+    "brand": "Saie",
+    "script": "scripts/brand_refresh/brand_239.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_239.py --fetch --delay 5"
+  },
+  {
+    "number": 240,
+    "brand": "Saint Jane Beauty",
+    "script": "scripts/brand_refresh/brand_240.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_240.py --fetch --delay 5"
+  },
+  {
+    "number": 241,
+    "brand": "SEPHORA COLLECTION",
+    "script": "scripts/brand_refresh/brand_241.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_241.py --fetch --delay 5"
+  },
+  {
+    "number": 242,
+    "brand": "Sephora Favorites",
+    "script": "scripts/brand_refresh/brand_242.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_242.py --fetch --delay 5"
+  },
+  {
+    "number": 243,
+    "brand": "Shani Darden Skin Care",
+    "script": "scripts/brand_refresh/brand_243.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_243.py --fetch --delay 5"
+  },
+  {
+    "number": 244,
+    "brand": "Shiseido",
+    "script": "scripts/brand_refresh/brand_244.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_244.py --fetch --delay 5"
+  },
+  {
+    "number": 245,
+    "brand": "shu uemura",
+    "script": "scripts/brand_refresh/brand_245.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_245.py --fetch --delay 5"
+  },
+  {
+    "number": 246,
+    "brand": "SIMIHAZE BEAUTY",
+    "script": "scripts/brand_refresh/brand_246.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_246.py --fetch --delay 5"
+  },
+  {
+    "number": 247,
+    "brand": "SK-II",
+    "script": "scripts/brand_refresh/brand_247.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_247.py --fetch --delay 5"
+  },
+  {
+    "number": 248,
+    "brand": "Skin Laundry",
+    "script": "scripts/brand_refresh/brand_248.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_248.py --fetch --delay 5"
+  },
+  {
+    "number": 249,
+    "brand": "Skinfix",
+    "script": "scripts/brand_refresh/brand_249.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_249.py --fetch --delay 5"
+  },
+  {
+    "number": 250,
+    "brand": "SKYLAR",
+    "script": "scripts/brand_refresh/brand_250.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_250.py --fetch --delay 5"
+  },
+  {
+    "number": 251,
+    "brand": "Slip",
+    "script": "scripts/brand_refresh/brand_251.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_251.py --fetch --delay 5"
+  },
+  {
+    "number": 252,
+    "brand": "Smashbox",
+    "script": "scripts/brand_refresh/brand_252.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_252.py --fetch --delay 5"
+  },
+  {
+    "number": 253,
+    "brand": "SOBEL SKIN Rx",
+    "script": "scripts/brand_refresh/brand_253.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_253.py --fetch --delay 5"
+  },
+  {
+    "number": 254,
+    "brand": "Sol de Janeiro",
+    "script": "scripts/brand_refresh/brand_254.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_254.py --fetch --delay 5"
+  },
+  {
+    "number": 255,
+    "brand": "Soleil Toujours",
+    "script": "scripts/brand_refresh/brand_255.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_255.py --fetch --delay 5"
+  },
+  {
+    "number": 256,
+    "brand": "St. Tropez",
+    "script": "scripts/brand_refresh/brand_256.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_256.py --fetch --delay 5"
+  },
+  {
+    "number": 257,
+    "brand": "stila",
+    "script": "scripts/brand_refresh/brand_257.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_257.py --fetch --delay 5"
+  },
+  {
+    "number": 258,
+    "brand": "StriVectin",
+    "script": "scripts/brand_refresh/brand_258.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_258.py --fetch --delay 5"
+  },
+  {
+    "number": 259,
+    "brand": "Sulwhasoo",
+    "script": "scripts/brand_refresh/brand_259.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_259.py --fetch --delay 5"
+  },
+  {
+    "number": 260,
+    "brand": "Summer Fridays",
+    "script": "scripts/brand_refresh/brand_260.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_260.py --fetch --delay 5"
+  },
+  {
+    "number": 261,
+    "brand": "SUNDAY II SUNDAY",
+    "script": "scripts/brand_refresh/brand_261.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_261.py --fetch --delay 5"
+  },
+  {
+    "number": 262,
+    "brand": "Sunday Riley",
+    "script": "scripts/brand_refresh/brand_262.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_262.py --fetch --delay 5"
+  },
+  {
+    "number": 263,
+    "brand": "Supergoop!",
+    "script": "scripts/brand_refresh/brand_263.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_263.py --fetch --delay 5"
+  },
+  {
+    "number": 264,
+    "brand": "Susteau",
+    "script": "scripts/brand_refresh/brand_264.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_264.py --fetch --delay 5"
+  },
+  {
+    "number": 265,
+    "brand": "T3",
+    "script": "scripts/brand_refresh/brand_265.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_265.py --fetch --delay 5"
+  },
+  {
+    "number": 266,
+    "brand": "TAN-LUXE",
+    "script": "scripts/brand_refresh/brand_266.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_266.py --fetch --delay 5"
+  },
+  {
+    "number": 267,
+    "brand": "tarte",
+    "script": "scripts/brand_refresh/brand_267.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_267.py --fetch --delay 5"
+  },
+  {
+    "number": 268,
+    "brand": "Tata Harper",
+    "script": "scripts/brand_refresh/brand_268.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_268.py --fetch --delay 5"
+  },
+  {
+    "number": 269,
+    "brand": "Tatcha",
+    "script": "scripts/brand_refresh/brand_269.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_269.py --fetch --delay 5"
+  },
+  {
+    "number": 270,
+    "brand": "The 7 Virtues",
+    "script": "scripts/brand_refresh/brand_270.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_270.py --fetch --delay 5"
+  },
+  {
+    "number": 271,
+    "brand": "The INKEY List",
+    "script": "scripts/brand_refresh/brand_271.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_271.py --fetch --delay 5"
+  },
+  {
+    "number": 272,
+    "brand": "The Maker",
+    "script": "scripts/brand_refresh/brand_272.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_272.py --fetch --delay 5"
+  },
+  {
+    "number": 273,
+    "brand": "The Nue Co.",
+    "script": "scripts/brand_refresh/brand_273.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_273.py --fetch --delay 5"
+  },
+  {
+    "number": 274,
+    "brand": "The Ordinary",
+    "script": "scripts/brand_refresh/brand_274.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_274.py --fetch --delay 5"
+  },
+  {
+    "number": 275,
+    "brand": "The Original MakeUp Eraser",
+    "script": "scripts/brand_refresh/brand_275.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_275.py --fetch --delay 5"
+  },
+  {
+    "number": 276,
+    "brand": "The Outset",
+    "script": "scripts/brand_refresh/brand_276.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_276.py --fetch --delay 5"
+  },
+  {
+    "number": 277,
+    "brand": "The Phluid Project",
+    "script": "scripts/brand_refresh/brand_277.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_277.py --fetch --delay 5"
+  },
+  {
+    "number": 278,
+    "brand": "TOCCA",
+    "script": "scripts/brand_refresh/brand_278.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_278.py --fetch --delay 5"
+  },
+  {
+    "number": 279,
+    "brand": "TOM FORD",
+    "script": "scripts/brand_refresh/brand_279.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_279.py --fetch --delay 5"
+  },
+  {
+    "number": 280,
+    "brand": "Too Faced",
+    "script": "scripts/brand_refresh/brand_280.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_280.py --fetch --delay 5"
+  },
+  {
+    "number": 281,
+    "brand": "Topicals",
+    "script": "scripts/brand_refresh/brand_281.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_281.py --fetch --delay 5"
+  },
+  {
+    "number": 282,
+    "brand": "Touchland",
+    "script": "scripts/brand_refresh/brand_282.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_282.py --fetch --delay 5"
+  },
+  {
+    "number": 283,
+    "brand": "Tower 28 Beauty",
+    "script": "scripts/brand_refresh/brand_283.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_283.py --fetch --delay 5"
+  },
+  {
+    "number": 284,
+    "brand": "TULA Skincare",
+    "script": "scripts/brand_refresh/brand_284.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_284.py --fetch --delay 5"
+  },
+  {
+    "number": 285,
+    "brand": "TWEEZERMAN",
+    "script": "scripts/brand_refresh/brand_285.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_285.py --fetch --delay 5"
+  },
+  {
+    "number": 286,
+    "brand": "Urban Decay",
+    "script": "scripts/brand_refresh/brand_286.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_286.py --fetch --delay 5"
+  },
+  {
+    "number": 287,
+    "brand": "Valentino",
+    "script": "scripts/brand_refresh/brand_287.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_287.py --fetch --delay 5"
+  },
+  {
+    "number": 288,
+    "brand": "Vegamour",
+    "script": "scripts/brand_refresh/brand_288.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_288.py --fetch --delay 5"
+  },
+  {
+    "number": 289,
+    "brand": "Velour Lashes",
+    "script": "scripts/brand_refresh/brand_289.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_289.py --fetch --delay 5"
+  },
+  {
+    "number": 290,
+    "brand": "Verb",
+    "script": "scripts/brand_refresh/brand_290.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_290.py --fetch --delay 5"
+  },
+  {
+    "number": 291,
+    "brand": "Versace",
+    "script": "scripts/brand_refresh/brand_291.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_291.py --fetch --delay 5"
+  },
+  {
+    "number": 292,
+    "brand": "Viktor&Rolf",
+    "script": "scripts/brand_refresh/brand_292.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_292.py --fetch --delay 5"
+  },
+  {
+    "number": 293,
+    "brand": "Violet Voss",
+    "script": "scripts/brand_refresh/brand_293.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_293.py --fetch --delay 5"
+  },
+  {
+    "number": 294,
+    "brand": "Viori",
+    "script": "scripts/brand_refresh/brand_294.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_294.py --fetch --delay 5"
+  },
+  {
+    "number": 295,
+    "brand": "Virtue",
+    "script": "scripts/brand_refresh/brand_295.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_295.py --fetch --delay 5"
+  },
+  {
+    "number": 296,
+    "brand": "Viseart",
+    "script": "scripts/brand_refresh/brand_296.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_296.py --fetch --delay 5"
+  },
+  {
+    "number": 297,
+    "brand": "VOLUSPA",
+    "script": "scripts/brand_refresh/brand_297.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_297.py --fetch --delay 5"
+  },
+  {
+    "number": 298,
+    "brand": "Wander Beauty",
+    "script": "scripts/brand_refresh/brand_298.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_298.py --fetch --delay 5"
+  },
+  {
+    "number": 299,
+    "brand": "WASO",
+    "script": "scripts/brand_refresh/brand_299.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_299.py --fetch --delay 5"
+  },
+  {
+    "number": 300,
+    "brand": "Westman Atelier",
+    "script": "scripts/brand_refresh/brand_300.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_300.py --fetch --delay 5"
+  },
+  {
+    "number": 301,
+    "brand": "Wishful",
+    "script": "scripts/brand_refresh/brand_301.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_301.py --fetch --delay 5"
+  },
+  {
+    "number": 302,
+    "brand": "World of Chris Collins",
+    "script": "scripts/brand_refresh/brand_302.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_302.py --fetch --delay 5"
+  },
+  {
+    "number": 303,
+    "brand": "Youth To The People",
+    "script": "scripts/brand_refresh/brand_303.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_303.py --fetch --delay 5"
+  },
+  {
+    "number": 304,
+    "brand": "Yves Saint Laurent",
+    "script": "scripts/brand_refresh/brand_304.py",
+    "command": ".venv-scraper/bin/python scripts/brand_refresh/brand_304.py --fetch --delay 5"
+  }
+]
