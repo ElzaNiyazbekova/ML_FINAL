@@ -70,3 +70,6 @@ docker-compose.override.yml
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Локальные заметки и документация ---
+docs/
