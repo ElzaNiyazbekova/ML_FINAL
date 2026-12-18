@@ -182,4 +182,4 @@ docker compose up --build
 
 Do not commit datasets, raw reviews, author identifiers, secrets, virtual environments or browser profiles. Check staged files before pushing. Share data and serving artifacts through an approved private channel.
 
-**Next action:** Elza starts Stage 4A with ingredient parsing; Dastan starts the website layout and API contract. Implement and verify one stage at a time before moving forward.
+**Next action:** Stage 4A with ingredient parsing; Dastan starts the website layout and API contract. Implement and verify one stage at a time before moving forward.
