@@ -6,20 +6,22 @@ Does a Sephora product's popularity match what its ingredients and customer revi
 
 We want to compare products of the same type and price range. Our proposed method combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
 
-**We have finished preparing the historical data. Our next task is to parse ingredient lists.** The two notebooks take us from 1,076,283 review rows to a catalog of 4,092 unique products. Every matched review belongs to Skincare. We plan to start with moisturizers because 345 have a nonblank ingredient field and at least ten valid reviews.
+**Day 5 complete.** We cleaned 1,076,283 review rows, joined the results to 4,092 catalog products and checked the ingredient lists. **322 of 345 historical moisturizer candidates (93.3%) passed the parser checks.** We have not assigned product scores or verdicts yet. Our next step is to define and justify the moisturizer scoring rules.
 
-| Stage | Status | Where to start |
+| Stage | Status | Where to find the work |
 | --- | --- | --- |
-| 2 · Audit | Main checks complete | [01_obs.ipynb](notebooks/01_obs.ipynb) shows coverage, missing values and duplicates. |
-| 3 · Preparation | Complete in the notebook | [02_data_preparation.ipynb](notebooks/02_data_preparation.ipynb) cleans, aggregates and joins the data. |
-| 4 · Ingredients and reviews | Next | Read `data/interim/products_merged.csv` and implement the [ingredient parser](src/preprocessing/ingredients_parser.py). |
-| 5–9 · Labels, ML, fresh data, cart and defense | Planned | The remaining sections describe the proposed method and deliverables. |
+| 2 · Audit | Main checks complete | [Audit notebook](notebooks/01_obs.ipynb), [data dictionary](reports/data_dictionary.md) and [audit summary](reports/dataset_audit.md) |
+| 3 · Preparation | Complete | [Preparation notebook](notebooks/02_data_preparation.ipynb) |
+| 4A · Ingredient parsing | Complete | [Parser](src/preprocessing/ingredients_parser.py) and the C2–C3 cells in the preparation notebook |
+| 4B · Ingredient and review scoring | Next | Define the moisturizer rubric and check two examples by hand. |
+| 7A · Fresh data feasibility | Pilot complete, benchmark pending | [Field mapping and pilot results](reports/fresh_data_feasibility.md) |
+| 5–6, 7B and 8–9 | Planned | Labels, modeling, external evaluation, cart and defense |
 
 ### Start here on a new machine
 
 Open the `HypeDecoder/` directory in VS Code. All paths below are relative to this directory. The datasets are excluded from Git, so a fresh clone contains only the directory structure under `data/`.
 
-- **To start the ingredient parser**, get the team's `products_merged.csv` privately and place it in `data/interim/`. This one file contains the original ingredient text and the computed review summaries.
+- **To rerun ingredient parsing**, get the team's `products_merged.csv` privately and place it in `data/interim/`. This one file contains the original ingredient text and the computed review summaries.
 - **To reproduce the preparation**, get the six filtered CSVs listed under [Reproducing the preparation](#reproducing-the-preparation), then run both notebooks in order. Use the same historical snapshot on both machines. The collection scripts are for gathering or refreshing data and can be skipped here.
 
 For the notebooks, use Python 3.11 with the following environment. Run these commands from `HypeDecoder/` on macOS or Linux.
@@ -27,7 +29,7 @@ For the notebooks, use Python 3.11 with the following environment. Run these com
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install pandas==2.3.3 pyarrow==21.0.0 ipykernel
+python -m pip install pandas==2.3.3 pyarrow==21.0.0 matplotlib ipykernel
 ```
 
 Select `.venv` as the notebook kernel in VS Code. The preparation functions currently live in the second notebook. The Python modules `cleaning.py` and `merge.py` are placeholders.
@@ -47,7 +49,7 @@ A product can have a catalog rating and zero linked reviews. In that case, `mean
 
 ## 2. Dataset audit
 
-We loaded the product catalog and five review files, checked the product IDs, and compared the catalog's summary ratings with the availability of individual reviews. The [audit notebook](notebooks/01_obs.ipynb) contains the checks and results.
+We loaded the product catalog and five review files, checked the product IDs, and compared the catalog's summary ratings with the availability of individual reviews. The [data dictionary](reports/data_dictionary.md) describes all 46 source columns. The [audit notebook](notebooks/01_obs.ipynb) checks coverage at minimums of 1, 5, 10, 20 and 50 valid reviews and writes the summary to `data/interim/dataset_audit.json`.
 
 | Check | Finding |
 | --- | --- |
@@ -60,13 +62,15 @@ We loaded the product catalog and five review files, checked the product IDs, an
 
 ### Which products have enough review data?
 
-We counted valid reviews per product after removing duplicates. The last column uses a preliminary screen requiring a nonblank ingredient field, a positive price, a nonnegative popularity count and at least ten valid reviews. Ingredient parsing will determine which formulas can be scored.
+We counted valid reviews per product after removing duplicates. The last column uses a preliminary screen requiring a nonblank ingredient field, a positive price, a nonnegative popularity count and at least ten valid reviews. We then checked the ingredient lists of the moisturizer candidates in Stage 4A.
 
 | Category | Catalog products | With individual reviews | Passing the preliminary screen |
 | --- | ---: | ---: | ---: |
 | Skincare | 2,140 | 2,101 | 1,896 |
 | Makeup | 1,952 | 0 | 0 |
 | **Total** | **4,092** | **2,101** | **1,896** |
+
+![Catalog products and products with individual reviews in Skincare and Makeup](reports/figures/coverage.png)
 
 The catalog includes summary ratings for 1,931 Makeup products. The five review files contain no individual reviews for those products, so we kept them in the catalog with their review evidence marked as missing.
 
@@ -91,11 +95,12 @@ The preparation notebook writes these files to `data/interim/`. The datasets sta
 | `reviews_clean.parquet` | 1,076,059 | Deduplicated reviews with normalized dates and skin types |
 | `product_review_features.csv` | 2,101 | Review count and mean rating for each reviewed product |
 | `reviews_by_skin_type.csv` | 9,744 | Review count and mean rating for each observed product and skin type combination |
-| `products_merged.csv` | 4,092 | Complete catalog with review summaries, ready for Stage 4 |
+| `products_merged.csv` | 4,092 | Complete catalog with review summaries |
+| `ingredient_features.csv` | 4,092 | Original ingredient text, ordered tokens, optional colorants, ingredient count, parse status and exclusion reason |
 
 ### Reproducing the preparation
 
-Use a Python environment with pandas, PyArrow and a Jupyter kernel. Place the filtered catalog `product_info.csv` and all five review files in `data/processed/`.
+Use a Python environment with pandas, PyArrow, Matplotlib and a Jupyter kernel. Place the filtered catalog `product_info.csv` and all five review files in `data/processed/`.
 
 - `reviews_0-250.csv`
 - `reviews_250-500.csv`
@@ -103,22 +108,54 @@ Use a Python environment with pandas, PyArrow and a Jupyter kernel. Place the fi
 - `reviews_750-1250.csv`
 - `reviews_1250-end.csv`
 
-Run `notebooks/01_obs.ipynb` to inspect coverage, then run `notebooks/02_data_preparation.ipynb` from top to bottom to regenerate the five tables. The preparation notebook contains checks for the row counts in this historical snapshot.
+Run `notebooks/01_obs.ipynb` to inspect coverage, then run `notebooks/02_data_preparation.ipynb` from top to bottom to regenerate the six tables. The preparation notebook contains checks for the row counts in this historical snapshot.
 
-## 4. Ingredient and review scoring (next step)
+## 4. Ingredients and review scoring
 
-### 4A. Parse the ingredient lists
+### 4A. Ingredient parsing and quality checks (complete)
 
-Start with `data/interim/products_merged.csv`. The first milestone is a table of normalized ingredients that both teammates can inspect.
+**C1 · Inspect the source.** We found 141 blank cells, 3,534 lists with one entry and 417 lists with multiple entries. One entry can contain many ingredients. Multiple entries can represent shades, headings or fragments, so we kept them separate and withheld those products from scoring.
 
-1. Implement the parser in `src/preprocessing/ingredients_parser.py`. Decode list values safely, preserve the original text and keep possible variants separate.
-2. Split on commas or semicolons outside parentheses and brackets. Preserve ingredient order, normalize spacing and case, and record any aliases we use.
-3. Save `data/interim/ingredient_features.csv` with one row per `product_id`. Include the normalized tokens, ingredient count, parse status and a reason for missing or ambiguous entries.
-4. Check that all 4,092 IDs appear exactly once. Review examples of a single formula, a missing list and a multi-entry list together. Record how many of the 345 candidate moisturizers have a usable formula.
+**C2 · Normalize names.** The [parser](src/preprocessing/ingredients_parser.py) safely decodes serialized lists and preserves the original text and ingredient order. It splits on commas and semicolons outside parentheses and brackets while protecting names such as `1,2-Hexanediol`. It standardizes case, spacing and common water and fragrance aliases. It stores optional colorants separately from the base ingredients.
 
-### 4B. Agree on the scoring rules
+**C3 · Check the results.** We compared source excerpts with the parsed names, corrected spaced numeric prefixes and removed trailing formula references such as `(F.I.L B270143/1)`. We verified one row per original ID, unchanged source text and no empty tokens.
 
-**Suggested split for two people.** One teammate can implement the parser while the other drafts the moisturizer criteria and works through two examples by hand. Agree on the token format and how to treat ambiguous variants before combining the work.
+| Parse status | Products | Meaning |
+| --- | ---: | --- |
+| `ok` | 3,440 | The declaration passed the structural checks. |
+| `ambiguous` | 461 | The variant, section boundary or reference needs review. |
+| `missing` | 141 | The source has no ingredient list. |
+| `malformed` | 50 | The parser found broken syntax, an internal gap or an invalid token. |
+
+For the 652 unresolved products, we retained the raw field and a reason, left the count blank and saved empty token arrays. The `ingredient_count` for parsed products counts only the base ingredients.
+
+#### Why the moisturizer counts differ
+
+| Historical filter | Products remaining |
+| --- | ---: |
+| Moisturizers with nonblank ingredients, positive USD price, nonnegative Loves and at least ten valid reviews | 345 |
+| Exactly one list entry | 326 |
+| Passed the parser checks | 322 |
+
+Of the 23 exclusions, 19 had multiple entries, two had unclear section boundaries and two had gaps between separators. The [preparation notebook](notebooks/02_data_preparation.ipynb) shows these filters in a bar chart and includes examples of the parsing checks. Passing those checks tells us we can use the ingredient names. It does not establish product effectiveness.
+
+#### Reproduce the ingredient checks
+
+With `data/interim/products_merged.csv` available locally, run these commands from `HypeDecoder/`.
+
+```bash
+# Inspect the original formats without writing files.
+python3 src/preprocessing/ingredients_parser.py
+
+# Regenerate data/interim/ingredient_features.csv.
+python3 src/preprocessing/ingredients_parser.py --build
+```
+
+Alternatively, run the C2 and C3 cells in the preparation notebook in order to rebuild the table and review the results.
+
+### 4B. Define the scoring rules (next)
+
+We will start with moisturizers, document the evidence for each criterion and work through two examples by hand.
 
 | Decision | Proposed starting point |
 | --- | --- |
@@ -169,11 +206,27 @@ Compare a majority class baseline, logistic regression, and one additional model
 
 The labels come from a rule, so model evaluation measures how well the available features reproduce that rule. Define the prediction use case and the features available at prediction time. Exclude the Hype Gap, both ranks, the Product Score, and direct inputs that would reveal the target. When all scoring inputs are available, the cart can calculate the verdict directly.
 
-## 7. Fresh Sephora sample (planned)
+## 7. Fresh Sephora sample
+
+### 7A. Feasibility pilot (Day 4)
+
+We mapped the historical fields to the existing collection scripts, then tested a local export of four Korean skincare products from publicly indexed Sephora pages inspected on 2026-12-19 UTC. Three page item numbers matched their requested SKUs. Two product IDs already appeared in the historical catalog. A different ID alone does not establish that a product is unseen.
+
+**None of the four records had every required input.** We could not verify exact Loves counts, USD prices or matching product categories. Individual dated review rows were unavailable, so we could not reproduce the historical review calculation. The [feasibility report](reports/fresh_data_feasibility.md) explains the gaps and why the external benchmark remains pending.
+
+The [local importer](src/data_collection/scraper_sephora.py) reads `data/raw/pilot_products_2026-12-19.csv` and compares its IDs with `data/processed/product_info.csv`. Run the check with those local files available.
+
+```bash
+python3 src/data_collection/scraper_sephora.py 2026-12-19
+```
+
+### Full collection and external evaluation (pending)
+
+Keep these four pilot products and their variants out of the final evaluation. Verify the missing fields with an authorized source before expanding collection.
 
 | Action | File and purpose |
 | --- | --- |
-| Update | `src/data_collection/scraper_sephora.py` — collect fresh product data and map it to the common schema. |
+| Update | `src/data_collection/scraper_sephora.py` — extend validation to a full dated export. |
 | Input after collection | `data/raw/fresh_products_YYYY-MM-DD.csv` and `data/raw/fresh_reviews_YYYY-MM-DD.csv` — dated snapshots. |
 | Output | `data/interim/fresh_products_scored.csv` — scores, rule-based labels, and model predictions. |
 | Output | `reports/fresh_product_evaluation.md` — coverage, overlap with training data, and evaluation results. |
