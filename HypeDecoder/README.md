@@ -4,18 +4,19 @@ Does a Sephora product's popularity match what its ingredients and customer revi
 
 ## 1. Project objective and current status
 
-We want to compare products of the same type and price range. Our proposed method combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
+We want to compare products of the same type and price range. Our historical pilot combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
 
-**Day 5 complete.** We cleaned 1,076,283 review rows, joined the results to 4,092 catalog products and checked the ingredient lists. **322 of 345 historical moisturizer candidates (93.3%) passed the parser checks.** We have not assigned product scores or verdicts yet. Our next step is to define and justify the moisturizer scoring rules.
+**Days 6 and 7 complete.** We cleaned 1,076,283 review rows and kept all 4,092 catalog products. The frozen v1.1 rules assigned a verdict to **322 of 386 moisturizers**. Of these, 105 were Worth it, 118 Mixed and 99 Overhyped. These are rule-based comparisons within price bands. Independent evaluation is still pending.
 
 | Stage | Status | Where to find the work |
 | --- | --- | --- |
 | 2 · Audit | Main checks complete | [Audit notebook](notebooks/01_obs.ipynb), [data dictionary](reports/data_dictionary.md) and [audit summary](reports/dataset_audit.md) |
 | 3 · Preparation | Complete | [Preparation notebook](notebooks/02_data_preparation.ipynb) |
 | 4A · Ingredient parsing | Complete | [Parser](src/preprocessing/ingredients_parser.py) and the C2–C3 cells in the preparation notebook |
-| 4B · Ingredient and review scoring | Next | Define the moisturizer rubric and check two examples by hand. |
+| 4B · Ingredient and review scoring | Complete | [Component scores](src/features/tabular_features.py) and C5 in the preparation notebook |
+| 5 · Hype Gap and labels | Complete | [Ranks](src/labeling/hype_gap.py), [weak labels](src/labeling/weak_labels.py) and [sensitivity analysis](src/labeling/label_sensitivity.py) |
 | 7A · Fresh data feasibility | Pilot complete, benchmark pending | [Field mapping and pilot results](reports/fresh_data_feasibility.md) |
-| 5–6, 7B and 8–9 | Planned | Labels, modeling, external evaluation, cart and defense |
+| 6, 7B and 8–9 | Planned | Modeling, external evaluation, cart and defense |
 
 ### Start here on a new machine
 
@@ -29,7 +30,7 @@ For the notebooks, use Python 3.11 with the following environment. Run these com
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install pandas==2.3.3 pyarrow==21.0.0 matplotlib ipykernel
+python -m pip install -r requirements.txt
 ```
 
 Select `.venv` as the notebook kernel in VS Code. The preparation functions currently live in the second notebook. The Python modules `cleaning.py` and `merge.py` are placeholders.
@@ -108,7 +109,7 @@ Use a Python environment with pandas, PyArrow, Matplotlib and a Jupyter kernel. 
 - `reviews_750-1250.csv`
 - `reviews_1250-end.csv`
 
-Run `notebooks/01_obs.ipynb` to inspect coverage, then run `notebooks/02_data_preparation.ipynb` from top to bottom to regenerate the six tables. The preparation notebook contains checks for the row counts in this historical snapshot.
+Run `notebooks/01_obs.ipynb` to inspect coverage, then run `notebooks/02_data_preparation.ipynb` through C3 to regenerate the six preparation tables. The preparation notebook contains checks for the row counts in this historical snapshot.
 
 ## 4. Ingredients and review scoring
 
@@ -153,45 +154,55 @@ python3 src/preprocessing/ingredients_parser.py --build
 
 Alternatively, run the C2 and C3 cells in the preparation notebook in order to rebuild the table and review the results.
 
-### 4B. Define the scoring rules (next)
+### 4B. Day 6 · Score ingredients and reviews
 
-We will start with moisturizers, document the evidence for each criterion and work through two examples by hand.
+The [component scorer](src/features/tabular_features.py) checks the base ingredient list for three groups. Humectants, emollients and occlusives earn at most one point each. We divide the number of matched groups by three and multiply by 100. Matching multiple ingredients within one group adds no extra points. The v1.1 rubric, sources and two worked examples are in the local file `docs/ingredient_scoring.md`.
 
-| Decision | Proposed starting point |
-| --- | --- |
-| Ingredient score | Document the source, points and cap for each criterion. Save the matched criteria so we can explain the result. |
-| Review score | Use `25 * (mean_rating - 1)` to map ratings from 1–5 to 0–100. |
-| Minimum evidence | Start with ten valid reviews and a usable formula. Check how the cutoff changes coverage. |
+We converted the mean of at least ten valid individual ratings to a 0–100 score using `25 × (mean_rating − 1)`. Of 386 moisturizers, 355 had usable ingredient lists and 350 had enough reviews. **322 had both scores**. Among these, 230 reached the maximum ingredient score. The review component determines the order of those products within each price band.
 
-Implement both scores in `src/features/tabular_features.py`. Join the ingredient features to the prepared catalog by `product_id` and save `data/interim/products_scored.csv`. Compare the code's output with the two hand calculations before assigning labels. Ingredient lists describe declared ingredients. Concentrations and clinical performance generally remain unknown.
+## 5. Day 7 · Calculate and check the verdicts
 
-## 5. Product Score, Hype Gap, and labels (planned)
-
-| Action | File and purpose |
-| --- | --- |
-| Update | `src/labeling/hype_gap.py` — calculate the final score, ranks, and gap. |
-| Update | `src/labeling/weak_labels.py` — assign labels using the thresholds. |
-| Output | `data/labeled/products_labeled.csv` — one row per product with scores, ranks, gap, and verdict. |
+We grouped the 322 eligible moisturizers by historical USD price. Each group needed at least 20 products and variation in both popularity and score. We ranked Loves and product scores separately within each group, averaging tied ranks.
 
 ```text
 Product Score = 0.70 × Ingredient Score + 0.30 × Review Score
-Hype Gap      = Popularity Rank − Product Score Rank
+Percentile    = 100 × (average rank − 1) / (group size − 1)
+Hype Gap      = Popularity Percentile − Product Score Percentile
 ```
 
-Calculate ranks **within the same category and price band**. For the first version, use percentile ranks on a 0–100 scale, with higher values indicating greater popularity or a higher Product Score. Assign average ranks for ties. The historical catalog can use `loves_count` as a proxy for Sephora popularity. Record a comparable popularity measure and its observation date for fresh products. Mark records with missing inputs or too few comparable products as `insufficient_data`.
+Using the unrounded gap, **Worth it** means −20 or lower, **Overhyped** means +20 or higher and **Mixed** covers values strictly between them.
 
-The thresholds below are **proposed starting values**. Check them on historical data and fix them before evaluating the fresh sample.
+| Price band | Worth it | Mixed | Overhyped | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Under $30 | 16 | 16 | 13 | 45 |
+| $30 to under $60 | 42 | 49 | 36 | 127 |
+| $60 and above | 47 | 53 | 50 | 150 |
+| **Total** | **105** | **118** | **99** | **322** |
 
-| Rule | Label | Interpretation |
-| --- | --- | --- |
-| `gap <= -20` | Worth it | The product ranks substantially higher by score than by popularity. |
-| `-20 < gap < 20` | Mixed | The two ranks are close. |
-| `gap >= 20` | Overhyped | The product ranks substantially higher by popularity than by score. |
-| Insufficient data | No label | Store the reason in `label_status`. |
+![Historical verdict counts for the 322 eligible moisturizers](reports/figures/moisturizer_verdicts.png)
 
-For example, an ingredient score of 80 and a review score of 60 yield a Product Score of 74. If the popularity rank is 90 and the Product Score rank is 60, the Hype Gap is +30, which gives **Overhyped** under the proposed rule. The score of 74 and its rank of 60 measure different things.
+The other 3,770 products retain a blank verdict and an exclusion reason. They include 3,706 products outside the moisturizer scope and 64 moisturizers missing at least one component.
 
-Explain the choice of the 70/30 weighting and report how often verdicts change under other weights or thresholds. The verdicts describe a product's relative standing within its comparison group.
+### Sensitivity and replay
+
+All nine combinations of weights and cutoffs were tested against the 70/30, ±20 baseline. Changing the weights to 60/40 or 80/20 left ranks unchanged in this snapshot. Moving the cutoffs to ±15 changed **22 verdicts (6.83%)**. Moving them to ±25 changed **31 (9.63%)**.
+
+![Verdict changes by price band, ingredient weight and Hype Gap threshold](reports/figures/label_sensitivity.png)
+
+### Reproduce Days 6 and 7
+
+Start with the matching local `products_merged.csv`, `ingredient_features.csv` and frozen `rank_reference.json` in `data/interim/`. The reference comes from the Day 7 handoff and is excluded from Git. The C8 check reads it without modifying it.
+
+Run **C5 through C8** in [02_data_preparation.ipynb](notebooks/02_data_preparation.ipynb) in order. C5 creates `data/interim/products_scored.csv`. C6 creates `data/interim/products_ranked.csv` and C7 creates `data/labeled/products_labeled.csv`. Each file preserves all 4,092 IDs. C8 reproduced all 322 eligible verdicts, ranks and gaps exactly.
+
+After C5, you can also run the tests and the remaining steps from the project directory.
+
+```bash
+python3 -m unittest discover -s tests
+python3 -m src.labeling.hype_gap
+python3 -m src.labeling.weak_labels
+python3 -m src.labeling.label_sensitivity
+```
 
 ## 6. Modeling and historical evaluation (planned)
 
