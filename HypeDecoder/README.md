@@ -6,7 +6,7 @@ Does a Sephora product's popularity match what its ingredients and customer revi
 
 We want to compare products of the same type and price range. Our historical pilot combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
 
-**Days 6 and 7 complete.** We cleaned 1,076,283 review rows and kept all 4,092 catalog products. The frozen v1.1 rules assigned a verdict to **322 of 386 moisturizers**. Of these, 105 were Worth it, 118 Mixed and 99 Overhyped. These are rule-based comparisons within price bands. Independent evaluation is still pending.
+**Historical modeling complete.** We cleaned 1,076,283 review rows and kept all 4,092 catalog products. The frozen v1.1 rules assigned a verdict to **322 of 386 moisturizers**. Of these, 105 were Worth it, 118 Mixed and 99 Overhyped. These are rule-based comparisons within price bands. Independent evaluation is still pending.
 
 | Stage | Status | Where to find the work |
 | --- | --- | --- |
@@ -16,7 +16,8 @@ We want to compare products of the same type and price range. Our historical pil
 | 4B · Ingredient and review scoring | Complete | [Component scores](src/features/tabular_features.py) and C5 in the preparation notebook |
 | 5 · Hype Gap and labels | Complete | [Ranks](src/labeling/hype_gap.py), [weak labels](src/labeling/weak_labels.py) and [sensitivity analysis](src/labeling/label_sensitivity.py) |
 | 7A · Fresh data feasibility | Pilot complete, benchmark pending | [Field mapping and pilot results](reports/fresh_data_feasibility.md) |
-| 6, 7B and 8–9 | Planned | Modeling, external evaluation, cart and defense |
+| 6 · Historical modeling | Evaluated | [Three-class comparison](reports/model_evaluation_v2.md) and [binary model comparison](reports/model_comparison_v3.md) |
+| 7B and 8–9 | Planned | External evaluation, cart and defense |
 
 ### Start here on a new machine
 
@@ -204,18 +205,11 @@ python3 -m src.labeling.weak_labels
 python3 -m src.labeling.label_sensitivity
 ```
 
-## 6. Modeling and historical evaluation (planned)
+## 6. Modeling and historical evaluation
 
-| Action | File and purpose |
-| --- | --- |
-| Update | `src/models/train.py`, `src/models/evaluate.py`, and `src/models/predict.py` — train, compare, and run models. |
-| Create | `notebooks/03_modeling.ipynb` — run reproducible experiments. |
-| Output | `reports/model_evaluation.md` — report metrics, class distribution, confusion matrix, and limitations. |
-| Output | `models/classifier.joblib` — save the selected model and its preprocessing pipeline. |
+The [moisturizer pilot](reports/model_evaluation.md) compares the majority baseline with classifiers trained on 322 products. [Notebook 03](notebooks/03_modeling.ipynb) covers training and evaluation. The original three-class pipeline stays in `models/classifier.joblib`. Sections 10 and 11 extend the experiment to multiple categories.
 
-Compare a majority class baseline, logistic regression, and one additional model. Use stratified five-fold cross-validation if each class has enough examples. Keep one row per product and place variants of the same product in the same fold. Fit preprocessing within each training fold. Report macro F1 and recall by class.
-
-The labels come from a rule, so model evaluation measures how well the available features reproduce that rule. Define the prediction use case and the features available at prediction time. Exclude the Hype Gap, both ranks, the Product Score, and direct inputs that would reveal the target. When all scoring inputs are available, the cart can calculate the verdict directly.
+Historical results measure agreement with the scoring rule. At prediction time we can use category, ingredients, price and optional product size. The model has no access to ratings, review counts, Loves or calculated scores. The cart must keep pre-review estimates separate from evidence-based verdicts.
 
 ## 7. Fresh Sephora sample
 
@@ -263,3 +257,72 @@ The planned API will accept product IDs, quantities, a total budget, and skin ty
 | `reports/figures/*.png` | Data coverage, Hype Gap distribution, and model comparison charts. |
 | `presentation/HypeDecoder.pptx` | Project presentation and cart walkthrough. |
 | `README.md` | Add the exact commands for data preparation, training, and launching the app once implemented. |
+
+## 10. Multi-Category Skincare Extension (v2.0 — Complete)
+
+The frozen `v1.1` Moisturizers pilot (`322` products) and all original artifacts remain unchanged. A versioned **v2.0** extension expands HypeDecoder to **12 functional skincare categories** (**1,472 eligible labeled products**, **+1,150** over `v1.1`). All 4,092 catalog product IDs remain accounted for, and Makeup (`1,952`) plus unsupported/pending skincare categories stay unscored (`insufficient_data`).
+
+- **Audit:** [category_coverage.md](reports/category_coverage.md) and [category_coverage.png](reports/figures/category_coverage.png) (all 2,140 skincare rows inspected; 181 missing `tertiary_category` rows investigated — 61 `Lip Balms & Treatments` included, 112 `Mini Size` flagged pending).
+- **Rubrics & scoring:** [category_scoring_v2.md](docs/category_scoring_v2.md), [category_rubrics.py](src/features/category_rubrics.py), `data/interim/products_scored_v2.csv`. Moisturizers keep exact `v1.1` parity (`322 / 322`, `max |diff| = 0.0`).
+- **Ranks & labels:** [scoring_and_labels_v2.md](docs/scoring_and_labels_v2.md), [hype_gap_v2.py](src/labeling/hype_gap_v2.py), `data/interim/products_ranked_v2.csv`, `data/labeled/products_labeled_v2.csv`, `data/interim/rank_reference_v2.json`. Both 3-class `verdict` (`Overhyped`: 499, `Worth it`: 498, `Mixed`: 475) and binary `target_binary` (`0 = Worth it`: 498, `1 = Mixed or Overhyped`: 974) are saved separately.
+- **ML evaluation & charts:** [train_v2.py](src/models/train_v2.py), [model_evaluation_v2.md](reports/model_evaluation_v2.md), `reports/figures/v2/01_*.png`–`11_*.png`, [04_multicategory_modeling.ipynb](notebooks/04_multicategory_modeling.ipynb).
+- **Saved pipelines (reload verified):** `models/classifier_v2_multiclass.joblib` and `models/classifier_v2_binary.joblib`.
+
+### Corrected v2.1 models on v2.0 labels (5-Fold `StratifiedGroupKFold`, `1,405` Groups, `seed=42`)
+
+| Task | Best Model | Mean Macro F1 | Accuracy | ROC-AUC | PR-AUC |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3-Class (`Worth it`, `Mixed`, `Overhyped`) | `logreg_with_inci` | **0.4690 ± 0.0291** | 0.4755 | — | — |
+| Binary (`0 = Worth it`, `1 = Mixed/Overhyped`) | `logreg_with_inci` (balanced) | **0.6362 ± 0.0072** | 0.6590 | **0.6932** | **0.8076** |
+
+On the exact same 322 Moisturizers, the unified `v2.0` model improved OOF 3-class macro F1 from **`0.4175` (`v1.1` SVM) → `0.4517`**.
+
+Both model versions use the shared tokenizer and size parser in [model_inputs.py](src/preprocessing/model_inputs.py). The model uses explicit mL or fluid ounces only. Plain ounces can represent weight. The original v2.0 labels and product folds stay fixed.
+
+### Reproduce the multi-category experiment
+
+Run the first two commands only when rebuilding the local v2 tables from the historical inputs. Training also reads the pilot predictions in `data/interim/oof_predictions.csv`, produced by `python -m src.models.evaluate` after `python -m src.models.train`. With the existing labeled table and pilot predictions, start with the third command.
+
+```bash
+python3 -m src.features.category_rubrics
+python3 -m src.labeling.hype_gap_v2
+python3 -m src.models.train_v2
+```
+
+
+## 11. Unified versus category-specific models (v3.1)
+
+We retained all **2,140 skincare products**. The primary rule requires ten valid reviews. Lower thresholds are sensitivity checks. The remaining 568 products lack enough evidence, a supported category or a valid comparison group even after relaxing the review minimum.
+
+| Minimum reviews | Eligible | Logistic regression macro F1 on the same 1,472 IDs | Macro F1 on all eligible IDs |
+| ---: | ---: | ---: | ---: |
+| 10 | 1,472 | 0.6362 | 0.6362 |
+| 5 | 1,519 | 0.6372 | 0.6423 |
+| 1 | 1,572 | 0.6328 | 0.6429 |
+
+The [comparison report](reports/model_comparison_v3.md) evaluates model selection separately. In each outer fold the other four folds selected the algorithm and category routes. The unified strategy scored **0.6183** macro F1 and the hybrid **0.6031** across all 1,472 products. On the 1,315 products with independent category models, unified scored **0.6174** and separate scored **0.5869**. Results use a shared historical reference. Fresh-product validation remains pending.
+
+### Reproduce and check the models
+
+Run from `HypeDecoder/` using the installed requirements. The corrected run used Python 3.13.9. The [v3 notebook](notebooks/05_unified_vs_category_models.ipynb) runs the same experiment. Local inputs are `data/labeled/products_labeled_v2.csv`, `data/interim/rank_reference_v2.json` and `data/interim/cv_folds_v2.csv`.
+
+```bash
+# Optional coverage-only rebuild. Training also performs this step.
+python -m src.labeling.coverage_v3
+python -m src.models.train_v3
+python -m unittest discover -s tests
+```
+
+Coverage rebuilds `data/interim/skincare_coverage_v3.csv`, `data/interim/rank_reference_v3.json` and `data/labeled/products_labeled_v3.csv`. It replays historical ranks with ties before scoring additional products. Training saves held-out predictions locally, [threshold metrics](reports/threshold_metrics_v3.csv), [strategy metrics](reports/strategy_metrics_v3.csv), [per-class metrics](reports/per_class_metrics_v3.csv) and [nine charts](reports/figures/v3/).
+
+### Offline prediction for the website
+
+Use the unified balanced logistic regression model by default. The private `models/v3/` directory contains `unified_best.joblib`, the specialist files and `hybrid_manifest.json`. Keep the project package importable and use the same dependency versions. The manifest lists the 12 supported category keys, snapshot digest and rubric version.
+
+```python
+from src.models.predict import predict_skincare
+
+print(predict_skincare(32, "moisturizers", "Water, Glycerin, Squalane", "50 mL"))
+```
+
+The synthetic example returns `Mixed or Overhyped` with `pre_review=True`. A positive prediction includes Mixed products. Unsupported categories and unresolved ingredient declarations raise `ValueError`. Keep historical data and fitted bundles local.

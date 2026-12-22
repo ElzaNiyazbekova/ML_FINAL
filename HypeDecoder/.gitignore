@@ -73,3 +73,6 @@ Thumbs.db
 
 # --- Локальные заметки и документация ---
 docs/
+
+# Local classifier bundles and routing metadata
+/models/v3/
