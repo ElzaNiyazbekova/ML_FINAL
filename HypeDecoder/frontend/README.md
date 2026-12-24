@@ -107,3 +107,16 @@ The comparison shows up to three alternatives within budget. It ranks eligible
 products by Jaccard similarity of ingredient names, then by skin rating and price.
 A model score above 50% for Worth it qualifies a candidate. Similarity ignores
 ingredient amounts. Product prices, stock and reviews are historical.
+
+## Optional US Sephora import
+
+Manual analysis can request a US product and English reviews through Social Fetch.
+Only enable this on a trusted local demo. Each successful product or review page
+lookup may spend credits. The server sends the product and optional SKU IDs only.
+Set SOCIALFETCH_API_KEY in the local .env and set SOCIALFETCH_REQUEST_LIMIT to a
+positive request budget. Zero disables requests. The counter is per process and
+resets on restart or code reload. Run docker compose up -d --force-recreate backend.
+Each import uses one product request and up to ten pages of 100 reviews. Imports
+with more pages are rejected. Check the selected SKU, remove marketing copy
+from the ingredient list and select the category. The review summary expires
+after 15 minutes. The site does not save the imported review texts.

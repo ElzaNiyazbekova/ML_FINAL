@@ -3,6 +3,7 @@ import json
 from functools import lru_cache
 from typing import Annotated, Literal
 from fastapi import Depends, Query
+from src import live_import
 from src.accounts import guest, router as accounts_router
 from src.library_api import display_label, owned, router, save_prediction
 from sqlalchemy import select
@@ -26,6 +27,7 @@ app.include_router(accounts_router)
 
 class Product(BaseModel):
     product_id: str | None = None
+    import_token: str | None = None
     reviews: list[Annotated[str, Field(max_length=5000)]] = Field(default_factory=list, max_length=100)
     name: str = Field("Custom product", max_length=500)
     brand: str = Field("Unbranded", max_length=300)
@@ -62,13 +64,15 @@ def features(product):
     return add_features(frame)
 
 
-def predict(product: Product):
+def predict(product: Product, owner=None):
     frame = features(product)
     bundle = load_model()
     if product.functional_category not in bundle["supported_categories"]:
         raise HTTPException(422, "Unsupported category.")
     if product.product_id:
         stats = catalog().get(product.product_id)
+    elif product.import_token:
+        stats = live_import.resolve(product.import_token, owner, product.name, product.brand)
     else:
         texts = [text.strip() for text in product.reviews if text.strip()]
         stats = None
@@ -104,8 +108,8 @@ def analyze(product: Product, owner: str = Depends(guest)):
         product = Product(product_id=item["id"], name=item["name"], brand=item["brand"],
                           functional_category=item["category"], price_usd=item["price"],
                           size_ml=item["ml"], tokens=item["tokens"], ingredients=item["ingredients"])
-    result = predict(product)
-    key = save_prediction(owner, product.model_dump(exclude_none=True, exclude={"reviews"}), result)
+    result = predict(product, owner)
+    key = save_prediction(owner, product.model_dump(exclude_none=True, exclude={"reviews", "import_token"}), result)
     return {"id": key, **result}
 
 @app.get("/api/history/{key}/alternatives")
@@ -127,3 +131,11 @@ def alternatives(key: int, owner: str = Depends(guest),
                   category=product.functional_category, tokens=features(product).tokens_list.iloc[0])
     return {"rating": skin_rating(source, skin),
             "choices": recommend(source, items.values(), budget, skin)}
+
+class ImportRequest(BaseModel):
+    url: str = Field(max_length=4096)
+
+
+@app.post("/api/import/sephora")
+def import_sephora(request: ImportRequest, owner: str = Depends(guest)):
+    return live_import.prepare(request.url, owner, load_model())

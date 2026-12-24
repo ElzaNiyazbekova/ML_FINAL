@@ -20,6 +20,8 @@ services:
       db:
         condition: service_healthy
     environment:
+      SOCIALFETCH_API_KEY: ${SOCIALFETCH_API_KEY:-}
+      SOCIALFETCH_REQUEST_LIMIT: ${SOCIALFETCH_REQUEST_LIMIT:-0}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

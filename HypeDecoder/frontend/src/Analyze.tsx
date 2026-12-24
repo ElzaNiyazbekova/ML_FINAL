@@ -6,7 +6,12 @@ import { ArrowLeft, Search, Sparkles, Check, Star } from "lucide-react";
 import { Product } from "./Product";
 import "./analyze.css";
 
+type Imported = {
+  name: string; brand: string; price: number; ml?: number;
+  ingredients: string; category?: string; token: string; count: number;
+};
 type Item = {
+  importToken?: string;
   id: string;
   name: string;
   brand: string;
@@ -59,6 +64,27 @@ export default function Analyze({
     String(account?.budget ?? 50),
     !!account,
   );
+  const [link, setLink] = useState("");
+  const [live, setLive] = useState<Imported>();
+  const [loading, setLoading] = useState(false);
+  const [issue, setIssue] = useState("");
+  async function loadLink() {
+    setLoading(true);
+    setIssue("");
+    try {
+      const response = await fetch("/api/import/sephora", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: link.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) setIssue(typeof data.detail === "string" ? data.detail : "Could not import product.");
+      else setLive(data);
+    } catch {
+      setIssue("Could not import product.");
+    } finally {
+      setLoading(false);
+    }
+  }
   const [manual, setManual] = useState(false);
   const [items, setItems] = useState<Item[]>();
   const [query, setQuery] = useState("");
@@ -185,13 +211,14 @@ export default function Analyze({
             manual
               ? {
                   id: "manual",
+                  importToken: live?.token,
                   name: read("name") || "Custom product",
                   brand: read("brand") || "Unbranded",
                   category: read("category"),
                   price: Number(read("price")),
                   ml: Number(read("ml")) || null,
                   ingredients: read("ingredients"),
-                  reviews: read("reviews").split("\n").map(line => line.trim()).filter(Boolean),
+                  reviews: live ? undefined : read("reviews").split("\n").map(line => line.trim()).filter(Boolean),
                   source: "Manual entry",
                   ratings: {},
                 }
@@ -252,14 +279,24 @@ export default function Analyze({
           </div>
           {manual ? (
             <div className="manual" key="manual">
+              <label>{t("Import from Sephora US")}
+                <input type="url" disabled={loading} maxLength={4096}
+                  placeholder="https://www.sephora.com/product/…" value={link}
+                  onChange={e => { setLink(e.target.value); setLive(undefined); setIssue(""); }} />
+              </label>
+              <button type="button" className="save-result" disabled={loading || !link.trim()}
+                onClick={loadLink}>{loading ? t("Loading products…") : t("Load product and reviews")}</button>
+              {issue && <small role="alert">{t(issue)}</small>}
+              {live && <small role="status">{t("Reviews analyzed: {n}", { n: live.count })} · {live.category} · {t("Check the ingredient list and choose the category.")}</small>}
+              <div className="manual" key={live?.token ?? "custom"}>
               <div className="pair">
                 <label>
                   {t("Product name")}{" "}
-                  <input name="name" placeholder={t("Optional")} />
+                  <input name="name" defaultValue={live?.name} readOnly={!!live} placeholder={t("Optional")} />
                 </label>
                 <label>
                   {t("Brand")}{" "}
-                  <input name="brand" placeholder={t("Optional")} />
+                  <input name="brand" defaultValue={live?.brand} readOnly={!!live} placeholder={t("Optional")} />
                 </label>
               </div>
               <label>
@@ -279,7 +316,7 @@ export default function Analyze({
                 <label>
                   {t("Price · USD")}{" "}
                   <input
-                    name="price"
+                    name="price" defaultValue={live?.price}
                     type="number"
                     step=".01"
                     min=".01"
@@ -289,7 +326,7 @@ export default function Analyze({
                 <label>
                   {t("Volume · ml")}{" "}
                   <input
-                    name="ml"
+                    name="ml" defaultValue={live?.ml ?? ""}
                     type="number"
                     step="any"
                     min=".001"
@@ -300,7 +337,7 @@ export default function Analyze({
               <label>
                 {t("Ingredients · INCI")}{" "}
                 <textarea
-                  name="ingredients"
+                  name="ingredients" defaultValue={live?.ingredients}
                   required
                   placeholder="Water, Glycerin, Squalane…"
                   rows={4}
@@ -311,7 +348,7 @@ export default function Analyze({
                   }
                 />
               </label>
-              <label>
+              {!live && <label>
                 {t("English reviews")}
                 <small>{t("Paste 10 to 100 reviews, one per line. Review texts are not saved.")}</small>
                 <textarea name="reviews" required rows={6} onChange={e => {
@@ -319,7 +356,8 @@ export default function Analyze({
                   e.target.setCustomValidity(lines.length >= 10 && lines.length <= 100 && lines.every(line => line.length <= 5000)
                     ? "" : t("Enter 10 to 100 reviews, up to 5,000 characters each."));
                 }} />
-              </label>
+              </label>}
+              </div>
             </div>
           ) : (
             <div className="quick">
@@ -405,7 +443,7 @@ export default function Analyze({
             </div>
           )}
         </section>
-        <button className="primary" disabled={!manual && !current?.review_count}>
+        <button className="primary" disabled={loading || (!manual && !current?.review_count)}>
           <Sparkles size={17} />
           {t("Analyze product")}{" "}
         </button>
