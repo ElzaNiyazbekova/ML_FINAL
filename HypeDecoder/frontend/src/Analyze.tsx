@@ -19,7 +19,6 @@ type Item = {
   reviews?: string[];
   ratings: Record<string, [number, number]>;
   source: string;
-  historical?: string;
 };
 const skins = ["normal", "dry", "oily", "combination"];
 const categories =
@@ -137,12 +136,6 @@ export default function Analyze({
           </section>
           <section>
             <Verdict item={result} />
-            {result.historical && (
-              <p>
-                {t("Historical Sephora dataset label ·")}{" "}
-                <b>{t(result.historical)}</b>
-              </p>
-            )}
           </section>
           <div className="pair">
             <section>
