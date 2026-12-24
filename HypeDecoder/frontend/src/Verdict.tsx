@@ -9,7 +9,6 @@ import { useState, useEffect } from "react";
 type Input = {
   id: string;
   reviews?: string[];
-  archiveId?: string;
   name: string;
   brand: string;
   ingredients: string;
@@ -66,7 +65,6 @@ export function Verdict({ item, skin, budget }: { item: Input; skin: string; bud
       body: JSON.stringify({
         product_id: item.id === "manual" ? undefined : item.id,
         reviews: item.reviews,
-        archive_id: item.archiveId,
         name: item.name,
         brand: item.brand,
         ingredients: item.ingredients,
