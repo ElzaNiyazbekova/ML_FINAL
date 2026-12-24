@@ -156,3 +156,38 @@
   margin-bottom: 6px;
   padding-bottom: 10px;
 }
+
+.score .verdict-summary {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #ebcdd6;
+  border-radius: 18px;
+  background: #fffaf6;
+}
+.verdict-summary strong,
+.verdict-summary li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.verdict-summary svg { color: #a23964; }
+.score .verdict-summary p {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.verdict-summary ul { padding: 0; margin: 0; }
+.verdict-summary li {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  font-size: 13px;
+  border-top: 1px solid #f1dfe5;
+}
+.verdict-summary li b {
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+}
+.verdict-summary .mint b { color: #225945; background: #dff1e8; }
+.verdict-summary .rose b { color: #883153; background: #fbe1e9; }
