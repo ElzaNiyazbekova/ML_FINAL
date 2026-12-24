@@ -4,8 +4,8 @@
   --color-ink: #493447;
   --color-plum: #704864;
   --color-paper: #fffaf6;
-  --font-sans: 'DM Sans Variable', sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
 }
 
 body {
@@ -14,6 +14,16 @@ body {
   color: var(--color-ink);
 }
 
-button { cursor: pointer; transition: background .2s, transform .2s }
-button:active { transform: scale(.98) }
-:focus-visible { outline: 3px solid #975581; outline-offset: 3px }
+button {
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+button:active {
+  transform: scale(0.98);
+}
+:focus-visible {
+  outline: 3px solid #975581;
+  outline-offset: 3px;
+}
