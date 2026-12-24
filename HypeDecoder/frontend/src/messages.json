@@ -807,9 +807,21 @@
     "Найдено: {n}",
     "Табылды: {n}"
   ],
-  "Products: {n} · Sephora and K-beauty · snapshot prices": [
-    "Средств: {n} · Sephora и K-beauty · цены на дату сбора",
-    "Өнім саны: {n} · Sephora және K-beauty · дерек жиналған кездегі баға"
+  "{n} product · Sephora & K-Beauty": [
+    "{n} товар · Sephora и K-Beauty",
+    "{n} өнім · Sephora және K-Beauty"
+  ],
+  "{n} items · Sephora & K-Beauty": [
+    "{n} товара · Sephora и K-Beauty",
+    "{n} өнім · Sephora және K-Beauty"
+  ],
+  "{n} products · Sephora & K-Beauty": [
+    "{n} товаров · Sephora и K-Beauty",
+    "{n} өнім · Sephora және K-Beauty"
+  ],
+  "Prices may vary.": [
+    "Цены могут отличаться.",
+    "Бағалар өзгеше болуы мүмкін."
   ],
   "Showing {n} of {all}": [
     "Показано {n} из {all}",

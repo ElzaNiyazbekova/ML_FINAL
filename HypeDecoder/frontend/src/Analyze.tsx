@@ -1,4 +1,4 @@
-import { t, money, decimal, displayName } from "./i18n";
+import { t, money, decimal, displayName, locale } from "./i18n";
 import type { Account } from "./Profile";
 import { Verdict } from "./Verdict";
 import { useEffect, useState } from "react";
@@ -25,6 +25,13 @@ const categories =
     " ",
   );
 const usd = money;
+function productCount(total: number) {
+  const n = total.toLocaleString(locale, { useGrouping: true });
+  const form = new Intl.PluralRules(locale).select(total);
+  if (form === "one") return t("{n} product · Sephora & K-Beauty", { n });
+  if (form === "few") return t("{n} items · Sephora & K-Beauty", { n });
+  return t("{n} products · Sephora & K-Beauty", { n });
+}
 function usePreference(key: string, initial: string, personal: boolean) {
   const [value, set] = useState(() =>
     personal ? initial : (localStorage.getItem("hype." + key) ?? initial),
@@ -123,6 +130,7 @@ export default function Analyze({
                 {t(result.category.replaceAll("_", " "))} · {usd(result.price)}{" "}
                 {result.ml ? " · " + result.ml + " " + t("ml") : ""}
               </p>
+              {!manual && <small>{t("Prices may vary.")}</small>}
             </div>
           </section>
           <section>
@@ -334,6 +342,7 @@ export default function Analyze({
                       {current.brand} · {usd(current.price)}{" "}
                       {current.ml ? " · " + current.ml + " " + t("ml") : ""}
                     </small>
+                    <small>{t("Prices may vary.")}</small>
                   </div>
                   <button type="button" onClick={() => select(undefined)}>
                     {t("Change")}{" "}
@@ -348,10 +357,7 @@ export default function Analyze({
                         ? t("Search data unavailable. Use manual analysis.")
                         : query.trim()
                           ? t("Matches: {n}", { n: total })
-                          : t(
-                              "Products: {n} · Sephora and K-beauty · snapshot prices",
-                              { n: total },
-                            )}
+                          : productCount(total)}
                   </small>
                   <div className="matches">
                     {matches?.slice(0, limit).map((item) => (
