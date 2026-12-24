@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 engine = create_engine(os.getenv("DATABASE_URL") or URL.create(
     "postgresql+psycopg", username="hype", password=os.getenv("POSTGRES_PASSWORD"),
-    host="127.0.0.1", port=55432, database="hypedecoder"), pool_pre_ping=True)
+    host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
+    port=int(os.getenv("POSTGRES_PORT", "55432")), database="hypedecoder"), pool_pre_ping=True)
 
 metadata = MetaData()
 users = Table("users", metadata, Column("id", String, primary_key=True))

@@ -5,5 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   publicDir: false,
   plugins: [react(), tailwindcss()],
-  server: { proxy: { '/api': 'http://127.0.0.1:8012' } },
+  server: {
+    watch: { usePolling: Boolean(process.env.API_TARGET) },
+    proxy: { '/api': process.env.API_TARGET || 'http://127.0.0.1:8012' },
+  },
 })
