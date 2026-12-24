@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { Bunny } from "./Bunny";
 import { t, money, decimal, displayName, locale } from "./i18n";
 import type { Account } from "./Profile";
 import { Verdict } from "./Verdict";
@@ -67,9 +69,11 @@ export default function Analyze({
   );
   const [link, setLink] = useState("");
   const [live, setLive] = useState<Imported>();
+  const [minimized, setMinimized] = useState(false);
   const [loading, setLoading] = useState(false);
   const [issue, setIssue] = useState("");
   async function loadLink() {
+    setMinimized(false);
     setLoading(true);
     setIssue("");
     try {
@@ -297,7 +301,18 @@ export default function Analyze({
                   placeholder="https://www.sephora.com/product/…" value={link}
                   onChange={e => { setLink(e.target.value); setLive(undefined); setIssue(""); }} />
               </label>
-              {loading && <small role="status">{t("Loading product and reviews…")}</small>}
+              {loading && (minimized ? (
+                <small role="status">{t("Loading product and reviews…")}</small>
+              ) : createPortal(
+                <div className="import-overlay">
+                  <div className="import-loader">
+                    <button type="button" aria-label={t("Minimize")} onClick={() => setMinimized(true)}>−</button>
+                    <div className="import-spin" aria-hidden="true"><Bunny hug /></div>
+                    <strong role="status">{t("Loading product and reviews…")}</strong>
+                  </div>
+                </div>,
+                document.body,
+              ))}
               {issue && <button type="button" className="save-result" onClick={loadLink}>{t("Load product and reviews")}</button>}
               {issue && <small role="alert">{t(issue)}</small>}
               {live && <small role="status">{t("Reviews analyzed: {n}", { n: live.count })} · {live.category} · {t("Check the ingredient list and choose the category.")}</small>}
