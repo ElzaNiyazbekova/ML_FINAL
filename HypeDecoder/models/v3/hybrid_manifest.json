@@ -1,0 +1,81 @@
+{
+  "model_version": "v3.1",
+  "rubric": "v2.0, moisturizer v1.1",
+  "snapshot_sha256": "3086de4e6f49a3acd78a59beea6e888e780bae52599ae1c01cacd3ee4fd5af74",
+  "supported_categories": [
+    "acne_treatments",
+    "cleansers",
+    "exfoliators",
+    "eye_treatments",
+    "face_masks",
+    "face_oils",
+    "face_serums",
+    "lip_treatments",
+    "mists_essences",
+    "moisturizers",
+    "sunscreens",
+    "toners"
+  ],
+  "minimum_reviews": 10,
+  "label_names": [
+    "Worth it",
+    "Mixed or Overhyped"
+  ],
+  "unified_fallback": "unified_best.joblib",
+  "separate_models": {
+    "cleansers": "separate_cleansers.joblib",
+    "face_masks": "separate_face_masks.joblib",
+    "face_oils": "separate_face_oils.joblib",
+    "face_serums": "separate_face_serums.joblib"
+  },
+  "details": {
+    "cleansers": {
+      "best_sep_model": "lgbm",
+      "winner": "separate",
+      "sep_f1": 0.6523464458247067,
+      "uni_f1": 0.6406633906633907
+    },
+    "eye_treatments": {
+      "best_sep_model": "rf",
+      "winner": "unified",
+      "sep_f1": 0.5195387572069186,
+      "uni_f1": 0.6122209165687427
+    },
+    "face_masks": {
+      "best_sep_model": "lgbm",
+      "winner": "separate",
+      "sep_f1": 0.6347402597402598,
+      "uni_f1": 0.6288295365278869
+    },
+    "face_oils": {
+      "best_sep_model": "rf",
+      "winner": "separate",
+      "sep_f1": 0.8012820512820513,
+      "uni_f1": 0.6760710553814002
+    },
+    "face_serums": {
+      "best_sep_model": "lgbm",
+      "winner": "separate",
+      "sep_f1": 0.6322027790013214,
+      "uni_f1": 0.6239732933908975
+    },
+    "moisturizers": {
+      "best_sep_model": "logreg",
+      "winner": "unified",
+      "sep_f1": 0.57127488469691,
+      "uni_f1": 0.6333502024291497
+    },
+    "sunscreens": {
+      "best_sep_model": "lgbm",
+      "winner": "unified",
+      "sep_f1": 0.5927272727272728,
+      "uni_f1": 0.6865951285981945
+    },
+    "toners": {
+      "best_sep_model": "svm",
+      "winner": "unified",
+      "sep_f1": 0.6753875968992249,
+      "uni_f1": 0.6857410881801126
+    }
+  }
+}

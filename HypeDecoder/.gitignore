@@ -42,13 +42,7 @@ cache/
 *.har
 playwright/.local-browsers/
 
-# --- Модели и тяжелые артефакты ---
-models/*.pkl
-models/*.joblib
-models/*.pt
-models/*.bin
-models/*.onnx
-!models/.gitkeep
+# Trained models and the v3 routing manifest can be tracked in models/.
 # кэш предобученных трансформеров (Hugging Face)
 .huggingface/
 huggingface/
@@ -73,6 +67,3 @@ Thumbs.db
 
 # --- Локальные заметки и документация ---
 docs/
-
-# Local classifier bundles and routing metadata
-/models/v3/
