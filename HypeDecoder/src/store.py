@@ -4,7 +4,7 @@ import unicodedata
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import (JSON, Column, DateTime, ForeignKey, Integer, MetaData,
+from sqlalchemy import (JSON, Column, DateTime, Float, ForeignKey, Integer, MetaData,
                         String, Table, URL, create_engine, func)
 from sqlalchemy.dialects.postgresql import insert
 
@@ -17,6 +17,17 @@ engine = create_engine(os.getenv("DATABASE_URL") or URL.create(
 
 metadata = MetaData()
 users = Table("users", metadata, Column("id", String, primary_key=True))
+accounts = Table("accounts", metadata,
+                 Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+                 Column("email", String, unique=True, nullable=False),
+                 Column("name", String, nullable=False),
+                 Column("password_hash", String, nullable=False),
+                 Column("skin", String, nullable=False),
+                 Column("budget", Float, nullable=False))
+sessions = Table("sessions", metadata,
+                 Column("digest", String, primary_key=True),
+                 Column("owner", ForeignKey("accounts.owner", ondelete="CASCADE"), nullable=False),
+                 Column("expires", DateTime(timezone=True), nullable=False))
 products = Table("products", metadata,
                  Column("id", String, primary_key=True),
                  Column("search", String, nullable=False),

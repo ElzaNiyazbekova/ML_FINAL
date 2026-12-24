@@ -1,25 +1,13 @@
-"""Guest-scoped storage until account sign-in is available."""
-import secrets
+"""History and saved predictions for the current account or guest."""
+from src.accounts import guest
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from src.store import details, engine, normalize, predictions, products, users, wishlist
+from src.store import details, engine, normalize, predictions, products, wishlist
 
 router = APIRouter(prefix="/api")
-
-
-def guest(response: Response, hype_guest: str | None = Cookie(None)):
-    response.headers["Cache-Control"] = "no-store"
-    with engine.begin() as db:
-        if hype_guest and db.scalar(select(users.c.id).where(users.c.id == hype_guest)):
-            return hype_guest
-        key = secrets.token_urlsafe(32)
-        db.execute(users.insert().values(id=key))
-        response.set_cookie("hype_guest", key, httponly=True, samesite="strict",
-                            max_age=31536000, path="/api")
-        return key
 
 
 @router.get("/products")

@@ -3,7 +3,8 @@ import json
 from functools import lru_cache
 import os
 from fastapi import Depends
-from src.library_api import guest, router, save_prediction
+from src.accounts import guest, router as accounts_router
+from src.library_api import router, save_prediction
 from src.store import ROOT
 
 import joblib
@@ -17,6 +18,7 @@ from src.preprocessing.model_inputs import add_features
 
 app = FastAPI(title="HypeDecoder")
 app.include_router(router)
+app.include_router(accounts_router)
 MODEL = ROOT / os.getenv("MODEL_PATH", "models/unified_v3_2.joblib")
 
 
