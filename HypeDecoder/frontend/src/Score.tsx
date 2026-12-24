@@ -29,7 +29,7 @@ export function Score({ result }: { result: Prediction }) {
         </small>
       </div>
     );
-  const { classes, explanation, ingredient_count, threshold } = details;
+  const { classes, explanation, ingredient_count } = details;
   const contributions = explanation
     ? [
         { label: "Model starting point", value: explanation.baseline },
@@ -59,11 +59,6 @@ export function Score({ result }: { result: Prediction }) {
           </div>
         ))}
       </div>
-      <small>
-        {t(
-          "Model probabilities estimate the two labels. They do not measure effectiveness or skin compatibility.",
-        )}{" "}
-      </small>
       {details.review_count && details.negative_count != null && (
         <div className="why">
           <strong>{t("Reviews analyzed: {n}", { n: details.review_count })}</strong>
@@ -108,19 +103,6 @@ export function Score({ result }: { result: Prediction }) {
               </div>
             );
           })}
-          <small>
-            {t(
-              "Log-odds for “{label}”: {value}. The model converts this sum to a probability and applies a {threshold} cutoff.",
-              {
-                label: t(classes[1].label),
-                value: decimal(
-                  contributions.reduce((sum, f) => sum + f.value, 0),
-                  3,
-                ),
-                threshold: percent(threshold),
-              },
-            )}
-          </small>
           {explanation.factors.some((f) => f.label.includes("imputed")) && (
             <small>
               {t("Missing volume and unit price use training medians.")}
