@@ -3,6 +3,7 @@ import type { Shape } from "./Product";
 export type RecordItem = {
   id: number;
   product: {
+    product_id?: string;
     name: string;
     brand: string;
     functional_category: string;

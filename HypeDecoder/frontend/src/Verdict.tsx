@@ -6,6 +6,8 @@ import { Score, type PredictionDetails } from "./Score";
 import { useState, useEffect } from "react";
 
 type Input = {
+  id: string;
+  reviews?: string[];
   name: string;
   brand: string;
   ingredients: string;
@@ -60,6 +62,8 @@ export function Verdict({ item }: { item: Input }) {
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        product_id: item.id === "manual" ? undefined : item.id,
+        reviews: item.reviews,
         name: item.name,
         brand: item.brand,
         ingredients: item.ingredients,

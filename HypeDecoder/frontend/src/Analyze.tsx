@@ -15,6 +15,8 @@ type Item = {
   ml: number | null;
   ingredients: string;
   tokens?: string[];
+  review_count?: number;
+  reviews?: string[];
   ratings: Record<string, [number, number]>;
   source: string;
   historical?: string;
@@ -196,6 +198,7 @@ export default function Analyze({
                   price: Number(read("price")),
                   ml: Number(read("ml")) || null,
                   ingredients: read("ingredients"),
+                  reviews: read("reviews").split("\n").map(line => line.trim()).filter(Boolean),
                   source: "Manual entry",
                   ratings: {},
                 }
@@ -315,6 +318,15 @@ export default function Analyze({
                   }
                 />
               </label>
+              <label>
+                {t("English reviews")}
+                <small>{t("Paste 10 to 100 reviews, one per line. Review texts are not saved.")}</small>
+                <textarea name="reviews" required rows={6} onChange={e => {
+                  const lines = e.target.value.split("\n").map(line => line.trim()).filter(Boolean);
+                  e.target.setCustomValidity(lines.length >= 10 && lines.length <= 100 && lines.every(line => line.length <= 5000)
+                    ? "" : t("Enter 10 to 100 reviews, up to 5,000 characters each."));
+                }} />
+              </label>
             </div>
           ) : (
             <div className="quick">
@@ -343,6 +355,7 @@ export default function Analyze({
                       {current.ml ? " · " + current.ml + " " + t("ml") : ""}
                     </small>
                     <small>{t("Prices may vary.")}</small>
+                    <small>{current.review_count ? t("Reviews analyzed: {n}", { n: current.review_count }) : t("A verdict requires at least 10 usable English reviews.")}</small>
                   </div>
                   <button type="button" onClick={() => select(undefined)}>
                     {t("Change")}{" "}
@@ -369,7 +382,7 @@ export default function Analyze({
                         <span>
                           {item.name}
                           <small>
-                            {item.brand} · {item.source}{" "}
+                            {!item.review_count && <>{t("Too few reviews")} · </>}{item.brand} · {item.source}{" "}
                             {item.ml ? " · " + item.ml + " " + t("ml") : ""}
                           </small>
                         </span>
@@ -399,7 +412,7 @@ export default function Analyze({
             </div>
           )}
         </section>
-        <button className="primary" disabled={!manual && !current}>
+        <button className="primary" disabled={!manual && !current?.review_count}>
           <Sparkles size={17} />
           {t("Analyze product")}{" "}
         </button>

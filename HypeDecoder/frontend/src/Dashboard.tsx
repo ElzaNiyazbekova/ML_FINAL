@@ -414,7 +414,7 @@ function Workspace({
         {section === "About model" && (
           <p>
             {t(
-              "Each result shows the model version used. The v3.2 labels are Worth it and Mixed or Overhyped. Skin type and budget do not affect the model verdict.",
+              "Each result shows the model version used. The v6 labels are Worth it and Mixed or Overhyped. Skin type and budget do not affect the model verdict.",
             )}{" "}
           </p>
         )}

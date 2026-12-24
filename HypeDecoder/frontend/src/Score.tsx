@@ -6,6 +6,8 @@ export type PredictionDetails = {
   classes: { label: string; probability: number }[];
   threshold: number;
   ingredient_count: number;
+  review_count?: number;
+  negative_count?: number;
   explanation: { baseline: number; factors: Factor[] } | null;
 };
 type Prediction = {
@@ -62,6 +64,13 @@ export function Score({ result }: { result: Prediction }) {
           "Model probabilities estimate the two labels. They do not measure effectiveness or skin compatibility.",
         )}{" "}
       </small>
+      {details.review_count && details.negative_count != null && (
+        <div className="why">
+          <strong>{t("Reviews analyzed: {n}", { n: details.review_count })}</strong>
+          <p>{t("Positive reviews")} · {percent(1 - details.negative_count / details.review_count)}
+            {" · "}{t("Negative reviews")} · {percent(details.negative_count / details.review_count)}</p>
+        </div>
+      )}
       {explanation && (
         <details className="why" open>
           <summary>{t("What influenced this result?")}</summary>

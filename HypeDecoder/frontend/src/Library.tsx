@@ -414,6 +414,7 @@ export function Library({
                   {!wishlist && (
                     <>
                       <button
+                        hidden={!item.product.product_id}
                         aria-label={t("Re-analyze") + " " + name}
                         title={t("Re-analyze")}
                         onClick={() => {
@@ -533,6 +534,7 @@ export function Library({
               <button
                 className="action"
                 disabled={busy}
+                hidden={!deleting && !selected.product.product_id}
                 onClick={() => act(selected, deleting)}
               >
                 {deleting ? t("Delete permanently") : t("Re-analyze")}
