@@ -2,6 +2,14 @@
 
 Does a Sephora product's popularity match what its ingredients and customer reviews suggest?
 
+## Run the web demo
+
+From HypeDecoder with Docker Compose v2, copy .env.example to .env on
+first setup and fill in POSTGRES_PASSWORD. Keep the existing password
+when reusing a database. Start all services with `docker compose up --build`.
+Open [HypeDecoder](http://localhost:5186) or [API docs](http://localhost:8012/docs).
+See [demo setup](frontend/README.md) for model changes and local development.
+
 ## 1. Project objective and current status
 
 We want to compare products of the same type and price range. Our historical pilot combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
