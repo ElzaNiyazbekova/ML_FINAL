@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from src.store import details, engine, normalize, predictions, products, wishlist
+from src.store import active_product, details, engine, normalize, predictions, products, wishlist
 
 router = APIRouter(prefix="/api")
 
@@ -32,7 +32,7 @@ def public_record(row):
 def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=500),
            offset: int = Query(0, ge=0)):
     terms = list(filter(None, map(normalize, q.split())))
-    filters = [products.c.search.contains(term) for term in terms]
+    filters = [active_product, *(products.c.search.contains(term) for term in terms)]
     with engine.connect() as db:
         total = db.scalar(select(func.count()).select_from(products).where(*filters))
         items = db.scalars(select(products.c.data).where(*filters).order_by(

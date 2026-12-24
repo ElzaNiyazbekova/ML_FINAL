@@ -6,7 +6,7 @@ from fastapi import Depends
 from src.accounts import guest, router as accounts_router
 from src.library_api import display_label, router, save_prediction
 from sqlalchemy import select
-from src.store import engine, products
+from src.store import active_product, engine, products
 from src.review_cache import MODEL, aggregate, catalog
 
 import joblib
@@ -97,7 +97,7 @@ def predict(product: Product):
 def analyze(product: Product, owner: str = Depends(guest)):
     if product.product_id:
         with engine.connect() as db:
-            item = db.scalar(select(products.c.data).where(products.c.id == product.product_id))
+            item = db.scalar(select(products.c.data).where(active_product, products.c.id == product.product_id))
         if not item:
             raise HTTPException(404, "Product not found.")
         product = Product(product_id=item["id"], name=item["name"], brand=item["brand"],

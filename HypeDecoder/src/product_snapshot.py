@@ -7,8 +7,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / "data"
-EXTERNAL = DATA / "external/kbeauty_2024_2026"
-
 
 
 def rows(path):
@@ -29,21 +27,15 @@ def build():
         for r in rows(DATA / "interim/ingredient_features.csv")
         if r["parse_status"] == "ok"
     }
-    external = {r["product_id"]: r for r in rows(EXTERNAL / "features.csv")}
-    for source, path in [
-        ("K-beauty", EXTERNAL / "sources.csv"),
-        ("Sephora", DATA / "labeled/products_labeled_v3.csv"),
-    ]:
-        for row in rows(path):
-            key = row["product_id"]
-            features = external.get(key, {}) if source == "K-beauty" else row
-            tokens = ingredients.get(key) or features.get("tokens_text", "").split(" || ")
-            price = float(features.get("price_usd") or 0)
-            if not (features.get("functional_category") and tokens[0] and
-                    math.isfinite(price) and price > 0):
-                continue
-            yield dict(id=key, source=source, name=row["product_name"],
-                       brand=row["brand_name"], category=features["functional_category"],
-                       price=price, ml=float(features.get("size_ml") or 0) or None,
-                       ingredients=", ".join(tokens), tokens=tokens, ratings=ratings[key],
-                       historical=row.get("verdict_strict") or None)
+    for row in rows(DATA / "labeled/products_labeled_v3.csv"):
+        key = row["product_id"]
+        tokens = ingredients.get(key)
+        price = float(row.get("price_usd") or 0)
+        if not (row.get("functional_category") and tokens and tokens[0] and
+                math.isfinite(price) and price > 0):
+            continue
+        yield dict(id=key, source="Sephora", name=row["product_name"],
+                   brand=row["brand_name"], category=row["functional_category"],
+                   price=price, ml=float(row.get("size_ml") or 0) or None,
+                   ingredients=", ".join(tokens), tokens=tokens, ratings=ratings[key],
+                   historical=row.get("verdict_strict") or None)

@@ -799,17 +799,17 @@
     "Найдено: {n}",
     "Табылды: {n}"
   ],
-  "{n} product · Sephora & K-Beauty": [
-    "{n} товар · Sephora и K-Beauty",
-    "{n} өнім · Sephora және K-Beauty"
+  "{n} product · Sephora": [
+    "{n} товар · Sephora",
+    "{n} өнім · Sephora"
   ],
-  "{n} items · Sephora & K-Beauty": [
-    "{n} товара · Sephora и K-Beauty",
-    "{n} өнім · Sephora және K-Beauty"
+  "{n} items · Sephora": [
+    "{n} товара · Sephora",
+    "{n} өнім · Sephora"
   ],
-  "{n} products · Sephora & K-Beauty": [
-    "{n} товаров · Sephora и K-Beauty",
-    "{n} өнім · Sephora және K-Beauty"
+  "{n} products · Sephora": [
+    "{n} товаров · Sephora",
+    "{n} өнім · Sephora"
   ],
   "Prices may vary.": [
     "Цены могут отличаться.",

@@ -13,7 +13,8 @@ class LibraryTest(unittest.TestCase):
     def test_guest_scope(self):
         a, b = TestClient(app), TestClient(app)
         try:
-            missing = a.get("/api/products?q=cosrx&limit=1").json()["items"][0]
+            self.assertEqual(a.get("/api/products?q=cosrx").json()["total"], 0)
+            missing = a.get("/api/products?q=Algae+Peptide+Regenerative").json()["items"][0]
             self.assertEqual(missing["review_count"], 0)
             item = next(p for p in a.get("/api/products?q=algenist").json()["items"] if p["review_count"])
 

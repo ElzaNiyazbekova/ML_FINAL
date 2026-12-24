@@ -30,9 +30,9 @@ const usd = money;
 function productCount(total: number) {
   const n = total.toLocaleString(locale, { useGrouping: true });
   const form = new Intl.PluralRules(locale).select(total);
-  if (form === "one") return t("{n} product · Sephora & K-Beauty", { n });
-  if (form === "few") return t("{n} items · Sephora & K-Beauty", { n });
-  return t("{n} products · Sephora & K-Beauty", { n });
+  if (form === "one") return t("{n} product · Sephora", { n });
+  if (form === "few") return t("{n} items · Sephora", { n });
+  return t("{n} products · Sephora", { n });
 }
 function usePreference(key: string, initial: string, personal: boolean) {
   const [value, set] = useState(() =>

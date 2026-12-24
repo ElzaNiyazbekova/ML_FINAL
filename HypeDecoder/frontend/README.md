@@ -20,7 +20,7 @@ to follow startup and `docker compose down` to stop and retain PostgreSQL.
 The -v option deletes the database volume.
 
 Before first startup, obtain at least one snapshot separately. Git excludes datasets.
-For K-beauty place sources.csv and features.csv under data/external/kbeauty_2024_2026/.
+The web app uses only Sephora products. External snapshots are excluded.
 For Sephora include data/labeled/products_labeled_v3.csv,
 data/interim/ingredient_features.csv and optionally data/interim/reviews_by_skin_type.csv.
 The backend also requires data/interim/reviews_clean.parquet. On first startup,
@@ -64,8 +64,8 @@ Use npm run build for a production bundle. A deployment needs its own
 /api reverse proxy.
 
 The database uses a named Docker volume. Run python -m src.store after
-snapshot updates. It creates missing tables and upserts available K-beauty
-and Sephora products by ID. Missing datasets are skipped, old rows retained.
+snapshot updates. It creates missing tables and upserts available
+Sephora products by ID. Missing datasets are skipped, old rows retained.
 The local database stores product snapshots and versioned predictions.
 Deleting a prediction removes its wishlist entry.
 
@@ -93,4 +93,4 @@ Existing predictions retain their original labels and versions.
 
 For integration tests set RUN_DB_TESTS=1 and run
 `python -m unittest discover -s tests -p "test_*api.py"` from HypeDecoder
-against an initialized development database with COSRX and Algenist products.
+against an initialized development database with the Sephora snapshot.
