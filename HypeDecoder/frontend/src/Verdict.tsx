@@ -1,3 +1,5 @@
+import { Heart } from "lucide-react";
+import { Score, type PredictionDetails } from "./Score";
 import { useState, useEffect } from "react";
 
 type Input = {
@@ -12,6 +14,31 @@ type Input = {
 
 export function Verdict({ item }: { item: Input }) {
   const [message, setMessage] = useState("Analyzing ingredients…");
+  const [result, setResult] = useState<{
+    id: number;
+    version: string;
+    verdict: string;
+    details: PredictionDetails;
+  }>();
+  const [saved, setSaved] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function save() {
+    if (!result) return;
+    setPending(true);
+    try {
+      const r = await fetch("/api/wishlist/" + result.id, {
+        method: saved ? "DELETE" : "PUT",
+      });
+      if (!r.ok) throw Error();
+      setSaved(!saved);
+      setError("");
+    } catch {
+      setError("Could not update wishlist. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/predict", {
@@ -38,7 +65,7 @@ export function Verdict({ item }: { item: Input }) {
           );
           return;
         }
-        setMessage(data.verdict + " · " + data.version);
+        setResult(data);
       })
       .catch(() => {
         if (!controller.signal.aborted)
@@ -46,5 +73,20 @@ export function Verdict({ item }: { item: Input }) {
       });
     return () => controller.abort();
   }, [item]);
-  return <p role="status">{message}</p>;
+  if (!result) return <p role="status">{message}</p>;
+  return (
+    <>
+      <Score result={result} />
+      <button
+        className="save-result"
+        aria-pressed={saved}
+        disabled={pending}
+        onClick={save}
+      >
+        <Heart size={17} fill={saved ? "currentColor" : "none"} />
+        {saved ? "Saved to wishlist" : "Add to wishlist"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
 }

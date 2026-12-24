@@ -1,3 +1,4 @@
+import type { PredictionDetails } from "./Score";
 import type { Shape } from "./Product";
 export type RecordItem = {
   id: number;
@@ -12,6 +13,7 @@ export type RecordItem = {
   saved: boolean;
   version: string;
   verdict: string;
+  details?: PredictionDetails | null;
   created: string;
 };
 export function appearance({

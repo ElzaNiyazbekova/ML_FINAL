@@ -113,6 +113,14 @@ export default function Analyze({ back }: { back: () => void }) {
               </p>
             </div>
           </section>
+          <section>
+            <Verdict item={result} />
+            {result.historical && (
+              <p>
+                Historical Sephora dataset label · <b>{result.historical}</b>
+              </p>
+            )}
+          </section>
           <div className="pair">
             <section>
               <h3>Your budget · {usd(Number(budget))}</h3>
@@ -134,15 +142,6 @@ export default function Analyze({ back }: { back: () => void }) {
               )}
             </section>
           </div>
-          <section>
-            <h3>ML verdict</h3>
-            <Verdict item={result} />
-            {result.historical && (
-              <p>
-                Historical Sephora dataset label · <b>{result.historical}</b>
-              </p>
-            )}
-          </section>
           <details>
             <summary>Ingredients</summary>
             {result.ingredients}

@@ -1,3 +1,4 @@
+import { Score } from "./Score";
 import { useRef, useState } from "react";
 import { Heart, RotateCw, Trash2, X, ArrowRight } from "lucide-react";
 import { Product } from "./Product";
@@ -345,10 +346,8 @@ export function Library({
                     : ""}
                 </small>
                 <section>
-                  <h3>{selected.verdict}</h3>
-                  <p>
-                    {date(selected)} · Model {selected.version}
-                  </p>
+                  <small>{date(selected)}</small>
+                  <Score result={selected} />
                 </section>
                 <details>
                   <summary>Ingredients</summary>

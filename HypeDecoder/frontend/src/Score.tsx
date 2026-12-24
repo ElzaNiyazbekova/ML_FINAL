@@ -1,0 +1,110 @@
+import "./score.css";
+
+type Factor = { label: string; value: number };
+export type PredictionDetails = {
+  classes: { label: string; probability: number }[];
+  threshold: number;
+  ingredient_count: number;
+  explanation: { baseline: number; factors: Factor[] } | null;
+};
+type Prediction = {
+  verdict: string;
+  version: string;
+  details?: PredictionDetails | null;
+};
+const percent = (p: number) => (p * 100).toFixed(1) + "%";
+
+export function Score({ result }: { result: Prediction }) {
+  const { verdict, version, details } = result;
+  if (!details)
+    return (
+      <div>
+        <h3>{verdict}</h3>
+        <small>
+          Model {version} · No breakdown recorded for this analysis.
+        </small>
+      </div>
+    );
+  const { classes, explanation, ingredient_count, threshold } = details;
+  const contributions = explanation
+    ? [
+        { label: "Model starting point", value: explanation.baseline },
+        ...explanation.factors,
+      ]
+    : [];
+  const scale = Math.max(0.001, ...contributions.map((f) => Math.abs(f.value)));
+  return (
+    <div className="score">
+      <div className="score-heading" role="status">
+        <small>
+          Model {version} · {ingredient_count} ingredients
+        </small>
+        <h3>{verdict}</h3>
+      </div>
+      <div className="score-bar" aria-hidden="true">
+        {classes.map((c) => (
+          <span key={c.label} style={{ width: 100 * c.probability + "%" }} />
+        ))}
+      </div>
+      <div className="score-labels">
+        {classes.map((c) => (
+          <div key={c.label}>
+            <b>{percent(c.probability)}</b>
+            {c.label}
+          </div>
+        ))}
+      </div>
+      <small>
+        Model probabilities estimate the two labels. They do not measure
+        effectiveness or skin compatibility.
+      </small>
+      {explanation && (
+        <details className="why" open>
+          <summary>What influenced this result?</summary>
+          <small>
+            Longer bars show a stronger push toward the label on that side.
+          </small>
+          <div className="directions">
+            <b>← {classes[0].label}</b>
+            <b>{classes[1].label} →</b>
+          </div>
+          {contributions.map(({ label, value }) => {
+            const positive = value > 0;
+            return (
+              <div className="factor" key={label}>
+                <span>{label}</span>
+                <div
+                  className="meter"
+                  aria-label={
+                    value === 0
+                      ? "No effect"
+                      : "Toward " + classes[Number(positive)].label
+                  }
+                >
+                  <i
+                    className={positive ? "right" : "left"}
+                    style={{ width: (50 * Math.abs(value)) / scale + "%" }}
+                  />
+                </div>
+                <span>
+                  {value > 0 ? "+" : ""}
+                  {value.toFixed(3)}
+                </span>
+              </div>
+            );
+          })}
+          <small>
+            The starting point plus the seven contributions gives a log-odds
+            score of{" "}
+            {contributions.reduce((sum, f) => sum + f.value, 0).toFixed(3)} for{" "}
+            {classes[1].label}. The model converts it to a probability and
+            applies a {percent(threshold)} cutoff.
+          </small>
+          {explanation.factors.some((f) => f.label.includes("imputed")) && (
+            <small>Missing volume and unit price use training medians.</small>
+          )}
+        </details>
+      )}
+    </div>
+  );
+}
