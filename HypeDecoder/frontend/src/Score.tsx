@@ -1,5 +1,4 @@
 import { t, decimal } from "./i18n";
-import { Rabbit } from "lucide-react";
 import "./score.css";
 
 type Factor = { label: string; value: number };
@@ -17,51 +16,6 @@ type Prediction = {
   details?: PredictionDetails | null;
 };
 const percent = (p: number) => decimal(p * 100, 1) + "%";
-
-function VerdictSummary({ details, verdict }: { details: PredictionDetails; verdict: string }) {
-  const { explanation, classes } = details;
-  if (!explanation || !details.review_count) return null;
-  const { baseline, factors } = explanation;
-  const value = (label: string) => factors.find(f => f.label === label)?.value;
-  const volume = value("Review volume");
-  const tone = value("Review sentiment");
-  if (volume == null || tone == null) return null;
-
-  // Review features are standardized. Zeroing their terms sets them to training means.
-  const other = factors.filter(f => !["Review volume", "Review sentiment"].includes(f.label));
-  const logit = baseline + other.reduce((sum, f) => sum + f.value, 0);
-  const index = classes.findIndex(c => c.label === verdict);
-  if (index < 0) return null;
-  const reference = 1 / (1 + Math.exp(index === 1 ? -logit : logit));
-  const reasons = [
-    { value: volume, text: t("Number of reviews") },
-    { value: tone, text: t("Review tone and differences of opinion") },
-    { value: value("Price, size and formula"), text: t("Price, size and formula") },
-    { value: value("Ingredient groups by category"), text: t("Ingredient groups in this product category") },
-    { value: value("Ingredient names"), text: t("Ingredient names") },
-    { value: value("Product category"), text: t("Product category") },
-  ].filter((r): r is { value: number; text: string } =>
-    r.value != null && Math.abs(r.value) >= 0.001,
-  )
-    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 4);
-
-  return (
-    <section className="verdict-summary">
-      <strong><Rabbit aria-hidden="true" size={21} />{t("Why this verdict?")}</strong>
-      <p>{t("With average review volume and sentiment, the model would give “{label}” {before}. With this product’s reviews, it gives {after}.", {
-        label: t(verdict), before: percent(reference), after: percent(classes[index].probability),
-      })}</p>
-      <ul>
-        {reasons.map(({ value, text }) => (
-          <li key={text} className={value < 0 ? "mint" : "rose"}>
-            <span>{text}</span>
-            <b>{t("Favors “{label}”", { label: t(classes[value > 0 ? 1 : 0].label) })}</b>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 export function Score({ result }: { result: Prediction }) {
   const { verdict, version, details } = result;
@@ -117,7 +71,6 @@ export function Score({ result }: { result: Prediction }) {
             {" · "}{t("Negative reviews")} · {percent(details.negative_count / details.review_count)}</p>
         </div>
       )}
-      {version === "v6" && <VerdictSummary details={details} verdict={verdict} />}
       {explanation && (
         <details className="why">
           <summary>{t("What influenced this result?")}</summary>
