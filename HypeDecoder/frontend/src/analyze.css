@@ -1,0 +1,185 @@
+.analyze {
+  min-height: 680px;
+  overflow-wrap: anywhere;
+}
+.analyze form,
+.analysis-result,
+.manual,
+.quick {
+  display: grid;
+  gap: 17px;
+}
+.analyze section {
+  padding: 24px;
+  min-width: 0;
+}
+.analyze .preferences,
+.result-title {
+  background: linear-gradient(125deg, #f4dfe2, #e2d5e6);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.preferences fieldset {
+  flex: 1;
+}
+.preferences > label {
+  width: 135px;
+}
+.preferences small {
+  width: 100%;
+}
+.analyze label,
+.analyze legend {
+  font-weight: 600;
+}
+.analyze label {
+  display: block;
+}
+.analyze input:not([type="radio"]),
+.analyze select,
+.analyze textarea {
+  display: block;
+  width: 100%;
+  background: #fffaf6;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 13px;
+  font-weight: 400;
+  border: 1px solid #eadde4;
+}
+.preferences fieldset div,
+.modes,
+.chosen,
+.analysis-result p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preferences fieldset div {
+  margin-top: 8px;
+}
+.preferences fieldset label,
+.modes button {
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fffaf699;
+  text-transform: capitalize;
+  font-weight: 500;
+}
+.preferences fieldset label:has(:checked),
+.modes button[aria-pressed="true"],
+.analyze .primary {
+  background: #704864;
+  color: white;
+}
+.preferences input[type="radio"] {
+  accent-color: #bd88ab;
+  margin-right: 6px;
+}
+.modes {
+  margin-bottom: 24px;
+}
+.quick label svg {
+  display: inline;
+  vertical-align: text-bottom;
+}
+.enter,
+.chosen button {
+  color: #744561;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  justify-self: start;
+}
+.matches {
+  max-height: 320px;
+  overflow: auto;
+}
+.matches:empty {
+  display: none;
+}
+.matches button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px;
+  border-top: 1px solid #dac9d3;
+}
+.matches button:hover,
+.chosen {
+  background: #fffaf6;
+}
+.matches b {
+  text-align: right;
+  white-space: nowrap;
+}
+.chosen {
+  padding: 16px;
+  border-radius: 14px;
+}
+.chosen div {
+  flex: 1;
+}
+.analyze .primary {
+  padding: 15px 24px;
+  border-radius: 25px;
+  justify-self: start;
+}
+.analyze .primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.result-title svg {
+  height: 108px;
+}
+.result-title div {
+  flex: 1;
+}
+.analyze h2 {
+  font-size: 32px;
+  letter-spacing: -0.8px;
+  margin: 10px 0;
+}
+.analysis-result p {
+  margin-top: 8px;
+}
+.analyze summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.analyze form[hidden] {
+  display: none;
+}
+@media (max-width: 650px) {
+  .analyze section {
+    padding: 14px;
+  }
+  .analyze h1 {
+    font-size: 21px;
+  }
+  .analyze .pair {
+    grid-template-columns: 1fr;
+  }
+  .modes button,
+  .preferences fieldset label {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .preferences fieldset {
+    flex-basis: 100%;
+  }
+  .analyze .preferences > label {
+    width: 100%;
+  }
+  .analyze h2 {
+    font-size: 24px;
+  }
+}

@@ -1,3 +1,4 @@
+import Analyze from "./Analyze";
 import { useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -70,6 +71,7 @@ export default function Dashboard() {
   function open(name: Section) {
     setSection(name);
     if (name === "Dashboard") window.scrollTo(0, 0);
+    else if (name === "Analyze") window.scrollTo(0, 0);
     else dialog.current?.showModal();
   }
   function row(index: number) {
@@ -119,7 +121,11 @@ export default function Dashboard() {
             <button
               key={label}
               onClick={() => open(label)}
-              aria-current={label === "Dashboard" ? "page" : undefined}
+              aria-current={
+                label === (section === "Analyze" ? "Analyze" : "Dashboard")
+                  ? "page"
+                  : undefined
+              }
             >
               <Icon size={18} />
               {label}
@@ -127,70 +133,74 @@ export default function Dashboard() {
           ))}
         </nav>
       </aside>
-      <main>
-        <header>
-          <h1>Hello, Saniya!</h1>
-          <span>Demo data</span>
-        </header>
-        <div className="layout">
-          <section className="hero">
-            <div className="art" aria-hidden="true">
-              <Product shape="toner" color="#e69eaf" />
-              <Product shape="serum" color="#c5a3d6" />
-              <Product shape="cream" color="#eed2ad" />
-              <Sparkles />
-            </div>
-            <h2>
-              Is it worth
-              <br />
-              the <i>hype?</i>
-            </h2>
-            <button onClick={() => open("Analyze")}>
-              Analyze product <ArrowRight size={17} />
-            </button>
-          </section>
-          <section className="summary">
-            <h3>My insights</h3>
-            <Stats />
-          </section>
-          <section>
-            <header>
-              <h3>Recent analyses</h3>
-              <button onClick={() => open("History")}>
-                See all <ArrowUpRight size={16} />
+      {section === "Analyze" ? (
+        <Analyze back={() => open("Dashboard")} />
+      ) : (
+        <main>
+          <header>
+            <h1>Hello, Saniya!</h1>
+            <span>Demo data</span>
+          </header>
+          <div className="layout">
+            <section className="hero">
+              <div className="art" aria-hidden="true">
+                <Product shape="toner" color="#e69eaf" />
+                <Product shape="serum" color="#c5a3d6" />
+                <Product shape="cream" color="#eed2ad" />
+                <Sparkles />
+              </div>
+              <h2>
+                Is it worth
+                <br />
+                the <i>hype?</i>
+              </h2>
+              <button onClick={() => open("Analyze")}>
+                Analyze product <ArrowRight size={17} />
               </button>
-            </header>
-            {[0, 1, 2].map(row)}
-          </section>
-          <section className="wishlist">
-            <header>
-              <h3>My wishlist · {saved.length}</h3>
-              <button onClick={() => open("Wishlist")}>
-                View all <ArrowUpRight size={16} />
-              </button>
-            </header>
-            <div className="cards">
-              {saved.slice(0, 3).map((i) => {
-                const [name, brand, shape, color] = samples[i];
-                return (
-                  <button
-                    key={i}
-                    style={{ background: color + "38" }}
-                    onClick={() => open("Wishlist")}
-                  >
-                    <Product shape={shape} color={color} />
-                    <span>
-                      <small>{brand}</small>
-                      {name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {!saved.length && <p>Tap a heart to save a product here.</p>}
-          </section>
-        </div>
-      </main>
+            </section>
+            <section className="summary">
+              <h3>My insights</h3>
+              <Stats />
+            </section>
+            <section>
+              <header>
+                <h3>Recent analyses</h3>
+                <button onClick={() => open("History")}>
+                  See all <ArrowUpRight size={16} />
+                </button>
+              </header>
+              {[0, 1, 2].map(row)}
+            </section>
+            <section className="wishlist">
+              <header>
+                <h3>My wishlist · {saved.length}</h3>
+                <button onClick={() => open("Wishlist")}>
+                  View all <ArrowUpRight size={16} />
+                </button>
+              </header>
+              <div className="cards">
+                {saved.slice(0, 3).map((i) => {
+                  const [name, brand, shape, color] = samples[i];
+                  return (
+                    <button
+                      key={i}
+                      style={{ background: color + "38" }}
+                      onClick={() => open("Wishlist")}
+                    >
+                      <Product shape={shape} color={color} />
+                      <span>
+                        <small>{brand}</small>
+                        {name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {!saved.length && <p>Tap a heart to save a product here.</p>}
+            </section>
+          </div>
+        </main>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby="title"
@@ -206,11 +216,6 @@ export default function Dashboard() {
         {section === "Wishlist" &&
           (saved.length ? saved.map(row) : "No saved products yet.")}
         {section === "Insights" && <Stats />}
-        {section === "Analyze" && (
-          <p>
-            Product analysis is coming soon. Explore sample results in History.
-          </p>
-        )}
         {section === "About model" && (
           <p>
             HypeDecoder will classify skincare products as Worth it or

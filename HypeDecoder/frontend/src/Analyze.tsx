@@ -1,0 +1,361 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, Search, Sparkles, Check, Star } from "lucide-react";
+import { Product } from "./Product";
+import "./analyze.css";
+
+type Item = {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: number;
+  ml: number | null;
+  ingredients: string;
+  ratings: Record<string, [number, number]>;
+  source: string;
+  historical?: string;
+};
+const skins = ["normal", "dry", "oily", "combination"];
+const categories =
+  "moisturizers face_serums cleansers toners sunscreens face_masks face_oils eye_treatments lip_treatments acne_treatments exfoliators mists_essences".split(
+    " ",
+  );
+const usd = (value: number) => "$" + value.toFixed(2);
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+function usePreference(key: string, initial: string) {
+  const [value, set] = useState(
+    () => localStorage.getItem("hype." + key) ?? initial,
+  );
+  return [
+    value,
+    (next: string) => {
+      set(next);
+      localStorage.setItem("hype." + key, next);
+    },
+  ] as const;
+}
+
+export default function Analyze({ back }: { back: () => void }) {
+  const [skin, setSkin] = usePreference("skin", "");
+  const [budget, setBudget] = usePreference("budget", "50");
+  const [manual, setManual] = useState(false);
+  const [items, setItems] = useState<Item[]>();
+  const [query, setQuery] = useState("");
+  const [selected, select] = useState<Item>();
+  const [result, setResult] = useState<Item>();
+  const [limit, setLimit] = useState(8);
+  useEffect(() => {
+    fetch("/products.json")
+      .then((r) => r.json())
+      .then((data) => setItems(Array.isArray(data) ? data : []))
+      .catch(() => setItems([]));
+  }, []);
+  const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean);
+  const matches = terms.length
+    ? items?.filter((item) => {
+        const title = normalize(item.brand + item.name);
+        return terms.every((t) => title.includes(t));
+      })
+    : [];
+  const current = manual ? undefined : selected;
+  function changeMode(next: boolean) {
+    setManual(next);
+    setResult(undefined);
+  }
+  const rating = result?.ratings[skin];
+  const difference = Number(budget) - (result?.price ?? 0);
+  return (
+    <main className="analyze">
+      <header>
+        <h1>{result ? "Your analysis" : "Analyze product"}</h1>
+        <button onClick={back}>
+          <ArrowLeft size={16} />
+          Dashboard
+        </button>
+      </header>
+      {result && (
+        <div className="analysis-result">
+          <section className="result-title">
+            <Product shape="serum" color="#d6a6c4" />
+            <div>
+              <small>
+                {result.brand} · {result.source}
+              </small>
+              <h2>{result.name}</h2>
+              <p>
+                {result.category.replaceAll("_", " ")} · {usd(result.price)}{" "}
+                {result.ml ? " · " + result.ml + " ml" : ""}
+              </p>
+            </div>
+          </section>
+          <div className="pair">
+            <section>
+              <h3>Your budget · {usd(Number(budget))}</h3>
+              <p>
+                {difference >= 0
+                  ? usd(difference) + " remaining"
+                  : usd(-difference) + " over budget"}
+              </p>
+            </section>
+            <section>
+              <h3>Reviews · {skin} skin</h3>
+              {rating ? (
+                <p>
+                  <Star size={16} /> {rating[0].toFixed(2)} / 5 · {rating[1]}{" "}
+                  reviews
+                </p>
+              ) : (
+                <p>No reviews for this skin type.</p>
+              )}
+            </section>
+          </div>
+          <section>
+            <h3>ML verdict</h3>
+            <p>Prediction unavailable until the model is connected.</p>
+            {result.historical && (
+              <p>
+                Historical Sephora dataset label · <b>{result.historical}</b>
+              </p>
+            )}
+          </section>
+          <details>
+            <summary>Ingredients</summary>
+            {result.ingredients}
+          </details>
+          <button className="primary" onClick={() => setResult(undefined)}>
+            Edit analysis
+          </button>
+        </div>
+      )}
+      <form
+        hidden={!!result}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fields = new FormData(e.currentTarget);
+          const read = (key: string) => String(fields.get(key) ?? "").trim();
+          if (manual && !read("ingredients")) {
+            e.currentTarget.querySelector("textarea")?.focus();
+            return;
+          }
+          setResult(
+            manual
+              ? {
+                  id: "manual",
+                  name: read("name") || "Custom product",
+                  brand: read("brand") || "Unbranded",
+                  category: read("category"),
+                  price: Number(read("price")),
+                  ml: Number(read("ml")) || null,
+                  ingredients: read("ingredients"),
+                  source: "Manual entry",
+                  ratings: {},
+                }
+              : selected,
+          );
+          window.scrollTo(0, 0);
+        }}
+      >
+        <section className="preferences">
+          <fieldset>
+            <legend>Skin type</legend>
+            <div>
+              {skins.map((s) => (
+                <label key={s}>
+                  <input
+                    type="radio"
+                    name="skin"
+                    value={s}
+                    checked={s === skin}
+                    onChange={() => setSkin(s)}
+                    required
+                  />
+                  {s}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label>
+            Budget · USD
+            <input
+              type="number"
+              min="0"
+              step=".01"
+              value={budget}
+              required
+              onChange={(e) => setBudget(e.target.value)}
+            />
+          </label>
+          <small>
+            Preferences are saved in this browser. Skin type filters reviews
+            only.
+          </small>
+        </section>
+        <section>
+          <div className="modes">
+            {["Quick search", "Manual analysis"].map((name, i) => (
+              <button
+                type="button"
+                key={name}
+                aria-pressed={manual === !!i}
+                onClick={() => changeMode(!!i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {manual ? (
+            <div className="manual" key="manual">
+              <div className="pair">
+                <label>
+                  Product name
+                  <input name="name" placeholder="Optional" />
+                </label>
+                <label>
+                  Brand
+                  <input name="brand" placeholder="Optional" />
+                </label>
+              </div>
+              <label>
+                Category
+                <select name="category" required defaultValue="">
+                  <option value="" disabled>
+                    Select category
+                  </option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c.replaceAll("_", " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="pair">
+                <label>
+                  Price · USD
+                  <input
+                    name="price"
+                    type="number"
+                    step=".01"
+                    min=".01"
+                    required
+                  />
+                </label>
+                <label>
+                  Volume · ml
+                  <input
+                    name="ml"
+                    type="number"
+                    step="any"
+                    min=".001"
+                    placeholder="Optional"
+                  />
+                </label>
+              </div>
+              <label>
+                Ingredients · INCI
+                <textarea
+                  name="ingredients"
+                  required
+                  placeholder="Water, Glycerin, Squalane…"
+                  rows={4}
+                  onChange={(e) =>
+                    e.target.setCustomValidity(
+                      e.target.value.trim() ? "" : "Enter ingredients.",
+                    )
+                  }
+                />
+              </label>
+            </div>
+          ) : (
+            <div className="quick">
+              <label>
+                <Search size={17} /> Product or brand
+                <input
+                  type="search"
+                  placeholder="Try COSRX or The Ordinary"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    select(undefined);
+                    setLimit(8);
+                  }}
+                />
+              </label>
+              {current ? (
+                <div className="chosen">
+                  <Check size={18} />
+                  <div>
+                    <b>{current.name}</b>
+                    <small>
+                      {current.brand} · {usd(current.price)}{" "}
+                      {current.ml ? " · " + current.ml + " ml" : ""}
+                    </small>
+                  </div>
+                  <button type="button" onClick={() => select(undefined)}>
+                    Change
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <small role="status">
+                    {!items
+                      ? "Loading products…"
+                      : !items.length
+                        ? "Search data unavailable. Use manual analysis."
+                        : terms.length
+                          ? matches?.length + " matches"
+                          : items.length +
+                            " products · Sephora and K-beauty · snapshot prices"}
+                  </small>
+                  <div className="matches">
+                    {matches?.slice(0, limit).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => select(item)}
+                      >
+                        <span>
+                          {item.name}
+                          <small>
+                            {item.brand} · {item.source}{" "}
+                            {item.ml ? " · " + item.ml + " ml" : ""}
+                          </small>
+                        </span>
+                        <b>
+                          {usd(item.price)}
+                          {budget && item.price > Number(budget) && (
+                            <small>Over budget</small>
+                          )}
+                        </b>
+                      </button>
+                    ))}
+                    {matches && matches.length > limit && (
+                      <button type="button" onClick={() => setLimit(limit + 8)}>
+                        Show more
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    className="enter"
+                    type="button"
+                    onClick={() => changeMode(true)}
+                  >
+                    Can’t find your product? Enter manually →
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+        <button className="primary" disabled={!manual && !current}>
+          <Sparkles size={17} />
+          Analyze product
+        </button>
+      </form>
+    </main>
+  );
+}
