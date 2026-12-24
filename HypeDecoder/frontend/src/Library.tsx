@@ -204,7 +204,7 @@ export function Library({
           <b>{worth}</b>
         </div>
         <div>
-          <small>{t("Mixed or Overhyped")}</small>
+          <small>{t("Overhyped")}</small>
           <b>{list.length - worth}</b>
         </div>
       </div>

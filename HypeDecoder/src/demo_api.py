@@ -4,7 +4,7 @@ from functools import lru_cache
 from typing import Annotated
 from fastapi import Depends
 from src.accounts import guest, router as accounts_router
-from src.library_api import router, save_prediction
+from src.library_api import display_label, router, save_prediction
 from sqlalchemy import select
 from src.store import engine, products
 from src.review_cache import MODEL, aggregate, catalog
@@ -82,7 +82,7 @@ def predict(product: Product):
     scores = pipeline.predict_proba(inputs)[0]
     positive = float(scores[list(pipeline.classes_).index(1)])
     index = int(positive >= 0.5)
-    labels = bundle["label_names"]
+    labels = {i: display_label(label) for i, label in bundle["label_names"].items()}
     return {"verdict": labels[index], "version": bundle["model_version"],
             "details": {"classes": [{"label": label, "probability": float(scores[list(pipeline.classes_).index(i)])}
                                     for i, label in sorted(labels.items())],

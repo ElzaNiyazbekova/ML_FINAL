@@ -82,7 +82,7 @@ function Stats({ samples }: { samples: RecordItem[] }) {
           {worth} {t("Worth it")}
         </span>
         <span>
-          {samples.length - worth} {t("Mixed or Overhyped")}
+          {samples.length - worth} {t("Overhyped")}
         </span>
       </div>
     </div>
@@ -414,7 +414,7 @@ function Workspace({
         {section === "About model" && (
           <p>
             {t(
-              "Each result shows the model version used. The v6 labels are Worth it and Mixed or Overhyped. Skin type and budget do not affect the model verdict.",
+              "Each result shows the model version used. The v6 labels are Worth it and Overhyped. Skin type and budget do not affect the model verdict.",
             )}{" "}
           </p>
         )}

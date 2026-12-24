@@ -15,6 +15,19 @@ from src.store import details, engine, normalize, predictions, products, wishlis
 router = APIRouter(prefix="/api")
 
 
+def display_label(label):
+    return "Overhyped" if label in ("Mixed", "Mixed or Overhyped") else label
+
+
+def public_record(row):
+    record = dict(row)
+    record["verdict"] = display_label(record["verdict"])
+    if record.get("details"):
+        for entry in record["details"].get("classes", []):
+            entry["label"] = display_label(entry["label"])
+    return record
+
+
 @router.get("/products")
 def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=500),
            offset: int = Query(0, ge=0)):
@@ -25,6 +38,7 @@ def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=50
         items = db.scalars(select(products.c.data).where(*filters).order_by(
             products.c.id).limit(limit).offset(offset)).all() if terms else []
     for item in items:
+        item["historical"] = display_label(item.get("historical"))
         item["review_count"] = catalog().get(item["id"], {}).get("usable", 0)
     return {"total": total, "items": items}
 
@@ -46,7 +60,7 @@ def records(owner, saved=False):
     if saved:
         query = query.where(wishlist.c.prediction_id.is_not(None)).order_by(wishlist.c.created.desc())
     with engine.connect() as db:
-        return [dict(row) for row in db.execute(query.order_by(predictions.c.id.desc())).mappings()]
+        return [public_record(row) for row in db.execute(query.order_by(predictions.c.id.desc())).mappings()]
 
 
 @router.get("/history")
@@ -90,7 +104,11 @@ def stats(owner: str = Depends(guest)):
     with engine.connect() as db:
         counts = dict(db.execute(select(predictions.c.verdict, func.count()).where(
             predictions.c.owner == owner).group_by(predictions.c.verdict)).all())
-    return {"total": sum(counts.values()), "verdicts": counts}
+    grouped = {}
+    for label, count in counts.items():
+        key = display_label(label)
+        grouped[key] = grouped.get(key, 0) + count
+    return {"total": sum(counts.values()), "verdicts": grouped}
 
 
 class HistoryBatch(BaseModel):

@@ -11,6 +11,13 @@ class DemoTests(unittest.TestCase):
         self.product = Product(ingredients="Water, Glycerin, Squalane", price_usd=32,
                                functional_category="moisturizers", size_ml=50)
 
+    def test_legacy_labels(self):
+        from src.library_api import public_record
+        old = "Mixed or Overhyped"
+        record = public_record({"verdict": old, "details": {"classes": [{"label": old}]}})
+        self.assertEqual(record["verdict"], "Overhyped")
+        self.assertEqual(record["details"]["classes"][0]["label"], "Overhyped")
+
     def test_manual(self):
         row = features(self.product).iloc[0]
         self.assertEqual(row.tokens_text, "water || glycerin || squalane")
@@ -44,7 +51,7 @@ class DemoTests(unittest.TestCase):
                                  feature_schema=["price_usd"], pipeline=pipeline,
                                  label_names={0: "Worth it", 1: "Mixed or Overhyped"},
                                  model_version="v6")
-        for score, expected in [(0.49, "Worth it"), (0.5, "Mixed or Overhyped")]:
+        for score, expected in [(0.49, "Worth it"), (0.5, "Overhyped")]:
             pipeline.predict_proba.return_value = [[1-score, score]]
             self.assertEqual(predict(self.product)["verdict"], expected)
         self.product.functional_category = "unknown"
