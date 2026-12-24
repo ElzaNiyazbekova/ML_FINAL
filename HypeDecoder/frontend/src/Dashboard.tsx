@@ -1,3 +1,4 @@
+import { Bunny, Bow, HugButton, SavedBunny, celebrate } from "./Bunny";
 import { Profile, type Account } from "./Profile";
 import { Insights } from "./Insights";
 import Analyze from "./Analyze";
@@ -11,7 +12,7 @@ import {
   ArrowRight,
   Info,
   X,
-  Flower2,
+  UserRound,
   ArrowUpRight,
 } from "lucide-react";
 import { Product } from "./Product";
@@ -40,38 +41,35 @@ const navigation = [
   ["History", History],
   ["Wishlist", Heart],
   ["Insights", ChartNoAxesColumn],
+  ["Profile", UserRound],
   ["About model", Info],
 ] as const;
-type Section = (typeof navigation)[number][0] | "Profile";
+type Section = (typeof navigation)[number][0];
 
 function Stats({ samples }: { samples: RecordItem[] }) {
   const worth = samples.filter((item) => item.verdict === "Worth it").length;
+  const percent = samples.length
+    ? Math.round((100 * worth) / samples.length)
+    : 0;
   return (
     <div className="stats">
-      <div>
+      <div className="counted">
         <strong>{samples.length}</strong>Products analyzed
       </div>
-      {[worth, samples.length - worth].map((count, index) => {
-        const percent = Math.round((100 * count) / (samples.length || 1));
-        return (
-          <div key={index}>
-            <span
-              className="ring"
-              style={{
-                background:
-                  "conic-gradient(" +
-                  (index ? "#ffb7c2" : "#a1e0cc") +
-                  " " +
-                  percent +
-                  "%, #ffffff26 0)",
-              }}
-            >
-              <b>{percent}%</b>
-            </span>
-            {index ? "Mixed or Overhyped" : "Worth it"}
-          </div>
-        );
-      })}
+      <div
+        className="stat-disc"
+        style={{
+          background: samples.length
+            ? "conic-gradient(#a6c8a4 " + percent + "%,#eda8b4 0)"
+            : "#f3d5db",
+        }}
+      >
+        <b>{samples.length ? percent + "%" : "♡"}</b>
+      </div>
+      <div className="stat-labels">
+        <span>{worth} Worth it</span>
+        <span>{samples.length - worth} Mixed or Overhyped</span>
+      </div>
     </div>
   );
 }
@@ -133,6 +131,7 @@ function Workspace({ account }: { account: Account | null }) {
         method: item.saved ? "DELETE" : "PUT",
       });
       if (!response.ok) throw Error();
+      if (!item.saved) celebrate();
       setSamples((rows) =>
         rows.map((r) => (r.id === item.id ? { ...r, saved: !item.saved } : r)),
       );
@@ -186,9 +185,10 @@ function Workspace({ account }: { account: Account | null }) {
   }
   return (
     <div className="shell">
+      <SavedBunny />
       <aside>
         <div className="logo">
-          <Flower2 />
+          <Bow />
           HypeDecoder
         </div>
         <button
@@ -196,7 +196,9 @@ function Workspace({ account }: { account: Account | null }) {
           aria-current={section === "Profile" ? "page" : undefined}
           onClick={() => open("Profile")}
         >
-          <span>{account ? account.name[0].toUpperCase() : "G"}</span>
+          <span>
+            <Bunny />
+          </span>
           <b>
             {account?.name ?? "Sign in"}
             <small>{account ? "My profile" : "or create account"}</small>
@@ -210,7 +212,13 @@ function Workspace({ account }: { account: Account | null }) {
               aria-current={label === section ? "page" : undefined}
             >
               <Icon size={18} />
-              {label}
+              {label === "Insights"
+                ? "Beauty stats"
+                : label === "History"
+                  ? "Beauty diary"
+                  : label === "Profile"
+                    ? "My profile"
+                    : label}
             </button>
           ))}
         </nav>
@@ -238,44 +246,46 @@ function Workspace({ account }: { account: Account | null }) {
       ) : section === "Analyze" ? (
         <Analyze account={account} back={() => open("Dashboard")} />
       ) : (
-        <main>
+        <main className="home">
           <header>
             <h1>
-              {account ? "Hello, " + account.name + "!" : "Hello, guest!"}
+              Hey gorgeous{account ? ", " + account.name : ""}! <i>♡</i>
             </h1>
-            <button onClick={() => open("Profile")}>
-              {account ? "My profile" : "Sign in"}
-            </button>
+            <div className="shortcuts">
+              <button aria-label="My wishlist" onClick={() => open("Wishlist")}>
+                <Heart size={19} />
+              </button>
+              <button aria-label="My profile" onClick={() => open("Profile")}>
+                <Bunny />
+              </button>
+            </div>
           </header>
           {error && <p role="alert">{error}</p>}
           <div className="layout">
             <section className="hero">
-              <div className="art" aria-hidden="true">
-                <Product shape="toner" color="#e69eaf" />
-                <Product shape="serum" color="#c5a3d6" />
-                <Product shape="cream" color="#eed2ad" />
-                <Sparkles />
-              </div>
+              <p>Pretty packaging is cute,</p>
               <h2>
-                Is it worth
+                but is it worth
                 <br />
                 the <i>hype?</i>
               </h2>
               <button onClick={() => open("Analyze")}>
-                Analyze product <ArrowRight size={17} />
+                Let’s find out <ArrowRight size={17} />
               </button>
             </section>
             <section className="summary">
+              <Bow />
               <h3>
                 <button className="mx-auto" onClick={() => open("Insights")}>
-                  My insights <ArrowUpRight size={16} />
+                  My beauty stats
                 </button>
               </h3>
               <Stats samples={samples} />
+              <HugButton />
             </section>
             <section>
               <header>
-                <h3>Recent analyses</h3>
+                <h3>My beauty diary</h3>
                 <button onClick={() => open("History")}>
                   See all <ArrowUpRight size={16} />
                 </button>
@@ -290,7 +300,7 @@ function Workspace({ account }: { account: Account | null }) {
             </section>
             <section className="wishlist">
               <header>
-                <h3>My wishlist · {saved.length}</h3>
+                <h3>My little wishlist ♡</h3>
                 <button onClick={() => open("Wishlist")}>
                   View all <ArrowUpRight size={16} />
                 </button>

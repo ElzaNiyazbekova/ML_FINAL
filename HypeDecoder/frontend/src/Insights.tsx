@@ -195,7 +195,7 @@ export function Insights({
   return (
     <main className="insights">
       <header>
-        <h1>My insights</h1>
+        <h1>My beauty stats</h1>
         <button onClick={analyze}>
           Analyze product <ArrowRight size={16} />
         </button>

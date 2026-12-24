@@ -1,3 +1,4 @@
+import { Bunny } from "./Bunny";
 import { Score } from "./Score";
 import { useRef, useState } from "react";
 import { Heart, RotateCw, Trash2, X, ArrowRight } from "lucide-react";
@@ -136,7 +137,7 @@ export function Library({
   return (
     <main className="library">
       <header>
-        <h1>{wishlist ? "My wishlist" : "Analysis history"}</h1>
+        <h1>{wishlist ? "My little wishlist" : "My beauty diary"}</h1>
         <button onClick={analyze}>
           Analyze product <ArrowRight size={16} />
         </button>
@@ -285,6 +286,7 @@ export function Library({
       </div>
       {!visible.length && (
         <section className="blank">
+          <Bunny />
           {list.length ? (
             <>
               <h3>No matches</h3>

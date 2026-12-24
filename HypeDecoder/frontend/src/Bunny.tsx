@@ -184,3 +184,28 @@ export function SavedBunny() {
       )
     : null;
 }
+
+export function HugButton() {
+  const [hug, play] = useState(0);
+  useEffect(() => {
+    if (!hug) return;
+    const timer = window.setTimeout(() => play(0), 2100);
+    return () => clearTimeout(timer);
+  }, [hug]);
+  return (
+    <button
+      type="button"
+      className="hug-button"
+      title="Give bunny a hug"
+      aria-label="Give bunny a hug"
+      onClick={() => play((n) => n + 1)}
+    >
+      <Bunny key={hug} hug={!!hug} />
+      {hug > 0 && (
+        <span key={"hearts" + hug} aria-hidden="true">
+          ♡ ♥ ♡
+        </span>
+      )}
+    </button>
+  );
+}
