@@ -1,7 +1,10 @@
 """Local HypeDecoder inference API. Run from the project root with uvicorn."""
 import json
 from functools import lru_cache
-from pathlib import Path
+import os
+from fastapi import Depends
+from src.library_api import guest, router, save_prediction
+from src.store import ROOT
 
 import joblib
 import pandas as pd
@@ -12,10 +15,13 @@ from src.preprocessing.ingredients_parser import parse_ingredients
 from src.preprocessing.model_inputs import add_features
 
 app = FastAPI(title="HypeDecoder")
-MODEL = Path(__file__).resolve().parents[1] / "models/unified_v3_2.joblib"
+app.include_router(router)
+MODEL = ROOT / os.getenv("MODEL_PATH", "models/unified_v3_2.joblib")
 
 
 class Product(BaseModel):
+    name: str = Field("Custom product", max_length=500)
+    brand: str = Field("Unbranded", max_length=300)
     functional_category: str
     price_usd: float = Field(gt=0, allow_inf_nan=False)
     size_ml: float | None = Field(None, gt=0, allow_inf_nan=False)
@@ -49,7 +55,6 @@ def features(product):
     return add_features(frame)
 
 
-@app.post("/api/predict")
 def predict(product: Product):
     frame = features(product)
     bundle = load_model()
@@ -60,3 +65,10 @@ def predict(product: Product):
     positive = float(scores[list(pipeline.classes_).index(1)])
     index = int(positive >= bundle["threshold"])
     return {"verdict": bundle["label_names"][index], "version": bundle["model_version"]}
+
+
+@app.post("/api/predict")
+def analyze(product: Product, owner: str = Depends(guest)):
+    result = predict(product)
+    key = save_prediction(owner, product.model_dump(exclude={"tokens"}), result)
+    return {"id": key, **result}

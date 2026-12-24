@@ -1,0 +1,41 @@
+"""Run against an initialized local database with RUN_DB_TESTS=1."""
+import os
+import unittest
+
+from fastapi.testclient import TestClient
+
+from src.demo_api import app
+from src.store import engine, predictions, users
+
+
+@unittest.skipUnless(os.getenv("RUN_DB_TESTS") == "1", "requires PostgreSQL snapshots")
+class LibraryTest(unittest.TestCase):
+    def test_guest_scope(self):
+        a, b = TestClient(app), TestClient(app)
+        try:
+            item = a.get("/api/products?q=cosrx&limit=1").json()["items"][0]
+            data = dict(name=item["name"], brand=item["brand"], tokens=item["tokens"],
+                        ingredients=item["ingredients"], functional_category=item["category"],
+                        price_usd=item["price"], size_ml=item["ml"])
+            result = a.post("/api/predict", json=data).json()
+            key = result["id"]
+            self.assertEqual(a.get("/api/history").json()[0]["version"], result["version"])
+            self.assertEqual(b.get("/api/history").json(), [])
+            path = f"/api/wishlist/{key}"
+            self.assertEqual(b.put(path).status_code, 404)
+            for _ in range(2):
+                self.assertEqual(a.put(path).status_code, 204)
+            self.assertEqual(len(a.get("/api/wishlist").json()), 1)
+            self.assertEqual(a.delete(path).status_code, 204)
+            self.assertEqual(a.get("/api/wishlist").json(), [])
+            self.assertEqual(a.get("/api/stats").json()["total"], 1)
+            self.assertEqual(b.delete(f"/api/history/{key}").status_code, 404)
+            self.assertEqual(a.delete(f"/api/history/{key}").status_code, 204)
+            self.assertEqual(a.get("/api/stats").json()["total"], 0)
+        finally:
+            with engine.begin() as db:
+                for client in (a, b):
+                    key = client.cookies.get("hype_guest")
+                    db.execute(predictions.delete().where(predictions.c.owner == key))
+                    db.execute(users.delete().where(users.c.id == key))
+                    client.close()
