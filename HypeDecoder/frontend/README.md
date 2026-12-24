@@ -112,7 +112,7 @@ ingredient amounts. Product prices, stock and reviews are historical.
 
 Set RAPIDAPI_KEY, RAPIDAPI_HOST and RAPIDAPI_MONTHLY_LIMIT in .env as in .env.example.
 Run docker compose up -d --build. For trusted local use only. Pasting a US Sephora
-product URL in By link sends requests to Happy Endpoint through RapidAPI.
+product URL in Decode a new product sends requests to Happy Endpoint through RapidAPI.
 Check the category, variant and ingredient list before predicting.
 Each uncached product consumes one details request and one request per 100 reviews,
 plus retries. The importer stops on 403 or incomplete pagination. It filters for
