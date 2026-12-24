@@ -20,8 +20,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      SOCIALFETCH_API_KEY: ${SOCIALFETCH_API_KEY:-}
-      SOCIALFETCH_REQUEST_LIMIT: ${SOCIALFETCH_REQUEST_LIMIT:-0}
+      RAPIDAPI_HOST: ${RAPIDAPI_HOST:-real-time-sephora-api.p.rapidapi.com}
+      RAPIDAPI_KEY: ${RAPIDAPI_KEY:-}
+      RAPIDAPI_MONTHLY_LIMIT: ${RAPIDAPI_MONTHLY_LIMIT:-0}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

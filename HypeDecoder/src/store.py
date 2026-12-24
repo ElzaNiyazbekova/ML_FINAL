@@ -16,6 +16,14 @@ engine = create_engine(os.getenv("DATABASE_URL") or URL.create(
     port=int(os.getenv("POSTGRES_PORT", "55432")), database="hypedecoder"), pool_pre_ping=True)
 
 metadata = MetaData()
+rapid_quota = Table("rapid_quota", metadata,
+                    Column("id", String, primary_key=True),
+                    Column("used", Integer, nullable=False),
+                    Column("reset_at", Float, nullable=False))
+rapid_cache = Table("rapid_cache", metadata,
+                    Column("id", String, primary_key=True),
+                    Column("expires", Float, nullable=False),
+                    Column("data", JSON, nullable=False))
 users = Table("users", metadata, Column("id", String, primary_key=True))
 accounts = Table("accounts", metadata,
                  Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
