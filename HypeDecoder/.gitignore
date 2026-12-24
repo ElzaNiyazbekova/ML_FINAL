@@ -1,23 +1,13 @@
-# --- Секреты (никогда не коммитить) ---
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-secrets/
-credentials.json
-
 # --- Python ---
-__pycache__/
-*.py[cod]
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
+.tox/
+.nox/
 htmlcov/
-venv/
-.venv/
 /.venv-scraper/
 env/
 
@@ -35,9 +25,19 @@ data/labeled/*
 !data/processed/.gitkeep
 !data/labeled/.gitkeep
 
+# Keep extracted demo snapshots and tracked models. Skip local exports.
+/data/**/*.zip
+/data/**/*.tar*
+/data/**/*.7z
+/data/**/*.rar
+/data/**/*.parquet
+/data/**/*.sql
+/models/checkpoints/
+/models/runs/
+/backups/
+
 # --- Кэш скрапинга и API ---
 /.chrome-brand-refresh-profile/
-.cache/
 cache/
 *.har
 playwright/.local-browsers/
@@ -50,20 +50,8 @@ wandb/
 mlruns/
 
 # --- Django ---
-service/db.sqlite3
-*.sqlite3
 service/staticfiles/
 service/media/
-*.log
-
-# --- Docker ---
-docker-compose.override.yml
-
-# --- IDE и ОС ---
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
 
 # --- Локальные заметки и документация ---
 docs/
