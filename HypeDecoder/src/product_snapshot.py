@@ -2,13 +2,13 @@
 import csv
 import json
 import math
-from collections import defaultdict, Counter
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / "data"
 EXTERNAL = DATA / "external/kbeauty_2024_2026"
-OUTPUT = ROOT / "public/products.json"
+
 
 
 def rows(path):
@@ -47,10 +47,3 @@ def build():
                        price=price, ml=float(features.get("size_ml") or 0) or None,
                        ingredients=", ".join(tokens), tokens=tokens, ratings=ratings[key],
                        historical=row.get("verdict_strict") or None)
-
-
-if __name__ == "__main__":
-    products = list(build())
-    OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(json.dumps(products, ensure_ascii=False, allow_nan=False), encoding="utf8")
-    print(Counter(p["source"] for p in products), "with ratings:", sum(bool(p["ratings"]) for p in products))
