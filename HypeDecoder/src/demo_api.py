@@ -11,6 +11,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from src.explain.verdict import explain
 from src.preprocessing.ingredients_parser import parse_ingredients
 from src.preprocessing.model_inputs import add_features
 
@@ -61,10 +62,17 @@ def predict(product: Product):
     if product.functional_category not in bundle["supported_categories"]:
         raise HTTPException(422, "Unsupported category.")
     pipeline = bundle["pipeline"]
-    scores = pipeline.predict_proba(frame[bundle["feature_schema"]])[0]
+    inputs = frame[bundle["feature_schema"]]
+    scores = pipeline.predict_proba(inputs)[0]
     positive = float(scores[list(pipeline.classes_).index(1)])
     index = int(positive >= bundle["threshold"])
-    return {"verdict": bundle["label_names"][index], "version": bundle["model_version"]}
+    labels = bundle["label_names"]
+    return {"verdict": labels[index], "version": bundle["model_version"],
+            "details": {"classes": [{"label": label, "probability": float(scores[list(pipeline.classes_).index(i)])}
+                                    for i, label in enumerate(labels)],
+                        "threshold": float(bundle["threshold"]),
+                        "ingredient_count": int(frame["ingredient_count"].iloc[0]),
+                        "explanation": explain(pipeline, inputs, positive)}}
 
 
 @app.post("/api/predict")

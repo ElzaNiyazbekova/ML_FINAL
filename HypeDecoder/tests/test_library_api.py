@@ -20,6 +20,13 @@ class LibraryTest(unittest.TestCase):
             result = a.post("/api/predict", json=data).json()
             key = result["id"]
             self.assertEqual(a.get("/api/history").json()[0]["version"], result["version"])
+            details = result["details"]
+            self.assertEqual(a.get("/api/history").json()[0]["details"], details)
+            self.assertAlmostEqual(sum(c["probability"] for c in details["classes"]), 1)
+            from math import exp
+            explanation = details["explanation"]
+            score = explanation["baseline"] + sum(f["value"] for f in explanation["factors"])
+            self.assertAlmostEqual(1/(1+exp(-score)), details["classes"][1]["probability"])
             snapshot = a.get("/api/history").json()[0]["product"]
             self.assertEqual(snapshot["tokens"], item["tokens"])
             replay = a.post("/api/predict", json=snapshot).json()

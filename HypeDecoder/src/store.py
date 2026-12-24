@@ -28,6 +28,10 @@ predictions = Table("predictions", metadata,
                     Column("verdict", String, nullable=False),
                     Column("version", String, nullable=False),
                     Column("created", DateTime(timezone=True), server_default=func.now()))
+details = Table("prediction_details", metadata,
+                Column("prediction_id", ForeignKey("predictions.id", ondelete="CASCADE"),
+                       primary_key=True),
+                Column("data", JSON, nullable=False))
 wishlist = Table("wishlist", metadata,
                  Column("prediction_id", ForeignKey("predictions.id", ondelete="CASCADE"),
                         primary_key=True),

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from src.store import engine, normalize, predictions, products, users, wishlist
+from src.store import details, engine, normalize, predictions, products, users, wishlist
 
 router = APIRouter(prefix="/api")
 
@@ -36,15 +36,18 @@ def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=50
 
 def save_prediction(owner, item, result):
     with engine.begin() as db:
-        return db.scalar(predictions.insert().values(
-            owner=owner, product=item, **result).returning(predictions.c.id))
+        key = db.scalar(predictions.insert().values(
+            owner=owner, product=item, verdict=result["verdict"],
+            version=result["version"]).returning(predictions.c.id))
+        db.execute(details.insert().values(prediction_id=key, data=result["details"]))
+        return key
 
 
 def records(owner, saved=False):
     query = select(predictions.c.id, predictions.c.product, predictions.c.created,
-                   predictions.c.verdict, predictions.c.version,
+                   predictions.c.verdict, predictions.c.version, details.c.data.label("details"),
                    wishlist.c.prediction_id.is_not(None).label("saved")).select_from(
-                       predictions.outerjoin(wishlist)).where(predictions.c.owner == owner)
+                       predictions.outerjoin(wishlist).outerjoin(details)).where(predictions.c.owner == owner)
     if saved:
         query = query.where(wishlist.c.prediction_id.is_not(None)).order_by(wishlist.c.created.desc())
     with engine.connect() as db:
