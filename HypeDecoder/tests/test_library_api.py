@@ -32,8 +32,22 @@ class LibraryTest(unittest.TestCase):
             replay = a.post("/api/predict", json=snapshot).json()
             self.assertNotEqual(replay["id"], key)
             self.assertEqual(replay["verdict"], result["verdict"])
-            self.assertEqual(a.delete(f"/api/history/{replay['id']}").status_code, 204)
-            self.assertEqual(b.get("/api/history").json(), [])
+            batch = "/api/history/batch"
+            ids = [key, replay["id"]]
+            self.assertEqual(a.post(batch, json=dict(action="delete", ids=[])).status_code, 422)
+            self.assertEqual(b.post(batch, json=dict(action="save", ids=ids)).status_code, 404)
+            for _ in range(2):
+                self.assertEqual(a.post(batch, json=dict(action="save", ids=ids)).status_code, 204)
+            self.assertEqual(len(a.get("/api/wishlist").json()), 2)
+            other = b.post("/api/predict", json=data).json()["id"]
+            mixed = [key, other]
+            self.assertEqual(a.post(batch, json=dict(action="delete", ids=mixed)).status_code, 404)
+            self.assertEqual(len(a.get("/api/history").json()), 2)
+            self.assertEqual(len(b.get("/api/history").json()), 1)
+            self.assertEqual(a.post(batch, json=dict(action="delete", ids=ids)).status_code, 204)
+            self.assertEqual(a.get("/api/wishlist").json(), [])
+            self.assertEqual(a.get("/api/history").json(), [])
+            key = a.post("/api/predict", json=data).json()["id"]
             path = f"/api/wishlist/{key}"
             self.assertEqual(b.put(path).status_code, 404)
             for _ in range(2):

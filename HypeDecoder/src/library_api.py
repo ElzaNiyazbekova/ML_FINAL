@@ -1,4 +1,8 @@
 """History and saved predictions for the current account or guest."""
+from typing import Literal
+
+from pydantic import BaseModel, Field, PositiveInt
+
 from src.accounts import guest
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -84,3 +88,23 @@ def stats(owner: str = Depends(guest)):
         counts = dict(db.execute(select(predictions.c.verdict, func.count()).where(
             predictions.c.owner == owner).group_by(predictions.c.verdict)).all())
     return {"total": sum(counts.values()), "verdicts": counts}
+
+
+class HistoryBatch(BaseModel):
+    action: Literal["save", "delete"]
+    ids: set[PositiveInt] = Field(min_length=1)
+
+
+@router.post("/history/batch", status_code=204)
+def batch(change: HistoryBatch, owner: str = Depends(guest)):
+    target = (predictions.c.owner == owner) & predictions.c.id.in_(change.ids)
+    with engine.begin() as db:
+        keys = db.scalars(select(predictions.c.id).where(target).order_by(
+            predictions.c.id).with_for_update()).all()
+        if len(keys) != len(change.ids):
+            raise HTTPException(404, "Selection changed. Refresh your diary.")
+        if change.action == "delete":
+            db.execute(predictions.delete().where(target))
+        else:
+            db.execute(insert(wishlist).on_conflict_do_nothing(),
+                       [{"prediction_id": key} for key in keys])
