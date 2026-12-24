@@ -30,13 +30,16 @@ def public_record(row):
 
 @router.get("/products")
 def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=500),
-           offset: int = Query(0, ge=0)):
+           offset: int = Query(0, ge=0),
+           product_id: str | None = Query(None, pattern=r"^P[0-9]{1,12}$")):
     terms = list(filter(None, map(normalize, q.split())))
     filters = [active_product, *(products.c.search.contains(term) for term in terms)]
+    if product_id:
+        filters.append(products.c.id == product_id)
     with engine.connect() as db:
         total = db.scalar(select(func.count()).select_from(products).where(*filters))
         items = db.scalars(select(products.c.data).where(*filters).order_by(
-            products.c.id).limit(limit).offset(offset)).all() if terms else []
+            products.c.id).limit(limit).offset(offset)).all() if terms or product_id else []
     for item in items:
         item["historical"] = display_label(item.get("historical"))
         item["review_count"] = catalog().get(item["id"], {}).get("usable", 0)
