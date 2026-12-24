@@ -10,14 +10,6 @@ from src.store import engine, predictions, users
 
 @unittest.skipUnless(os.getenv("RUN_DB_TESTS") == "1", "requires PostgreSQL snapshots")
 class LibraryTest(unittest.TestCase):
-    def test_exact_product_lookup(self):
-        with TestClient(app) as client:
-            item = client.get("/api/products?q=algenist").json()["items"][0]
-            response = client.get("/api/products", params={"product_id": item["id"]})
-            self.assertEqual(response.json(), {"items": [item], "total": 1})
-            self.assertEqual(client.get("/api/products?product_id=P999999999").json()["total"], 0)
-            self.assertEqual(client.get("/api/products?product_id=invalid").status_code, 422)
-
     def test_guest_scope(self):
         a, b = TestClient(app), TestClient(app)
         try:

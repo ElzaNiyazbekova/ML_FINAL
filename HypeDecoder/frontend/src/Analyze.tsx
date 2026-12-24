@@ -6,17 +6,6 @@ import { ArrowLeft, Search, Sparkles, Check, Star } from "lucide-react";
 import { Product } from "./Product";
 import "./analyze.css";
 
-function sephoraId(input: string) {
-  try {
-    const url = new URL(input.trim());
-    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.port ||
-        !/^(www\.|m\.)?sephora\.com$/.test(url.hostname)) return;
-    return url.pathname.match(/^\/(?:ca\/(?:en|fr)\/)?product\/(?:[^/]+-)?(P\d{1,12})\/?$/i)?.[1].toUpperCase();
-  } catch {
-    return undefined;
-  }
-}
-
 type Item = {
   id: string;
   name: string;
@@ -70,25 +59,21 @@ export default function Analyze({
     String(account?.budget ?? 50),
     !!account,
   );
-  const [mode, setMode] = useState(0);
-  const manual = mode === 2;
-  const byLink = mode === 1;
+  const [manual, setManual] = useState(false);
   const [items, setItems] = useState<Item[]>();
   const [query, setQuery] = useState("");
-  const productId = byLink ? sephoraId(query) : undefined;
   const [selected, select] = useState<Item>();
   const [result, setResult] = useState<Item>();
   const [limit, setLimit] = useState(8);
   const [total, setTotal] = useState(0);
   useEffect(() => {
-    if (manual || (byLink && !productId)) return;
     const controller = new AbortController();
     if (limit === 8) setItems(undefined);
     const timer = setTimeout(() => {
       fetch(
         "/api/products?" +
           new URLSearchParams({
-            ...(productId ? { product_id: productId } : { q: query }),
+            q: query,
             limit: "8",
             offset: String(limit - 8),
           }),
@@ -99,8 +84,6 @@ export default function Analyze({
           return r.json();
         })
         .then((data) => {
-          if (controller.signal.aborted) return;
-          if (productId) select(data.items[0]);
           setItems((prev) =>
             limit === 8 ? data.items : [...(prev || []), ...data.items],
           );
@@ -117,16 +100,11 @@ export default function Analyze({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, limit, productId, byLink, manual]);
+  }, [query, limit]);
   const matches = items;
   const current = manual ? undefined : selected;
-  function changeMode(next: number) {
-    if (next === mode) return;
-    setMode(next);
-    select(undefined);
-    setItems(undefined);
-    setQuery("");
-    setLimit(8);
+  function changeMode(next: boolean) {
+    setManual(next);
     setResult(undefined);
   }
   const rating = result?.ratings[skin];
@@ -261,12 +239,12 @@ export default function Analyze({
         </section>
         <section>
           <div className="modes">
-            {["Quick search", "By link", "Manual analysis"].map((name, i) => (
+            {["Quick search", "Manual analysis"].map((name, i) => (
               <button
                 type="button"
                 key={name}
-                aria-pressed={mode === i}
-                onClick={() => changeMode(i)}
+                aria-pressed={manual === !!i}
+                onClick={() => changeMode(!!i)}
               >
                 {t(name)}
               </button>
@@ -347,21 +325,19 @@ export default function Analyze({
             <div className="quick">
               <label>
                 <Search size={17} />
-                {byLink ? t("Sephora product link") : t("Product or brand")}{" "}
+                {t("Product or brand")}{" "}
                 <input
                   type="search"
-                  maxLength={byLink ? 4096 : 150}
-                  placeholder={byLink ? "https://www.sephora.com/product/…" : t("Try COSRX or The Ordinary")}
+                  maxLength={150}
+                  placeholder={t("Try COSRX or The Ordinary")}
                   value={query}
                   onChange={(e) => {
-                    setItems(undefined);
                     setQuery(e.target.value);
                     select(undefined);
                     setLimit(8);
                   }}
                 />
               </label>
-              {byLink && <small>{t("We use saved reviews and prices. Check the product and size before analysis.")}</small>}
               {current ? (
                 <div className="chosen">
                   <Check size={18} />
@@ -374,17 +350,10 @@ export default function Analyze({
                     <small>{t("Prices may vary.")}</small>
                     <small>{current.review_count ? t("Reviews analyzed: {n}", { n: current.review_count }) : t("A verdict requires at least 10 usable English reviews.")}</small>
                   </div>
-                  <button type="button" onClick={() => { select(undefined); if (byLink) setQuery(""); }}>
+                  <button type="button" onClick={() => select(undefined)}>
                     {t("Change")}{" "}
                   </button>
                 </div>
-              ) : byLink ? (
-                <small role="status">
-                  {!query.trim() ? "" : !productId ? t("Paste a full Sephora product URL with a P number.")
-                    : !items ? t("Loading products…")
-                    : total < 0 ? t("Search data unavailable. Use manual analysis.")
-                    : t("This product is missing from our snapshot. Try another link or enter it manually.")}
-                </small>
               ) : (
                 <>
                   <small role="status">
@@ -427,7 +396,7 @@ export default function Analyze({
                   <button
                     className="enter"
                     type="button"
-                    onClick={() => changeMode(2)}
+                    onClick={() => changeMode(true)}
                   >
                     {t("Can’t find your product? Enter manually →")}{" "}
                   </button>
