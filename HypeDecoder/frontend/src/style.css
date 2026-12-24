@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #493447;
+  --color-plum: #704864;
+  --color-paper: #fffaf6;
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+body {
+  background: linear-gradient(140deg, #ebdbe0, #c3aabd);
+  min-height: 100vh;
+  color: var(--color-ink);
+}
+
+button { cursor: pointer; transition: background .2s, transform .2s }
+button:active { transform: scale(.98) }
+:focus-visible { outline: 3px solid #975581; outline-offset: 3px }
