@@ -1,61 +1,22 @@
-# --- Python ---
+# Local datasets and generated outputs
+/data/
+/.cache/
+/backups/
+/models/checkpoints/
+/models/runs/
+
+# Python tools
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.coverage
-.coverage.*
-.tox/
-.nox/
-htmlcov/
-/.venv-scraper/
-env/
-
-# --- Jupyter ---
 .ipynb_checkpoints/
+.huggingface/
+wandb/
+mlruns/
 
-<<<<<<< Updated upstream
-# All datasets and local exports stay outside Git.
-/data/
-/models/checkpoints/
-/models/runs/
-/backups/
-=======
-# --- Данные ---
-# Сырые и промежуточные данные большие и воспроизводятся скриптами сбора
-data/sephora/
-data/official-brands/
-data/kbeauty_2024_2026/
-data/raw/*
-data/interim/*
-data/processed/*
-data/labeled/*
-!data/raw/.gitkeep
-!data/interim/.gitkeep
-!data/processed/.gitkeep
-!data/labeled/.gitkeep
->>>>>>> Stashed changes
-
-# --- Кэш скрапинга и API ---
+# Local scraping files
 /.chrome-brand-refresh-profile/
 cache/
 *.har
 playwright/.local-browsers/
-
-# Keep versioned model bundles. Ignore early prototype reruns.
-/models/classifier.joblib
-/models/overhyped_binary.joblib
-/models/classifier_v2_binary.joblib
-/models/classifier_v2_multiclass.joblib
-# кэш предобученных трансформеров (Hugging Face)
-.huggingface/
-huggingface/
-wandb/
-mlruns/
-
-# --- Django ---
-service/staticfiles/
-service/media/
-
-# --- Локальные заметки и документация ---
-docs/

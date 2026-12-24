@@ -74,9 +74,8 @@ def run_demos():
 def main():
     parser = argparse.ArgumentParser(description="HypeDecoder Day 12 cart & similarity demo.")
     parser.add_argument("--demo", action="store_true", help="Run all 4 E4 demo scenarios.")
-    args = parser.parse_args()
-    if args.demo or True:
-        run_demos()
+    parser.parse_args()
+    run_demos()
 
 
 if __name__ == "__main__":

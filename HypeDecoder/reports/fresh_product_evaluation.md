@@ -1,54 +1,108 @@
-# Day 10 · Fresh Product Evaluation (`D5` & `D6`)
+# Day 10 · Fresh Product Evaluation (`D6`)
 
-**Overall status:** `D5` **BLOCKED (external metrics pending)** · `D6` **DEFERRED**.
+**Status:** `D6` **EVALUATED ONCE (partial — rule-based benchmark BLOCKED/DEFERRED; saved `v6` scored on eligible subset; independent human review PENDING).**
 
-The 500-product external dataset is now located in `data/kbeauty_2024_2026/` inside `HypeDecoder/` and was audited directly against the historical catalog (`data/processed/product_info.csv`) and pilot list (`data/raw/pilot_products_2026-12-19.csv`) using `src/models/audit_fresh_benchmark.py`. All 500 products are genuinely unseen by exact ID, normalized `(brand, name)` family, and exact normalized formula, **but 0 / 500 are eligible** for either the frozen reference rule or `v6` NLP evaluation because comparable Sephora `loves_count` and individual dated reviews are missing.
+No source data or frozen model artifacts (`models/v6/nlp_verdict.joblib`, `models/unified_v3_2.joblib`) were modified. All scoring outputs are written to `data/interim/fresh_products_scored.csv` (111 rows).
 
-## D5 · Benchmark Preparation & Reconciliation
+---
 
-### 1. Live reconciliation (`data/kbeauty_2024_2026/products_external.csv`)
+## 1. Two Sample Sizes & Reconciliation
 
-Run command:
+Source files audited with `src/models/audit_fresh_benchmark.py`:
+- `data/external/fresh_products_2026-12-24.csv` (111 unique products, 0 duplicates, 0 overlap with historical catalog or pilot IDs)
+- `data/external/fresh_reviews_2026-12-24.csv` (1,389 dated 1–5★ review rows covering 109 products)
+
+| Evaluation track | Eligible sample size | Blocking / exclusion breakdown |
+| --- | ---: | --- |
+| **Frozen reference rule** | **0 / 111** | Only 1 product (`515033`, SOFIE PAVITT FACE) has `loves_count` (15,300), and it is missing `ingredients` and `matched_external_id`. |
+| **Saved `v6` product model** (`models/v6/nlp_verdict.joblib`) | **77 / 111** | 19 missing `ingredients`, 11 with `<10` usable reviews, 3 missing positive `price_usd`, 1 with only 8 usable feature texts after tokenization. |
+| **NLP sentiment vs `is_recommended`** | **47 / 1,389 reviews** (7 products) | Only 47 rows carry author `is_recommended` flags; all 47 produced usable text features. |
+
+Because the frozen reference rule has **0 eligible products**, **external product-level macro F1, accuracy, and rule-vs-model agreement are DEFERRED** until comparable `loves_count` (or a replacement popularity baseline) and complete ingredient lists exist.
+
+---
+
+## 2. Historical CV vs. Unseen External Evaluation vs. Human Review
+
+| Track | Scope & labels | Key metrics | Status |
+| --- | --- | --- | --- |
+| **Historical CV** (`reports/nlp_evaluation.csv`) | 755,278 Sephora reviews (`is_recommended`) | 91.51% acc, 86.14% macro F1, 0.9728 ROC AUC | Completed (development estimate) |
+| **Historical CV** (`reports/nlp_evaluation.csv`) | 1,613 Sephora products (`logreg_nlp`, frozen rule) | 80.35% acc, 78.77% macro F1, 0.8873 ROC AUC | Completed (development estimate) |
+| **Unseen external — review polarity** | 47 fresh reviews (`is_recommended`: 9 no / 38 yes) | **91.49% acc, 86.26% macro F1** (TN=7, FP=2, FN=2, TP=36) | Measured once (very small sample) |
+| **Unseen external — `v6` product verdict** | 77 eligible fresh products (no rule labels) | 74 `Worth it` (96.1%), 3 `Mixed or Overhyped` (3.9%) | Scored once (unlabeled; rule deferred) |
+| **Qualitative human review** | 6 selected cases (near-threshold + anomalies) | Same-author / assistant check only | **Independent human review PENDING** |
+
+---
+
+## 3. NLP Review Polarity vs. `is_recommended` (`n = 47`)
+
+- **True class counts:** `0` (not recommended) = **9**, `1` (recommended) = **38**
+- **Predicted class counts:** `0` = **9**, `1` = **38**
+- **Confusion matrix** (rows = true `[0, 1]`, cols = predicted `[0, 1]`): `[[7, 2], [2, 36]]`
+- **Accuracy:** `0.9149` (43 / 47) · **Macro F1:** `0.8626`
+
+All **4 errors** on the 47 labeled rows:
+
+| `review_id` | Product ID | ★ | True | Pred | Score | Observation |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `114745_009` | `114745` | 4 | 1 | 0 | 0.3140 | Positive outcome (*"Brightens effectively"*) outweighed by negated mild critique (*"don't love the scent"*). |
+| `1136172558_007` | `1136172558` | 4 | 1 | 0 | 0.4888 | Near-threshold score just below `0.5000` despite clearly positive text. |
+| `1136172558_008` | `1136172558` | 3 | 0 | 1 | 0.5379 | German review (*"es macht nur einen glow, aber ist nicht gut..."*); out-of-language limitation. |
+| `1136172558_009` | `1136172558` | 2 | 0 | 1 | 0.8612 | Mixed / broken-English phrasing containing *"Really Love"* triggered a high positive score. |
+
+*Interpretation:* The near-match between `n = 47` macro F1 (`86.26%`) and historical CV (`86.14%`) is **not** strong evidence of generalization: 47 rows across 7 products carry wide sampling variance, and non-English / mixed-sentiment reviews immediately produce errors.
+
+---
+
+## 4. Saved `v6` Product Predictions (`n = 77`, Unlabeled)
+
+Distribution of `v6_prob_mixed_or_overhyped`:
+- **Mean:** `0.0720` · **Std:** `0.1624` · **Min:** `0.0002` · **Q1:** `0.0065` · **Median:** `0.0178` · **Q3:** `0.0596` · **Max:** `0.9343`
+
+| Category | `Worth it` (0) | `Mixed or Overhyped` (1) | Total |
+| --- | ---: | ---: | ---: |
+| `moisturizers` | 19 | **3** | 22 |
+| `face_serums` | 21 | 0 | 21 |
+| `toners` | 16 | 0 | 16 |
+| `cleansers` | 13 | 0 | 13 |
+| `acne_treatments` | 2 | 0 | 2 |
+| `sunscreens` | 2 | 0 | 2 |
+| `exfoliators` | 1 | 0 | 1 |
+| **Total** | **74 (96.1%)** | **3 (3.9%)** | **77** |
+
+### Missing classes, popularity drift & sampling limitations
+
+1. **Missing categories (5 of 12 unsupported by scored sample):** `eye_treatments`, `face_masks`, `face_oils`, `lip_treatments`, and `mists_essences` have **0** eligible scored products.
+2. **Severe class / popularity drift:** In the frozen Sephora training/CV cohort, **1,071 / 1,613 (66.4%)** products were flagged `Mixed or Overhyped`. On this fresh K-beauty sample, only **3 / 77 (3.9%)** are flagged. `log_review_count` acts as a proxy for popularity, and these fresh samples contain only **10–17 reviews per product** rather than full Sephora histories (hundreds to thousands of reviews).
+3. **Rating skew:** Across all 1,389 collected reviews, **1,244 (89.6%) are 5★** and only **79 (5.7%) are 1–3★**.
+4. **Source & scraping defects:** Manual text inspection revealed positive reviews attached to 1–3★ ratings (e.g., `1076334333`, `1136216673`), promotional text (`"New Bundle Drop: Snag more, save more"` in `1129733663`), and non-English reviews.
+5. **Pasted Chrome DevTools AI Assistance exports excluded:** Two browser exports from `2026-12-24` (32 unique new YesStyle NZ products + 5 unique new iHerb KZ products) were **not** ingested into source CSVs because the DevTools AI explicitly synthesized/fabricated 1–3★ review rows (*"based on the distribution summary as specific text for them was not in the top visible recent list"*), and D6 strictly preserves existing source data.
+
+---
+
+## 5. Qualitative Case Review (Blinded Pass vs. Saved `v6`)
+
+Reviewer: **Same-author / assistant qualitative check** (not independent human validation; **independent human review PENDING**). Model outputs were hidden while reading the raw review snippets first, then compared against `v6` and the (missing) rule verdict.
+
+| Product ID | Product (category, price, `n`, mean ★) | Manual judgment (blinded text read) | Rule verdict | Frozen `v6` (`P(1)`) | Agreement & rationale |
+| --- | --- | --- | --- | --- | --- |
+| `1118523583` | Anua Heartleaf 70 Daily Lotion (`moisturizers`, \$23.72, 16, 5.00★) | `Worth it` (with reformulation caveat) | Pending (no `loves_count`) | `Mixed or Overhyped` (`0.5603`) | **Disagreement (near-threshold).** All 16 reviews are 5★ praising lightweight texture; one warns the listed INCI is outdated after reformulation. |
+| `1129649866` | S.NATURE Aqua Squalane Moisturizing Cream (`moisturizers`, \$21.97, 17, 5.00★) | `Worth it` | Pending (no `loves_count`) | `Worth it` (`0.3624`) | **Agreement (near-threshold).** Consistently positive reviews for barrier hydration and non-greasy finish. |
+| `1136172558` | SUNGBOON EDITOR Deep Collagen Silk Peptide Intensive Ampoule (`face_serums`, \$18.46, 10, 3.70★) | `Mixed or Overhyped` | Pending (no `loves_count`) | `Worth it` (`0.3488`) | **Disagreement (near-threshold).** Mixed evidence: complains of small bottle/no results, travel-unfriendly packaging, and one non-English negative review. |
+| `1076334333` | Dr. Ceuracle Cica Regen 95 Soothing Gel (`moisturizers`, \$16.84, 10, 2.60★) | `Uncertain / data defect` | Pending (no `loves_count`) | `Mixed or Overhyped` (`0.9343`) | **Ambiguous.** Low mean rating (2.60★) conflicts with multiple positive texts tagged as 1–2★ (*"absorbing texture"*, *"restock it"*). |
+| `1129733663` | Purito SEOUL Mighty Bamboo Panthenol Cream (`moisturizers`, \$15.65, 10, 4.90★) | `Worth it` | Pending (no `loves_count`) | `Mixed or Overhyped` (`0.8419`) | **Strong disagreement.** 9/10 reviews are 5★ barrier-repair praise, yet `neg_share = 0.40` (including one promotional line *"New Bundle Drop"*). |
+| `1136216673` | numbuzin No.1 Pantothenic B5 Active Soothing Serum (`face_serums`, \$22.23, 10, 3.00★) | `Worth it` (rating mismatch) | Pending (no `loves_count`) | `Worth it` (`0.0002`) | **Agreement on text; rating mismatch.** Text is uniformly enthusiastic about calming acne, despite 1–3★ rating tags in the scraped file. |
+
+---
+
+## 6. Reproducibility Commands
+
+Run from `ML_FINAL/HypeDecoder/` (uses `/opt/anaconda3/bin/python3` where `joblib` and `scikit-learn` are installed):
 
 ```bash
 python3 -m src.models.audit_fresh_benchmark \
-  --products data/kbeauty_2024_2026/products_external.csv
+  --products data/external/fresh_products_2026-12-24.csv \
+  --reviews data/external/fresh_reviews_2026-12-24.csv
 ```
 
-| Reconciliation step | Count |
-| --- | ---: |
-| Collected rows | 500 |
-| Duplicate `product_id`s | 0 |
-| Unique `product_id`s | 500 |
-| Excluded — pilot IDs (`pilot_products_2026-12-19.csv`) | 0 |
-| Excluded — exact historical `product_id` | 0 |
-| Excluded — normalized `(brand, name)` family | 0 |
-| Excluded — exact normalized formula | 0 |
-| **Remaining unseen products** | **500** |
-| Has category (`tertiary_category` in `products_external.csv`) | 477 |
-| Has `functional_category` (`products_external_v3.csv` / `features.csv`) | 500 |
-| Has positive `price_usd` | 500 |
-| Has formula text | 500 |
-| Has `loves_count` | **0** |
-| Review rows loaded (`fresh_reviews_YYYY-MM-DD.csv`) | **0** |
-| Dated ratings (1–5) | **0** |
-| Rows with `is_recommended` | **0** |
-| Rows with `skin_type` | **0** |
-| Unseen products with ≥10 usable English reviews | **0** |
-| **Eligible for both frozen rule and `v6`** | **0** |
-
-*Category note:* The 23 rows missing `tertiary_category` in `products_external.csv` are all `lip_treatments`, which are properly mapped in `products_external_v3.csv` and `features.csv` (500/500).
-
-### 2. Sample characteristics & blockers
-
-- **Freshness:** `published_at` spans `2024` (82), `2025` (193), and `2026` (225).
-- **Store & currency mix:** `SS` (343), `KS` (155), `SA` (1), `PL` (1); 345 USD and 155 EUR (converted at fixed 1.1306 USD/EUR).
-- **Price (`price_usd`):** \$3.00–\$102.00 (mean \$22.11, median \$21.99, IQR \$18.03–\$24.99).
-- **Missing unit price / size:** `size_ml` and `price_per_ml` are missing in 84 / 500 (16.8%) rows in `features.csv`.
-- **Categories (12):** `face_serums` (85), `toners` (85), `moisturizers` (84), `cleansers` (74), `sunscreens` (47), `mists_essences` (36), `lip_treatments` (23), `face_masks` (22), `eye_treatments` (21), `exfoliators` (18), `acne_treatments` (3), `face_oils` (2).
-- **Target columns in `products_external_v3.csv`:** `review_count`, `hype_gap`, `hype_gap_v3`, `review_score_v3`, `product_score_v3`, `popularity_percentile_v3`, `score_percentile_v3`, and all `verdict_*` / `target_*` columns have **0 / 500 non-null values** (only `ingredient_score` is populated: 500/500).
-## External evaluation is pending
-
-The product export alone has no comparable Loves counts or linked review histories. A supervised check needs a comparable popularity measure and dated ratings for the reference rule, plus complete cleaned histories with at least ten usable English texts per product for v6. Separate pilot review samples do not establish full coverage. Author recommendation flags are needed for a separate review polarity evaluation. Skin type is optional for the overall verdict.
-
-The reported v6 accuracy and macro F1 are historical cross-validation results. External performance and individual disagreements remain unmeasured.
+The scoring script loaded `models/v6/nlp_verdict.joblib` read-only, evaluated `analyze_reviews` on the 47 rows with `is_recommended`, scored the 77 eligible products, and wrote `data/interim/fresh_products_scored.csv` (111 rows).
