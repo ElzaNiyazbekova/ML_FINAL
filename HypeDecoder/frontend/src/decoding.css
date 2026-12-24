@@ -1,0 +1,115 @@
+.analysis-result:has(.decoding) > :not(:has(.decoding)) {
+  display: none;
+}
+.analyze section:has(.decoding) {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #fffdf8 5%,
+    #fff2f1 53%,
+    #fbdce5
+  );
+}
+.decoding {
+  min-height: clamp(335px, 54vh, 510px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  text-align: center;
+}
+.decoding h3 {
+  font-size: clamp(21px, 3vw, 29px);
+  color: #80304d;
+}
+.bunny-stage {
+  width: min(66%, 208px);
+  position: relative;
+}
+.bunny-stage > .spark {
+  position: absolute;
+  color: #d56d8e;
+  top: 29%;
+  left: -14%;
+  width: 15%;
+  height: auto;
+}
+.bunny-stage > .spark:last-child {
+  left: auto;
+  right: -16%;
+  top: 9%;
+  color: #cc8540;
+  width: 19%;
+  animation-delay: -0.55s;
+}
+.decode-track {
+  width: min(80%, 300px);
+  height: 10px;
+  background: #fffaf9;
+  border: 1px solid #f3d2dc;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.decode-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f6becd, #cb4774);
+  width: 90%;
+}
+.decoding.ready .decode-track span {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .decoding {
+    animation: reveal 0.4s ease-out;
+  }
+  .decoding .ear {
+    animation-delay: -2.4s;
+  }
+  .bunny-stage > .spark {
+    animation: twinkle 1.1s ease-in-out infinite alternate;
+  }
+  .decoding .decode-track span {
+    animation: decodingProgress 3s ease-out;
+    transition: width 0.5s;
+  }
+  .decoding.waiting .decode-track span {
+    animation: pulseWait 1s ease-in-out infinite alternate;
+  }
+  .decoding.ready .decode-track span {
+    animation: none;
+  }
+  .decoding.ready .cuddle {
+    animation: bigHeart 0.55s ease-out both;
+  }
+  .analysis-result:has(.score) {
+    animation: reveal 0.45s ease-out;
+  }
+  @keyframes decodingProgress {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes pulseWait {
+    to {
+      opacity: 0.45;
+    }
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.3;
+      transform: scale(0.65) rotate(-14deg);
+    }
+    to {
+      transform: scale(1.1) rotate(12deg);
+    }
+  }
+  @keyframes bigHeart {
+    50% {
+      transform: scale(1.45);
+    }
+    100% {
+      transform: scale(1.15);
+    }
+  }
+}

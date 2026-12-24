@@ -1,5 +1,6 @@
 import { Bunny, celebrate } from "./Bunny";
-import { Heart } from "lucide-react";
+import "./decoding.css";
+import { Heart, Sparkles, Star } from "lucide-react";
 import { Score, type PredictionDetails } from "./Score";
 import { useState, useEffect } from "react";
 
@@ -14,7 +15,8 @@ type Input = {
 };
 
 export function Verdict({ item }: { item: Input }) {
-  const [message, setMessage] = useState("Analyzing ingredients…");
+  const [message, setMessage] = useState("");
+  const [phase, setPhase] = useState(0);
   const [result, setResult] = useState<{
     id: number;
     version: string;
@@ -43,6 +45,15 @@ export function Verdict({ item }: { item: Input }) {
   }
   useEffect(() => {
     const controller = new AbortController();
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timers = reduced
+      ? []
+      : [1000, 2000, 3000, 3600].map((ms, i) =>
+          window.setTimeout(() => setPhase(i + 1), ms),
+        );
+    if (reduced) setPhase(4);
     fetch("/api/predict", {
       method: "POST",
       signal: controller.signal,
@@ -59,6 +70,7 @@ export function Verdict({ item }: { item: Input }) {
     })
       .then(async (response) => {
         const data = await response.json();
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           setMessage(
             typeof data.detail === "string"
@@ -73,15 +85,43 @@ export function Verdict({ item }: { item: Input }) {
         if (!controller.signal.aborted)
           setMessage("Prediction service unavailable.");
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      timers.forEach((timer) => clearTimeout(timer));
+    };
   }, [item]);
-  if (!result)
+  if (message) return <p role="alert">{message}</p>;
+  if (!result || phase < 4) {
+    const ready = phase >= 3 && !!result;
+    const label = ready
+      ? "Your beauty verdict is ready!"
+      : ([
+          "Reading your ingredients…",
+          "Exploring the formula…",
+          "Decoding the hype…",
+        ][phase] ?? "Waiting for your verdict…");
     return (
-      <div className="thinking" role="status">
-        <Bunny />
-        {message}
+      <div
+        className={
+          "decoding " + (ready ? "ready" : phase >= 3 ? "waiting" : "")
+        }
+      >
+        <div className="bunny-stage" aria-hidden="true">
+          <Bunny hug={phase >= 2} />
+          {phase >= 1 && (
+            <>
+              <Star className="spark" />
+              <Sparkles className="spark" />
+            </>
+          )}
+        </div>
+        <h3 role="status">{label}</h3>
+        <div className="decode-track" aria-hidden="true">
+          <span />
+        </div>
       </div>
     );
+  }
   return (
     <>
       <Score result={result} />
