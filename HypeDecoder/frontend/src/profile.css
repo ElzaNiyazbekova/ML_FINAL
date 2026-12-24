@@ -36,10 +36,16 @@
   display: block;
   width: 100%;
   padding: 12px;
+  border: 1px solid #d994a7;
   border-radius: 13px;
   background: #fffaf6;
   margin-top: 6px;
   font-weight: 400;
+}
+.account-page :is(input, select):focus {
+  border-color: #ab3056;
+  outline: 3px solid #f6c9d6;
+  outline-offset: 1px;
 }
 .account-page form button {
   justify-content: center;
