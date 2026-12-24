@@ -17,7 +17,13 @@ function sephoraId(input: string) {
   }
 }
 
+type Archive = {
+  id: string; name: string; brand: string; price: string; ml: string;
+  category: string; ingredients: string; count: number;
+};
+
 type Item = {
+  archiveId?: string;
   id: string;
   name: string;
   brand: string;
@@ -71,7 +77,33 @@ export default function Analyze({
     !!account,
   );
   const [mode, setMode] = useState(0);
+  const [lookup, setLookup] = useState("");
+  const [found, setFound] = useState<Archive[]>();
+  const [match, setMatch] = useState<Archive>();
+  const [archiveError, setArchiveError] = useState(false);
   const manual = mode === 2;
+  useEffect(() => {
+    if (!manual || match || lookup.trim().length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const q = sephoraId(lookup) ?? lookup.trim();
+        const r = await fetch("/api/review-archive?q=" + encodeURIComponent(q), { signal: controller.signal });
+        if (!r.ok) throw Error();
+        const items = await r.json();
+        if (!controller.signal.aborted) setFound(items);
+      } catch {
+        if (!controller.signal.aborted) setArchiveError(true);
+      }
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [manual, lookup, match]);
+  function searchReviews(text: string) {
+    setLookup(text);
+    setFound(undefined);
+    setArchiveError(false);
+    setMatch(undefined);
+  }
   const byLink = mode === 1;
   const [items, setItems] = useState<Item[]>();
   const [query, setQuery] = useState("");
@@ -122,6 +154,7 @@ export default function Analyze({
   const current = manual ? undefined : selected;
   function changeMode(next: number) {
     if (next === mode) return;
+    if (next === 2) searchReviews(productId ?? query);
     setMode(next);
     select(undefined);
     setItems(undefined);
@@ -207,13 +240,14 @@ export default function Analyze({
             manual
               ? {
                   id: "manual",
+                  archiveId: match?.id,
                   name: read("name") || "Custom product",
                   brand: read("brand") || "Unbranded",
                   category: read("category"),
                   price: Number(read("price")),
                   ml: Number(read("ml")) || null,
                   ingredients: read("ingredients"),
-                  reviews: read("reviews").split("\n").map(line => line.trim()).filter(Boolean),
+                  reviews: match ? undefined : read("reviews").split("\n").map(line => line.trim()).filter(Boolean),
                   source: "Manual entry",
                   ratings: {},
                 }
@@ -274,24 +308,44 @@ export default function Analyze({
           </div>
           {manual ? (
             <div className="manual" key="manual">
+              <div className="quick">
+                <label>{t("Find reviews outside the catalog")}
+                  <input type="search" value={lookup} maxLength={4096}
+                    placeholder={t("Product, brand or Sephora link")}
+                    onChange={e => searchReviews(e.target.value)} />
+                </label>
+                {match ? <small role="status">{t("Archive selected · {n} reviews. Check the formula and category.", { n: match.count })}</small>
+                  : lookup.trim().length >= 2 && (
+                    <div className="matches">
+                      {archiveError ? t("Search data unavailable. Use manual analysis.")
+                        : !found ? t("Loading products…")
+                        : !found.length ? t("No archived reviews found. Add your own below.")
+                        : found.map(row => <button key={row.id} type="button" onClick={() => setMatch(row)}>
+                            <span>{row.name}<small>{row.brand} · {row.id}</small></span>
+                            <b>{t("Reviews: {n}", { n: row.count })}</b>
+                          </button>)}
+                    </div>
+                  )}
+              </div>
+              <div className="manual" key={match?.id ?? "custom"}>
               <div className="pair">
                 <label>
                   {t("Product name")}{" "}
-                  <input name="name" placeholder={t("Optional")} />
+                  <input name="name" defaultValue={match?.name} readOnly={!!match} placeholder={t("Optional")} />
                 </label>
                 <label>
                   {t("Brand")}{" "}
-                  <input name="brand" placeholder={t("Optional")} />
+                  <input name="brand" defaultValue={match?.brand} readOnly={!!match} placeholder={t("Optional")} />
                 </label>
               </div>
               <label>
                 {t("Category")}{" "}
-                <select name="category" required defaultValue="">
+                <select name="category" required defaultValue={match?.category ?? ""}>
                   <option value="" disabled>
                     {t("Select category")}{" "}
                   </option>
                   {categories.map((c) => (
-                    <option key={c} value={c}>
+                    <option key={c} value={c} disabled={!!match?.category && match.category !== c}>
                       {t(c.replaceAll("_", " "))}
                     </option>
                   ))}
@@ -301,7 +355,7 @@ export default function Analyze({
                 <label>
                   {t("Price · USD")}{" "}
                   <input
-                    name="price"
+                    name="price" defaultValue={match?.price}
                     type="number"
                     step=".01"
                     min=".01"
@@ -311,7 +365,7 @@ export default function Analyze({
                 <label>
                   {t("Volume · ml")}{" "}
                   <input
-                    name="ml"
+                    name="ml" defaultValue={match?.ml}
                     type="number"
                     step="any"
                     min=".001"
@@ -322,7 +376,7 @@ export default function Analyze({
               <label>
                 {t("Ingredients · INCI")}{" "}
                 <textarea
-                  name="ingredients"
+                  name="ingredients" defaultValue={match?.ingredients}
                   required
                   placeholder="Water, Glycerin, Squalane…"
                   rows={4}
@@ -333,7 +387,7 @@ export default function Analyze({
                   }
                 />
               </label>
-              <label>
+              {!match && <label>
                 {t("English reviews")}
                 <small>{t("Paste 10 to 100 reviews, one per line. Review texts are not saved.")}</small>
                 <textarea name="reviews" required rows={6} onChange={e => {
@@ -341,7 +395,8 @@ export default function Analyze({
                   e.target.setCustomValidity(lines.length >= 10 && lines.length <= 100 && lines.every(line => line.length <= 5000)
                     ? "" : t("Enter 10 to 100 reviews, up to 5,000 characters each."));
                 }} />
-              </label>
+              </label>}
+              </div>
             </div>
           ) : (
             <div className="quick">
@@ -384,6 +439,7 @@ export default function Analyze({
                     : !items ? t("Loading products…")
                     : total < 0 ? t("Search data unavailable. Use manual analysis.")
                     : t("This product is missing from our snapshot. Try another link or enter it manually.")}
+                  {productId && total === 0 && items && <button type="button" className="enter" onClick={() => changeMode(2)}>{t("Find reviews outside the catalog")}</button>}
                 </small>
               ) : (
                 <>

@@ -6,7 +6,8 @@ from fastapi import Depends, Query
 from src.accounts import guest, router as accounts_router
 from src.library_api import display_label, owned, router, save_prediction
 from sqlalchemy import select
-from src.store import active_product, engine, predictions, products
+from src.review_archive import archive, review_stats
+from src.store import normalize, active_product, engine, predictions, products
 from src.recommender.web import recommend, scored_products, skin_rating
 from src.review_cache import MODEL, aggregate, catalog
 
@@ -26,6 +27,7 @@ app.include_router(accounts_router)
 
 class Product(BaseModel):
     product_id: str | None = None
+    archive_id: str | None = None
     reviews: list[Annotated[str, Field(max_length=5000)]] = Field(default_factory=list, max_length=100)
     name: str = Field("Custom product", max_length=500)
     brand: str = Field("Unbranded", max_length=300)
@@ -69,6 +71,12 @@ def predict(product: Product):
         raise HTTPException(422, "Unsupported category.")
     if product.product_id:
         stats = catalog().get(product.product_id)
+    elif product.archive_id:
+        match = archive().get(product.archive_id)
+        if (not match or product.name != match["name"] or product.brand != match["brand"]
+                or (match["category"] and product.functional_category != match["category"])):
+            raise HTTPException(422, "Please check the product details.")
+        stats = review_stats(product.archive_id, bundle["sentiment"])
     else:
         texts = [text.strip() for text in product.reviews if text.strip()]
         stats = None
@@ -92,6 +100,15 @@ def predict(product: Product):
                         "negative_count": round(stats["negative_share"] * stats["usable"]),
                         "ingredient_count": int(frame["ingredient_count"].iloc[0]),
                         "explanation": explain(pipeline, inputs, positive)}}
+
+
+@app.get("/api/review-archive")
+def search_archive(q: str = Query(min_length=2, max_length=180)):
+    terms = [normalize(term) for term in q.split() if normalize(term)]
+    if not terms:
+        return []
+    return [i for key, i in archive().items()
+            if key == q.upper() or all(t in normalize(i["brand"] + i["name"]) for t in terms)][:10]
 
 
 @app.post("/api/predict")

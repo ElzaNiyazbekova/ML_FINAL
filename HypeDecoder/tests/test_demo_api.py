@@ -34,6 +34,17 @@ class DemoTests(unittest.TestCase):
                 predict(self.product)
             self.assertEqual(error.exception.status_code, 422)
 
+    def test_archive_prediction(self):
+        from src.demo_api import search_archive
+        match, = search_archive("P456990")
+        product = Product(archive_id=match["id"], name=match["name"], brand=match["brand"],
+                          ingredients=match["ingredients"], price_usd=match["price"],
+                          functional_category="face_serums")
+        self.assertEqual(predict(product)["details"]["review_count"], 35)
+        product.name = "Different product"
+        with self.assertRaises(HTTPException):
+            predict(product)
+
     def test_manual_v6(self):
         self.product.reviews = ["Great moisturizer", "I dislike it"] * 5
         result = predict(self.product)
