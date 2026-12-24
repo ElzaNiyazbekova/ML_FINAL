@@ -108,15 +108,18 @@ products by Jaccard similarity of ingredient names, then by skin rating and pric
 A model score above 50% for Worth it qualifies a candidate. Similarity ignores
 ingredient amounts. Product prices, stock and reviews are historical.
 
-## Optional US Sephora import
+## US Sephora import
 
-Manual analysis can request a US product and English reviews through Social Fetch.
-Only enable this on a trusted local demo. Each successful product or review page
-lookup may spend credits. The server sends the product and optional SKU IDs only.
-Set SOCIALFETCH_API_KEY in the local .env and set SOCIALFETCH_REQUEST_LIMIT to a
-positive request budget. Zero disables requests. The counter is per process and
-resets on restart or code reload. Run docker compose up -d --force-recreate backend.
-Each import uses one product request and up to ten pages of 100 reviews. Imports
-with more pages are rejected. Check the selected SKU, remove marketing copy
-from the ingredient list and select the category. The review summary expires
-after 15 minutes. The site does not save the imported review texts.
+Set RAPIDAPI_KEY, RAPIDAPI_HOST and RAPIDAPI_MONTHLY_LIMIT in .env as in .env.example.
+Run docker compose up -d --build. For trusted local use only. Pasting a US Sephora
+product URL in By link sends requests to Happy Endpoint through RapidAPI.
+Check the category, variant and ingredient list before predicting.
+Each uncached product consumes one details request and one request per 100 reviews,
+plus retries. The importer stops on 403 or incomplete pagination. It filters for
+English text and matching product IDs, deduplicates review IDs and requires 10 texts.
+
+PostgreSQL stores one shared request counter per host, reconciled with RapidAPI
+headers. The app caps requests at 240 per billing period or a lower configured
+limit. Other clients sharing the key can consume quota outside this guard.
+Cache entries contain metadata and model-specific aggregates for reuse for 24 hours.
+Raw reviews are not persisted. Analysis tokens are session-bound for 15 minutes.

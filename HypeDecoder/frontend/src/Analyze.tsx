@@ -7,6 +7,7 @@ import { Product } from "./Product";
 import "./analyze.css";
 
 type Imported = {
+  suggested?: string;
   name: string; brand: string; price: number; ml?: number;
   ingredients: string; category?: string; token: string; count: number;
 };
@@ -85,7 +86,14 @@ export default function Analyze({
       setLoading(false);
     }
   }
-  const [manual, setManual] = useState(false);
+  const [mode, setMode] = useState(0);
+  const manual = mode !== 0;
+  const byLink = mode === 1;
+  useEffect(() => {
+    if (!byLink || !link.trim() || live || issue) return;
+    const timer = setTimeout(loadLink, 550);
+    return () => clearTimeout(timer);
+  }, [byLink, link, live, issue]);
   const [items, setItems] = useState<Item[]>();
   const [query, setQuery] = useState("");
   const [selected, select] = useState<Item>();
@@ -129,8 +137,12 @@ export default function Analyze({
   }, [query, limit]);
   const matches = items;
   const current = manual ? undefined : selected;
-  function changeMode(next: boolean) {
-    setManual(next);
+  function changeMode(next: number) {
+    if (loading || mode === next) return;
+    setMode(next);
+    setLive(undefined);
+    setIssue("");
+    setLink("");
     setResult(undefined);
   }
   const rating = result?.ratings[skin];
@@ -266,29 +278,31 @@ export default function Analyze({
         </section>
         <section>
           <div className="modes">
-            {["Quick search", "Manual analysis"].map((name, i) => (
+            {["Quick search", "By link", "Manual analysis"].map((name, i) => (
               <button
                 type="button"
                 key={name}
-                aria-pressed={manual === !!i}
-                onClick={() => changeMode(!!i)}
+                aria-pressed={mode === i}
+                onClick={() => changeMode(i)}
               >
                 {t(name)}
               </button>
             ))}
           </div>
           {manual ? (
-            <div className="manual" key="manual">
+            <div className="manual" key={mode}>
+              {byLink && <>
               <label>{t("Import from Sephora US")}
                 <input type="url" disabled={loading} maxLength={4096}
                   placeholder="https://www.sephora.com/product/…" value={link}
                   onChange={e => { setLink(e.target.value); setLive(undefined); setIssue(""); }} />
               </label>
-              <button type="button" className="save-result" disabled={loading || !link.trim()}
-                onClick={loadLink}>{loading ? t("Loading products…") : t("Load product and reviews")}</button>
+              {loading && <small role="status">{t("Loading product and reviews…")}</small>}
+              {issue && <button type="button" className="save-result" onClick={loadLink}>{t("Load product and reviews")}</button>}
               {issue && <small role="alert">{t(issue)}</small>}
               {live && <small role="status">{t("Reviews analyzed: {n}", { n: live.count })} · {live.category} · {t("Check the ingredient list and choose the category.")}</small>}
-              <div className="manual" key={live?.token ?? "custom"}>
+              </>}
+              {(!byLink || live) && <div className="manual" key={live?.token ?? "custom"}>
               <div className="pair">
                 <label>
                   {t("Product name")}{" "}
@@ -301,7 +315,7 @@ export default function Analyze({
               </div>
               <label>
                 {t("Category")}{" "}
-                <select name="category" required defaultValue="">
+                <select name="category" required defaultValue={live?.suggested ?? ""}>
                   <option value="" disabled>
                     {t("Select category")}{" "}
                   </option>
@@ -357,7 +371,7 @@ export default function Analyze({
                     ? "" : t("Enter 10 to 100 reviews, up to 5,000 characters each."));
                 }} />
               </label>}
-              </div>
+              </div>}
             </div>
           ) : (
             <div className="quick">
@@ -434,16 +448,16 @@ export default function Analyze({
                   <button
                     className="enter"
                     type="button"
-                    onClick={() => changeMode(true)}
+                    onClick={() => changeMode(1)}
                   >
-                    {t("Can’t find your product? Enter manually →")}{" "}
+                    {t("Can’t find it? Import by link →")}{" "}
                   </button>
                 </>
               )}
             </div>
           )}
         </section>
-        <button className="primary" disabled={loading || (!manual && !current?.review_count)}>
+        <button className="primary" disabled={loading || (byLink && !live) || (!manual && !current?.review_count)}>
           <Sparkles size={17} />
           {t("Analyze product")}{" "}
         </button>
