@@ -57,8 +57,20 @@ The database uses a named Docker volume. Run python -m src.store after
 snapshot updates. It creates missing tables and upserts available K-beauty
 and Sephora products by ID. Missing datasets are skipped, old rows retained.
 The local database stores product snapshots and versioned predictions.
-History, wishlist and stats use an anonymous HTTP-only cookie. Clearing it
-loses access to the guest history. Deleting a prediction removes its wishlist entry.
+Deleting a prediction removes its wishlist entry.
+
+## Accounts in the local demo
+
+Open http://localhost:5186/#profile to register or sign in. Registration
+moves this browser's guest analyses and wishlist to the new account.
+Signing into an existing account keeps guest history separate. Clearing
+cookies loses access to anonymous history. Registered users can sign back in.
+Sessions expire after 14 days. Change the display name, skin type and
+default budget in My profile. Changes in Analyze alone apply to that visit.
+
+Use a unique demo password of at least 12 characters. Email ownership
+verification, password recovery and login rate limiting are outside the
+local demo. Address these and configure HTTPS before public deployment.
 
 ## Model updates
 

@@ -1,3 +1,4 @@
+import type { Account } from "./Profile";
 import { Verdict } from "./Verdict";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Search, Sparkles, Check, Star } from "lucide-react";
@@ -23,22 +24,32 @@ const categories =
     " ",
   );
 const usd = (value: number) => "$" + value.toFixed(2);
-function usePreference(key: string, initial: string) {
-  const [value, set] = useState(
-    () => localStorage.getItem("hype." + key) ?? initial,
+function usePreference(key: string, initial: string, personal: boolean) {
+  const [value, set] = useState(() =>
+    personal ? initial : (localStorage.getItem("hype." + key) ?? initial),
   );
   return [
     value,
     (next: string) => {
       set(next);
-      localStorage.setItem("hype." + key, next);
+      if (!personal) localStorage.setItem("hype." + key, next);
     },
   ] as const;
 }
 
-export default function Analyze({ back }: { back: () => void }) {
-  const [skin, setSkin] = usePreference("skin", "");
-  const [budget, setBudget] = usePreference("budget", "50");
+export default function Analyze({
+  back,
+  account,
+}: {
+  back: () => void;
+  account: Account | null;
+}) {
+  const [skin, setSkin] = usePreference("skin", account?.skin ?? "", !!account);
+  const [budget, setBudget] = usePreference(
+    "budget",
+    String(account?.budget ?? 50),
+    !!account,
+  );
   const [manual, setManual] = useState(false);
   const [items, setItems] = useState<Item[]>();
   const [query, setQuery] = useState("");
@@ -210,8 +221,10 @@ export default function Analyze({ back }: { back: () => void }) {
             />
           </label>
           <small>
-            Preferences are saved in this browser. Skin type filters reviews
-            only.
+            {account
+              ? "Edit your defaults in My profile."
+              : "Preferences are saved in this browser."}{" "}
+            Skin type filters reviews only.
           </small>
         </section>
         <section>

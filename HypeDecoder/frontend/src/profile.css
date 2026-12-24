@@ -1,0 +1,90 @@
+.account-page {
+  min-height: 650px;
+  overflow-wrap: anywhere;
+}
+.account-grid {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 18px;
+}
+.account-grid section {
+  padding: 30px;
+  min-width: 0;
+}
+.account-intro {
+  background:
+    radial-gradient(circle at 70% 75%, #ffefde, transparent 57%),
+    linear-gradient(150deg, #e4c9d9, #d4bfda);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+.account-intro h2 {
+  font: 500 33px/1.14 "Playfair Display";
+  letter-spacing: -0.7px;
+}
+.account-page form {
+  display: grid;
+  gap: 14px;
+}
+.account-page label {
+  font-weight: 600;
+}
+.account-page input,
+.account-page select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 13px;
+  background: #fffaf6;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.account-page form button {
+  justify-content: center;
+}
+.account-submit {
+  background: #704864;
+  color: white;
+  padding: 13px;
+  border-radius: 25px;
+}
+.account-page [role="alert"] {
+  color: #913450;
+}
+.account-page button:disabled {
+  opacity: 0.65;
+}
+aside .profile {
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .shell aside .profile {
+    display: flex;
+    margin: 8px auto;
+  }
+  .shell aside .profile span,
+  .shell aside .profile small {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .account-grid {
+    grid-template-columns: 100%;
+  }
+  .account-grid section {
+    padding: 20px;
+  }
+  .account-intro svg {
+    display: none;
+  }
+  .account-intro h2 {
+    font-size: 24px;
+  }
+  .account-intro {
+    gap: 8px;
+  }
+}

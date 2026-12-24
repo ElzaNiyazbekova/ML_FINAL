@@ -15,6 +15,7 @@ const date = (item: RecordItem) =>
   });
 
 type Props = {
+  defaultBudget?: number;
   wishlist: boolean;
   rows: RecordItem[];
   error: string;
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function Library({
+  defaultBudget,
   wishlist,
   rows,
   error,
@@ -38,7 +40,9 @@ export function Library({
   const [verdict, setVerdict] = useState("");
   const [order, setOrder] = useState("Newest");
   const [budget, setBudget] = useState(
-    localStorage.getItem("hype.budget") || "50",
+    defaultBudget !== undefined
+      ? String(defaultBudget)
+      : localStorage.getItem("hype.budget") || "50",
   );
   const [under, setUnder] = useState(false);
   const [id, setId] = useState<number>();

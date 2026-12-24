@@ -1,3 +1,4 @@
+import { Profile, type Account } from "./Profile";
 import { Insights } from "./Insights";
 import Analyze from "./Analyze";
 import { useRef, useState, useEffect } from "react";
@@ -19,6 +20,8 @@ import { appearance, type RecordItem } from "./records";
 import { Library } from "./Library";
 function page(): Section {
   switch (location.hash) {
+    case "#profile":
+      return "Profile";
     case "#insights":
       return "Insights";
     case "#history":
@@ -39,7 +42,7 @@ const navigation = [
   ["Insights", ChartNoAxesColumn],
   ["About model", Info],
 ] as const;
-type Section = (typeof navigation)[number][0];
+type Section = (typeof navigation)[number][0] | "Profile";
 
 function Stats({ samples }: { samples: RecordItem[] }) {
   const worth = samples.filter((item) => item.verdict === "Worth it").length;
@@ -74,6 +77,33 @@ function Stats({ samples }: { samples: RecordItem[] }) {
 }
 
 export default function Dashboard() {
+  const [account, setAccount] = useState<Account | null>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === "hype.authChange") location.reload();
+    };
+    window.addEventListener("storage", sync);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then(setAccount)
+      .catch(() => setFailed(true));
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  if (failed)
+    return (
+      <main>
+        Account service unavailable.{" "}
+        <button onClick={() => location.reload()}>Retry</button>
+      </main>
+    );
+  if (account === undefined) return <main>Loading HypeDecoder...</main>;
+  return <Workspace account={account} />;
+}
+function Workspace({ account }: { account: Account | null }) {
   const [samples, setSamples] = useState<RecordItem[]>([]);
   const [error, setError] = useState("");
   const saved = samples.filter((r) => r.saved);
@@ -161,12 +191,17 @@ export default function Dashboard() {
           <Flower2 />
           HypeDecoder
         </div>
-        <div className="profile">
-          <span>S</span>
+        <button
+          className="profile"
+          aria-current={section === "Profile" ? "page" : undefined}
+          onClick={() => open("Profile")}
+        >
+          <span>{account ? account.name[0].toUpperCase() : "G"}</span>
           <b>
-            Saniya<small>Personal space</small>
+            {account?.name ?? "Sign in"}
+            <small>{account ? "My profile" : "or create account"}</small>
           </b>
-        </div>
+        </button>
         <nav>
           {navigation.map(([label, Icon]) => (
             <button
@@ -180,7 +215,9 @@ export default function Dashboard() {
           ))}
         </nav>
       </aside>
-      {section === "Insights" ? (
+      {section === "Profile" ? (
+        <Profile account={account} />
+      ) : section === "Insights" ? (
         <Insights
           rows={samples}
           error={error}
@@ -189,6 +226,7 @@ export default function Dashboard() {
       ) : section === "History" || section === "Wishlist" ? (
         <Library
           key={section}
+          defaultBudget={account?.budget}
           wishlist={section === "Wishlist"}
           rows={samples}
           error={error}
@@ -198,12 +236,16 @@ export default function Dashboard() {
           remove={(id) => setSamples((prev) => prev.filter((r) => r.id !== id))}
         />
       ) : section === "Analyze" ? (
-        <Analyze back={() => open("Dashboard")} />
+        <Analyze account={account} back={() => open("Dashboard")} />
       ) : (
         <main>
           <header>
-            <h1>Hello, Saniya!</h1>
-            <span>Guest history</span>
+            <h1>
+              {account ? "Hello, " + account.name + "!" : "Hello, guest!"}
+            </h1>
+            <button onClick={() => open("Profile")}>
+              {account ? "My profile" : "Sign in"}
+            </button>
           </header>
           {error && <p role="alert">{error}</p>}
           <div className="layout">
