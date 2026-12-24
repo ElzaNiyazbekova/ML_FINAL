@@ -4,6 +4,7 @@ Does a Sephora product's popularity match what its ingredients and customer revi
 
 ## Run the web demo
 
+Place a [local product snapshot](frontend/README.md) in data/ before startup.
 From HypeDecoder with Docker Compose v2, copy .env.example to .env on
 first setup and fill in POSTGRES_PASSWORD. Keep the existing password
 when reusing a database. Start all services with `docker compose up --build`.

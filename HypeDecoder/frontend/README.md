@@ -19,8 +19,9 @@ containers. Rebuild after dependency changes. Use `docker compose logs -f`
 to follow startup and `docker compose down` to stop and retain PostgreSQL.
 The -v option deletes the database volume.
 
-The backend imports snapshots on startup. A clone with only the tracked
-K-beauty snapshot has fewer products. For Sephora include data/labeled/products_labeled_v3.csv,
+Before first startup, obtain at least one snapshot separately. Git excludes datasets.
+For K-beauty place sources.csv and features.csv under data/external/kbeauty_2024_2026/.
+For Sephora include data/labeled/products_labeled_v3.csv,
 data/interim/ingredient_features.csv and optionally data/interim/reviews_by_skin_type.csv.
 The backend reads data/ and models/ from the host. Use a relative MODEL_PATH
 under models/ and run `docker compose up -d --force-recreate --wait backend`

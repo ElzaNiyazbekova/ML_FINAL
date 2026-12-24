@@ -14,24 +14,8 @@ env/
 # --- Jupyter ---
 .ipynb_checkpoints/
 
-# --- Данные ---
-# Сырые и промежуточные данные большие и воспроизводятся скриптами сбора
-data/raw/*
-data/interim/*
-data/processed/*
-data/labeled/*
-!data/raw/.gitkeep
-!data/interim/.gitkeep
-!data/processed/.gitkeep
-!data/labeled/.gitkeep
-
-# Keep extracted demo snapshots and tracked models. Skip local exports.
-/data/**/*.zip
-/data/**/*.tar*
-/data/**/*.7z
-/data/**/*.rar
-/data/**/*.parquet
-/data/**/*.sql
+# All datasets and local exports stay outside Git.
+/data/
 /models/checkpoints/
 /models/runs/
 /backups/
