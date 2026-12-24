@@ -20,6 +20,12 @@ class LibraryTest(unittest.TestCase):
             result = a.post("/api/predict", json=data).json()
             key = result["id"]
             self.assertEqual(a.get("/api/history").json()[0]["version"], result["version"])
+            snapshot = a.get("/api/history").json()[0]["product"]
+            self.assertEqual(snapshot["tokens"], item["tokens"])
+            replay = a.post("/api/predict", json=snapshot).json()
+            self.assertNotEqual(replay["id"], key)
+            self.assertEqual(replay["verdict"], result["verdict"])
+            self.assertEqual(a.delete(f"/api/history/{replay['id']}").status_code, 204)
             self.assertEqual(b.get("/api/history").json(), [])
             path = f"/api/wishlist/{key}"
             self.assertEqual(b.put(path).status_code, 404)

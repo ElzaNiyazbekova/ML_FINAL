@@ -70,5 +70,5 @@ def predict(product: Product):
 @app.post("/api/predict")
 def analyze(product: Product, owner: str = Depends(guest)):
     result = predict(product)
-    key = save_prediction(owner, product.model_dump(exclude={"tokens"}), result)
+    key = save_prediction(owner, product.model_dump(exclude_none=True), result)
     return {"id": key, **result}
