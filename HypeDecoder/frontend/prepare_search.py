@@ -45,7 +45,7 @@ def build():
             yield dict(id=key, source=source, name=row["product_name"],
                        brand=row["brand_name"], category=features["functional_category"],
                        price=price, ml=float(features.get("size_ml") or 0) or None,
-                       ingredients=", ".join(tokens), ratings=ratings[key],
+                       ingredients=", ".join(tokens), tokens=tokens, ratings=ratings[key],
                        historical=row.get("verdict_strict") or None)
 
 

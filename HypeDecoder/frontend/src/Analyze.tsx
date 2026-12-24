@@ -1,3 +1,4 @@
+import { Verdict } from "./Verdict";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Search, Sparkles, Check, Star } from "lucide-react";
 import { Product } from "./Product";
@@ -11,6 +12,7 @@ type Item = {
   price: number;
   ml: number | null;
   ingredients: string;
+  tokens?: string[];
   ratings: Record<string, [number, number]>;
   source: string;
   historical?: string;
@@ -116,7 +118,7 @@ export default function Analyze({ back }: { back: () => void }) {
           </div>
           <section>
             <h3>ML verdict</h3>
-            <p>Prediction unavailable until the model is connected.</p>
+            <Verdict item={result} />
             {result.historical && (
               <p>
                 Historical Sephora dataset label · <b>{result.historical}</b>

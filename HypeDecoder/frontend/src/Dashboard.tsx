@@ -218,9 +218,9 @@ export default function Dashboard() {
         {section === "Insights" && <Stats />}
         {section === "About model" && (
           <p>
-            HypeDecoder will classify skincare products as Worth it or
-            Overhyped. All results shown here are examples. No model is
-            connected yet.
+            Analyze uses the v3.2 demo model when available. Its labels are
+            Worth it and Mixed or Overhyped. Dashboard statistics are sample
+            data.
           </p>
         )}
       </dialog>
