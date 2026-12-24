@@ -1,3 +1,4 @@
+import { Bunny, celebrate } from "./Bunny";
 import { Heart } from "lucide-react";
 import { Score, type PredictionDetails } from "./Score";
 import { useState, useEffect } from "react";
@@ -31,6 +32,7 @@ export function Verdict({ item }: { item: Input }) {
         method: saved ? "DELETE" : "PUT",
       });
       if (!r.ok) throw Error();
+      if (!saved) celebrate();
       setSaved(!saved);
       setError("");
     } catch {
@@ -73,7 +75,13 @@ export function Verdict({ item }: { item: Input }) {
       });
     return () => controller.abort();
   }, [item]);
-  if (!result) return <p role="status">{message}</p>;
+  if (!result)
+    return (
+      <div className="thinking" role="status">
+        <Bunny />
+        {message}
+      </div>
+    );
   return (
     <>
       <Score result={result} />
