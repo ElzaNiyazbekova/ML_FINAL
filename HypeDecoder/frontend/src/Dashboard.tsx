@@ -12,25 +12,21 @@ import {
   Flower2,
   ArrowUpRight,
 } from "lucide-react";
-import { Product, type Shape } from "./Product";
+import { Product } from "./Product";
 
-type RecordItem = {
-  id: number;
-  product: { name: string; brand: string; functional_category: string };
-  saved: boolean;
-  version: string;
-  verdict: string;
-  created: string;
-};
-function appearance({ product }: RecordItem): [string, string, Shape, string] {
-  const category = product.functional_category;
-  const [shape, color]: [Shape, string] =
-    category === "moisturizers"
-      ? ["cream", "#bbb3ce"]
-      : category === "face_serums"
-        ? ["serum", "#efa978"]
-        : ["toner", "#93beb1"];
-  return [product.name, product.brand, shape, color];
+import { appearance, type RecordItem } from "./records";
+import { Library } from "./Library";
+function page(): Section {
+  switch (location.hash) {
+    case "#history":
+      return "History";
+    case "#wishlist":
+      return "Wishlist";
+    case "#analyze":
+      return "Analyze";
+    default:
+      return "Dashboard";
+  }
 }
 const navigation = [
   ["Dashboard", LayoutDashboard],
@@ -78,7 +74,7 @@ export default function Dashboard() {
   const [samples, setSamples] = useState<RecordItem[]>([]);
   const [error, setError] = useState("");
   const saved = samples.filter((r) => r.saved);
-  const [section, setSection] = useState<Section>("Dashboard");
+  const [section, setSection] = useState<Section>(page);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (section === "Analyze") return;
@@ -112,11 +108,21 @@ export default function Dashboard() {
       setError("Could not update wishlist.");
     }
   }
+  useEffect(() => {
+    function sync() {
+      setSection(page());
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   function open(name: Section) {
-    setSection(name);
-    if (name === "Dashboard") window.scrollTo(0, 0);
-    else if (name === "Analyze") window.scrollTo(0, 0);
-    else dialog.current?.showModal();
+    if (name === "Insights" || name === "About model") {
+      setSection(name);
+      dialog.current?.showModal();
+      return;
+    }
+    location.hash = name.toLowerCase();
   }
   function row(item: RecordItem) {
     const [name, brand, shape, color] = appearance(item);
@@ -163,11 +169,7 @@ export default function Dashboard() {
             <button
               key={label}
               onClick={() => open(label)}
-              aria-current={
-                label === (section === "Analyze" ? "Analyze" : "Dashboard")
-                  ? "page"
-                  : undefined
-              }
+              aria-current={label === section ? "page" : undefined}
             >
               <Icon size={18} />
               {label}
@@ -175,7 +177,18 @@ export default function Dashboard() {
           ))}
         </nav>
       </aside>
-      {section === "Analyze" ? (
+      {section === "History" || section === "Wishlist" ? (
+        <Library
+          key={section}
+          wishlist={section === "Wishlist"}
+          rows={samples}
+          error={error}
+          toggle={toggle}
+          analyze={() => open("Analyze")}
+          added={(item) => setSamples((prev) => [item, ...prev])}
+          remove={(id) => setSamples((prev) => prev.filter((r) => r.id !== id))}
+        />
+      ) : section === "Analyze" ? (
         <Analyze back={() => open("Dashboard")} />
       ) : (
         <main>
@@ -253,7 +266,7 @@ export default function Dashboard() {
       <dialog
         ref={dialog}
         aria-labelledby="title"
-        onClose={() => setSection("Dashboard")}
+        onClose={() => setSection(page())}
       >
         <header>
           <h3 id="title">{section}</h3>
@@ -261,10 +274,6 @@ export default function Dashboard() {
             <X />
           </button>
         </header>
-        {section === "History" &&
-          (samples.length ? samples.map(row) : "No analyses yet.")}
-        {section === "Wishlist" &&
-          (saved.length ? saved.map(row) : "No saved products yet.")}
         {section === "Insights" && <Stats samples={samples} />}
         {section === "About model" && (
           <p>
