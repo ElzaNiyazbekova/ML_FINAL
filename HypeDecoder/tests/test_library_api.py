@@ -25,6 +25,18 @@ class LibraryTest(unittest.TestCase):
             data["product_id"] = item["id"]
             result = a.post("/api/predict", json=data).json()
             self.assertEqual(result["version"], "v6")
+            path = f"/api/history/{result['id']}/alternatives"
+            self.assertEqual(b.get(path).status_code, 404)
+            self.assertEqual(a.get(path, params={"budget": 0}).json()["choices"], [])
+            choices = a.get(path, params={"budget": 50, "skin": "dry"}).json()["choices"]
+            self.assertTrue(0 < len(choices) <= 3)
+            for choice in choices:
+                self.assertLessEqual(choice["price"], 50)
+                self.assertGreater(choice["worth"], .5)
+                self.assertNotEqual(choice["id"], item["id"])
+                self.assertTrue(choice["shared"])
+            self.assertEqual(a.get(path, params={"budget": -1}).status_code, 422)
+            self.assertEqual(len(a.get("/api/history").json()), 1)
             self.assertEqual(result["details"]["review_count"], item["review_count"])
             key = result["id"]
             self.assertEqual(a.get("/api/history").json()[0]["version"], result["version"])

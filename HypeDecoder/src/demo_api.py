@@ -1,12 +1,13 @@
 """Local HypeDecoder inference API. Run from the project root with uvicorn."""
 import json
 from functools import lru_cache
-from typing import Annotated
-from fastapi import Depends
+from typing import Annotated, Literal
+from fastapi import Depends, Query
 from src.accounts import guest, router as accounts_router
-from src.library_api import display_label, router, save_prediction
+from src.library_api import display_label, owned, router, save_prediction
 from sqlalchemy import select
-from src.store import active_product, engine, products
+from src.store import active_product, engine, predictions, products
+from src.recommender.web import recommend, scored_products, skin_rating
 from src.review_cache import MODEL, aggregate, catalog
 
 import joblib
@@ -106,3 +107,23 @@ def analyze(product: Product, owner: str = Depends(guest)):
     result = predict(product)
     key = save_prediction(owner, product.model_dump(exclude_none=True, exclude={"reviews"}), result)
     return {"id": key, **result}
+
+@app.get("/api/history/{key}/alternatives")
+def alternatives(key: int, owner: str = Depends(guest),
+                 budget: float | None = Query(None, ge=0, allow_inf_nan=False),
+                 skin: Literal["normal", "dry", "oily", "combination"] | None = None):
+    with engine.connect() as db:
+        saved = db.execute(select(predictions.c.product, predictions.c.version)
+                           .where(owned(key, owner))).first()
+    if not saved:
+        raise HTTPException(404, "Analysis not found.")
+    bundle = load_model()
+    if saved.version != bundle["model_version"]:
+        raise HTTPException(409, "Model version changed.")
+    items = scored_products(bundle["pipeline"], tuple(bundle["feature_schema"]))
+    product = Product(**saved.product)
+    source = items.get(product.product_id, {}).copy()
+    source.update(id=product.product_id, brand=product.brand, name=product.name,
+                  category=product.functional_category, tokens=features(product).tokens_list.iloc[0])
+    return {"rating": skin_rating(source, skin),
+            "choices": recommend(source, items.values(), budget, skin)}
