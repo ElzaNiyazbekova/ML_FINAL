@@ -1,3 +1,4 @@
+import { Alternatives } from "./Alternatives";
 import { t } from "./i18n";
 import { Bunny, celebrate } from "./Bunny";
 import "./decoding.css";
@@ -17,7 +18,7 @@ type Input = {
   ml: number | null;
 };
 
-export function Verdict({ item }: { item: Input }) {
+export function Verdict({ item, skin, budget }: { item: Input; skin: string; budget: number }) {
   const [message, setMessage] = useState("");
   const [phase, setPhase] = useState(0);
   const [result, setResult] = useState<{
@@ -139,6 +140,7 @@ export function Verdict({ item }: { item: Input }) {
         <Heart size={17} fill={saved ? "currentColor" : "none"} />
         {saved ? t("Saved to wishlist") : t("Add to wishlist")}
       </button>
+      <Alternatives id={result.id} details={result.details} item={item} skin={skin} budget={budget} />
       {error && <p role="alert">{t(error)}</p>}
     </>
   );

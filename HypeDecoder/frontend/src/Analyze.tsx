@@ -135,7 +135,7 @@ export default function Analyze({
             </div>
           </section>
           <section>
-            <Verdict item={result} />
+            <Verdict item={result} skin={skin} budget={Number(budget)} />
           </section>
           <div className="pair">
             <section>
@@ -234,7 +234,7 @@ export default function Analyze({
             {account
               ? t("Edit your defaults in My profile.")
               : t("Preferences are saved in this browser.")}{" "}
-            {t("Skin type filters reviews only.")}{" "}
+            {t("Skin type helps filter reviews and rank alternatives.")}{" "}
           </small>
         </section>
         <section>

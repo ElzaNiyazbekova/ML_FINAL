@@ -282,6 +282,7 @@ function Workspace({
         <Library
           key={section}
           defaultBudget={account?.budget}
+          defaultSkin={account?.skin}
           wishlist={section === "Wishlist"}
           rows={samples}
           error={error}

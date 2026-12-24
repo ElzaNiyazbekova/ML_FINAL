@@ -1,0 +1,87 @@
+.swaps {
+  margin-top: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.swaps .swap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 24px;
+  background: #a63761;
+  color: white;
+  font-weight: 700;
+  padding: 11px 18px;
+}
+.swap-panel {
+  background: linear-gradient(140deg,#fffaf6,#f9eaf0);
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid #ebcbd5;
+  font-size: 14px;
+}
+.swap-panel > strong { font: 600 20px "Playfair Display"; }
+.swap-panel > strong svg { color:#aa365e; }
+.swaps .swap-panel p { margin: 9px 0; line-height: 1.45; font-size: 14px; }
+.swaps .swap-panel label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.analyze .swaps input[type=checkbox], .swaps input[type=checkbox] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #aa365e;
+}
+.swap-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 9px;
+  margin: 16px 0;
+}
+.swaps .swap-options button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  background: #fffaf9;
+  border: 1px solid #e8c4cf;
+  padding: 12px;
+  border-radius: 15px;
+  font-size: 13px;
+  color: inherit;
+}
+.swaps .swap-options button[aria-pressed=true] {
+  background: #fbe1eb;
+  border-color: #b03e66;
+  box-shadow: inset 0 0 0 1px #b03e66;
+}
+.swap-options strong { margin-top: auto; color: #923155; }
+.swap-summary {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #63334c;
+}
+.swaps table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.swaps th, .swaps td { padding: 9px; border-bottom: 1px solid #ead6dd; }
+.swaps tr > :last-child { background: #eaf4ed; color: #254f41; }
+.swaps summary { cursor: pointer; font-weight: 600; }
+@container (max-width: 470px) {
+  .swap-panel { padding: 10px; }
+  .swaps th, .swaps td { padding: 6px 3px; font-size: 12px; }
+  .swap-options { grid-template-columns: 1fr; }
+  .swaps .swap-options button { gap: 2px; padding: 8px; }
+}

@@ -169,7 +169,7 @@ export function Profile({ account }: { account: Account | null }) {
                 </label>
                 <small>
                   {t(
-                    "These defaults apply to new analyses. Your skin type filters reviews only.",
+                    "New analyses use these settings for reviews and alternatives.",
                   )}{" "}
                 </small>
               </>

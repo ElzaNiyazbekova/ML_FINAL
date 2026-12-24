@@ -94,3 +94,16 @@ Existing predictions retain their original labels and versions.
 For integration tests set RUN_DB_TESTS=1 and run
 `python -m unittest discover -s tests -p "test_*api.py"` from HypeDecoder
 against an initialized development database with the Sephora snapshot.
+
+## Comparing v6 products
+
+The web API uses data/processed/product_info.csv for snapshot stock status and
+data/interim/cv_folds_v2.csv to exclude known product families. If the family ID
+is missing, the app checks normalized brand and name and excludes identical
+ingredient sets. Restart the backend after updating these files. Skin ratings
+require data/interim/reviews_by_skin_type.csv and at least ten ratings per group.
+
+The comparison shows up to three alternatives within budget. It ranks eligible
+products by Jaccard similarity of ingredient names, then by skin rating and price.
+A model score above 50% for Worth it qualifies a candidate. Similarity ignores
+ingredient amounts. Product prices, stock and reviews are historical.

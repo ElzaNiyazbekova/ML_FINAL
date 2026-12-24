@@ -1,3 +1,4 @@
+import { Alternatives } from "./Alternatives";
 import { t, locale, displayName, money } from "./i18n";
 import { Bunny, celebrate } from "./Bunny";
 import { Score } from "./Score";
@@ -18,6 +19,7 @@ const date = (item: RecordItem) =>
 type Props = {
   batchDone: (ids: Set<number>, action: "save" | "delete") => void;
   defaultBudget?: number;
+  defaultSkin?: string;
   wishlist: boolean;
   rows: RecordItem[];
   error: string;
@@ -30,6 +32,7 @@ type Props = {
 export function Library({
   batchDone,
   defaultBudget,
+  defaultSkin,
   wishlist,
   rows,
   error,
@@ -515,6 +518,12 @@ export function Library({
                 <section>
                   <small>{date(selected)}</small>
                   <Score result={selected} />
+                  {selected.version === "v6" && selected.details && (
+                    <Alternatives key={selected.id} id={selected.id} details={selected.details}
+                      skin={defaultSkin ?? localStorage.getItem("hype.skin") ?? undefined}
+                      budget={budget ? Number(budget) : undefined}
+                      item={{ ...selected.product, price: selected.product.price_usd, ml: selected.product.size_ml }} />
+                  )}
                 </section>
                 <details>
                   <summary>{t("Ingredients")}</summary>
