@@ -1,3 +1,4 @@
+import { t, locale, money, displayName } from "./i18n";
 import { useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { analytics, groups, type Group } from "./analytics";
@@ -6,7 +7,7 @@ import "./insights.css";
 
 type Inspect = (group: Group) => void;
 const color = (label: string) => (label === "Worth it" ? "#70b39c" : "#cf819c");
-const price = (n: number) => "$" + n.toFixed(2);
+const price = money;
 
 function Breakdown({
   title,
@@ -24,15 +25,17 @@ function Breakdown({
         <h3>{title}</h3>
         {data.length > 5 && (
           <button onClick={() => setMore(!more)}>
-            {more ? "Top 5" : "See all"}
+            {more ? t("Top 5") : t("See all")}
           </button>
         )}
       </header>
-      <small>Number of analyses</small>
+      <small>{t("Number of analyses")}</small>
       <div className="ranking">
         {data.slice(0, more ? data.length : 5).map((g) => (
           <button key={g.label} onClick={() => inspect(g)}>
-            <span>{g.label}</span>
+            <span>
+              {title === t("Categories") ? t(g.label) : displayName(g.label)}
+            </span>
             <b>{g.rows.length}</b>
             <i>
               <span
@@ -60,10 +63,9 @@ function Activity({ data, inspect }: { data: Group[]; inspect: Inspect }) {
   const line = points.map((p) => p.x + "," + p.y).join(" ");
   return (
     <section className="activity">
-      <h3>Analysis activity</h3>
+      <h3>{t("Analysis activity")}</h3>
       <small aria-live="polite">
-        {point.label} · {point.rows.length}{" "}
-        {point.rows.length === 1 ? "analysis" : "analyses"}
+        {point.label} · {t("Analyses: {n}", { n: point.rows.length })}
       </small>
       <div className="trend">
         <svg
@@ -86,7 +88,9 @@ function Activity({ data, inspect }: { data: Group[]; inspect: Inspect }) {
           <button
             key={i}
             style={{ left: p.x + "%", top: p.y + "%" }}
-            aria-label={p.label + ", " + p.rows.length + " analyses"}
+            aria-label={
+              p.label + ", " + t("Analyses: {n}", { n: p.rows.length })
+            }
             className={focus === i ? "active" : ""}
             onMouseEnter={() => setFocus(i)}
             onFocus={() => setFocus(i)}
@@ -113,22 +117,24 @@ function Prices({ data, inspect }: { data: Group[]; inspect: Inspect }) {
   const top = Math.ceil(max / 10) * 10;
   return (
     <section className="prices">
-      <h3>Price by verdict</h3>
+      <h3>{t("Price by verdict")}</h3>
       <small>
-        Each dot groups nearby prices. Select it to see exact amounts.
+        {t(
+          "Each dot groups nearby prices. Select it to see exact amounts.",
+        )}{" "}
       </small>
       {data.map((g) => (
         <div key={g.label}>
-          <b>{g.label}</b>
+          <b>{t(g.label)}</b>
           <div className="track">
             {groups(g.rows, (r) =>
               String(Math.round((20 * r.product.price_usd) / top)),
             ).map((bucket) => {
               const label =
-                g.label +
+                t(g.label) +
                 " · " +
                 bucket.rows.length +
-                " at " +
+                " · " +
                 [
                   ...new Set(
                     bucket.rows.map((r) => price(r.product.price_usd)),
@@ -178,6 +184,8 @@ export function Insights({
     rows,
     days,
     version,
+    new Date(),
+    locale,
   );
   const inspect = (g: Group) => {
     setDetail(g);
@@ -195,36 +203,36 @@ export function Insights({
   return (
     <main className="insights">
       <header>
-        <h1>My beauty stats</h1>
+        <h1>{t("My beauty stats")}</h1>
         <button onClick={analyze}>
-          Analyze product <ArrowRight size={16} />
+          {t("Analyze product")} <ArrowRight size={16} />
         </button>
       </header>
       <div className="period">
         {[7, 30, 0].map((n) => (
           <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>
-            {n ? n + " days" : "All time"}
+            {n ? t(n + " days") : t("All time")}
           </button>
         ))}
         <select
-          aria-label="Model version"
+          aria-label={t("Model version")}
           value={version}
           onChange={(e) => setVersion(e.target.value)}
         >
-          <option value="">All models</option>
+          <option value="">{t("All models")}</option>
           {[...new Set(rows.map((r) => r.version))].map((v) => (
             <option key={v}>{v}</option>
           ))}
         </select>
       </div>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{t(error)}</p>
       ) : !filtered.length ? (
         <section className="empty">
           <h3>
             {rows.length
-              ? "No analyses for these filters"
-              : "Your insights start with one analysis"}
+              ? t("No analyses for these filters")
+              : t("Your insights start with one analysis")}
           </h3>
           {rows.length ? (
             <button
@@ -233,11 +241,11 @@ export function Insights({
                 setVersion("");
               }}
             >
-              Show all analyses
+              {t("Show all analyses")}{" "}
             </button>
           ) : (
             <button onClick={analyze}>
-              Analyze your first product <ArrowRight size={16} />
+              {t("Analyze your first product")} <ArrowRight size={16} />
             </button>
           )}
         </section>
@@ -245,8 +253,8 @@ export function Insights({
         <>
           <div className="plots">
             <section>
-              <h3>Verdict breakdown</h3>
-              <small>Includes repeat analyses</small>
+              <h3>{t("Verdict breakdown")}</h3>
+              <small>{t("Includes repeat analyses")}</small>
               <div className="donut-wrap">
                 <button
                   className="donut"
@@ -256,7 +264,8 @@ export function Insights({
                   }
                 >
                   <span>
-                    <b>{filtered.length}</b>Analyses
+                    <b>{filtered.length}</b>
+                    {t("Analyses")}{" "}
                   </span>
                 </button>
                 <div>
@@ -268,7 +277,7 @@ export function Insights({
                     >
                       <i style={{ background: color(g.label) }} />
                       <span>
-                        {g.label}
+                        {t(g.label)}
                         <b>
                           {g.rows.length} · {Math.round(percent(g))}%
                         </b>
@@ -283,31 +292,39 @@ export function Insights({
               data={activity}
               inspect={inspect}
             />
-            <Breakdown title="Categories" data={categories} inspect={inspect} />
-            <Breakdown title="Brands" data={brands} inspect={inspect} />
+            <Breakdown
+              title={t("Categories")}
+              data={categories}
+              inspect={inspect}
+            />
+            <Breakdown title={t("Brands")} data={brands} inspect={inspect} />
             <Prices data={verdicts} inspect={inspect} />
           </div>
           <small className="hint">
-            Select a chart item to explore its results. Counts reflect your own
-            analyses.
+            {t(
+              "Select a chart item to explore its results. Counts reflect your own analyses.",
+            )}{" "}
           </small>
         </>
       )}
       <dialog ref={dialog} aria-labelledby="insight-label">
         <header>
-          <h3 id="insight-label">{detail?.label}</h3>
-          <button aria-label="Close" onClick={() => dialog.current?.close()}>
+          <h3 id="insight-label">{t(detail?.label ?? "")}</h3>
+          <button
+            aria-label={t("Close")}
+            onClick={() => dialog.current?.close()}
+          >
             <X />
           </button>
         </header>
         {detail?.rows.map((r) => (
           <div key={r.id} className="insight-row">
-            <strong>{r.product.name}</strong>
+            <strong>{displayName(r.product.name)}</strong>
             <small>
-              {r.product.brand} · {price(r.product.price_usd)} ·{" "}
-              {new Date(r.created).toLocaleDateString()}
+              {displayName(r.product.brand)} · {price(r.product.price_usd)} ·{" "}
+              {new Date(r.created).toLocaleDateString(locale)}
             </small>
-            {r.verdict} · {r.version}
+            {t(r.verdict)} · {r.version}
           </div>
         ))}
       </dialog>

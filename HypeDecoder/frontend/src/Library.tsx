@@ -1,3 +1,4 @@
+import { t, locale, displayName, money } from "./i18n";
 import { Bunny, celebrate } from "./Bunny";
 import { Score } from "./Score";
 import { useRef, useState } from "react";
@@ -6,11 +7,10 @@ import { Product } from "./Product";
 import { appearance, type RecordItem } from "./records";
 import "./library.css";
 
-const usd = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-const human = (name: string) => name.replaceAll("_", " ");
+const usd = money;
+const human = (name: string) => t(name.replaceAll("_", " "));
 const date = (item: RecordItem) =>
-  new Date(item.created).toLocaleString("en-US", {
+  new Date(item.created).toLocaleString(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -58,7 +58,7 @@ export function Library({
   const visible = list
     .filter(
       ({ product: p, verdict: v }) =>
-        (p.brand + " " + p.name)
+        (displayName(p.brand) + " " + displayName(p.name))
           .toLowerCase()
           .includes(query.trim().toLowerCase()) &&
         (!category || category === p.functional_category) &&
@@ -174,7 +174,8 @@ export function Library({
       <button
         className="like"
         aria-label={
-          (item.saved ? "Remove from wishlist: " : "Save to wishlist: ") +
+          t(item.saved ? "Remove from wishlist" : "Save to wishlist") +
+          " " +
           item.product.name
         }
         aria-pressed={item.saved}
@@ -187,23 +188,23 @@ export function Library({
   return (
     <main className="library">
       <header>
-        <h1>{wishlist ? "My little wishlist" : "My beauty diary"}</h1>
+        <h1>{wishlist ? t("My little wishlist") : t("My beauty diary")}</h1>
         <button onClick={analyze}>
-          Analyze product <ArrowRight size={16} />
+          {t("Analyze product")} <ArrowRight size={16} />
         </button>
       </header>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
       <div className="metrics">
         <div>
-          <small>{wishlist ? "Wishlist total" : "Analyses"}</small>
+          <small>{wishlist ? t("Wishlist total") : t("Analyses")}</small>
           <b>{wishlist ? usd(total) : list.length}</b>
         </div>
         <div>
-          <small>Worth it</small>
+          <small>{t("Worth it")}</small>
           <b>{worth}</b>
         </div>
         <div>
-          <small>Mixed or Overhyped</small>
+          <small>{t("Mixed or Overhyped")}</small>
           <b>{list.length - worth}</b>
         </div>
       </div>
@@ -212,17 +213,17 @@ export function Library({
           <div className="filters" onChange={resetSelection}>
             <input
               type="search"
-              aria-label="Search by product or brand"
-              placeholder="Product or brand"
+              aria-label={t("Search by product or brand")}
+              placeholder={t("Product or brand")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <select
-              aria-label="Category"
+              aria-label={t("Category")}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="">All categories</option>
+              <option value="">{t("All categories")}</option>
               {[...new Set(list.map((r) => r.product.functional_category))]
                 .sort()
                 .map((c) => (
@@ -232,30 +233,37 @@ export function Library({
                 ))}
             </select>
             <select
-              aria-label="Verdict"
+              aria-label={t("Verdict")}
               value={verdict}
               onChange={(e) => setVerdict(e.target.value)}
             >
-              <option value="">All verdicts</option>
+              <option value="">{t("All verdicts")}</option>
               {[...new Set(list.map((r) => r.verdict))].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {t(v)}
+                </option>
               ))}
             </select>
             <select
-              aria-label="Sort by"
+              aria-label={t("Sort by")}
               value={order}
               onChange={(e) => setOrder(e.target.value)}
             >
               {["Newest", "Oldest", "Lowest price", "Highest price"].map(
                 (s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {t(s)}
+                  </option>
                 ),
               )}
             </select>
           </div>
           <div className="count">
             <small>
-              Showing {visible.length} of {list.length}
+              {t("Showing {n} of {all}", {
+                n: visible.length,
+                all: list.length,
+              })}
             </small>
             {!wishlist && (
               <button
@@ -267,7 +275,7 @@ export function Library({
                   setSelecting(!selecting);
                 }}
               >
-                {selecting ? "Cancel selection" : "Select"}
+                {selecting ? t("Cancel selection") : t("Select")}
               </button>
             )}
             {wishlist && (
@@ -277,10 +285,10 @@ export function Library({
                   checked={under}
                   onChange={(e) => setUnder(e.target.checked)}
                 />
-                Max per item · $
+                {t("Max per item · $")}{" "}
                 <input
                   type="number"
-                  aria-label="Maximum price"
+                  aria-label={t("Maximum price")}
                   min="0"
                   step=".01"
                   value={budget}
@@ -308,26 +316,26 @@ export function Library({
               }
             >
               {count && count === visible.length
-                ? "Deselect all"
-                : "Select all"}
+                ? t("Deselect all")
+                : t("Select all")}
             </button>
-            <b aria-live="polite">{count} selected</b>
+            <b aria-live="polite">{t("Selected: {n}", { n: count })}</b>
             <button
               disabled={busy || count === favorites}
               onClick={() => perform("save")}
             >
               <Heart size={16} />
-              Add to wishlist
+              {t("Add to wishlist")}{" "}
             </button>
             <button
               disabled={busy || !count}
               onClick={() => confirmBatch.current?.showModal()}
             >
               <Trash2 size={16} />
-              Delete
+              {t("Delete")}{" "}
             </button>
           </div>
-          {batchError && <p role="alert">{batchError}</p>}
+          {batchError && <p role="alert">{t(batchError)}</p>}
           <dialog
             ref={confirmBatch}
             aria-labelledby="batch-title"
@@ -336,30 +344,26 @@ export function Library({
             }}
           >
             <h3 id="batch-title">
-              Delete {count} {count === 1 ? "analysis" : "analyses"}?
+              {t("Delete selected analyses ({n})?", { n: count })}
             </h3>
             <p>
-              {favorites > 0 && (
-                <>
-                  This also removes {favorites}{" "}
-                  {favorites === 1 ? "item" : "items"} from your wishlist.{" "}
-                </>
-              )}
-              This cannot be undone.
+              {favorites > 0 &&
+                t("Also removed from wishlist: {n}.", { n: favorites })}{" "}
+              {t("This cannot be undone.")}
             </p>
             <div className="actions">
               <button
                 disabled={busy}
                 onClick={() => confirmBatch.current?.close()}
               >
-                Cancel
+                {t("Cancel")}{" "}
               </button>
               <button
                 className="action"
                 disabled={busy}
                 onClick={() => perform("delete")}
               >
-                Delete permanently
+                {t("Delete permanently")}{" "}
               </button>
             </div>
           </dialog>
@@ -373,7 +377,7 @@ export function Library({
               {selecting && (
                 <input
                   type="checkbox"
-                  aria-label={"Select " + name}
+                  aria-label={t("Select") + " " + name}
                   checked={checked.has(item.id)}
                   disabled={busy}
                   onChange={() => mark(item.id)}
@@ -389,9 +393,10 @@ export function Library({
                 </span>
                 <div>
                   <small>
-                    {brand} · {human(item.product.functional_category)}
+                    {displayName(brand)} ·{" "}
+                    {human(item.product.functional_category)}
                   </small>
-                  <b>{name}</b>
+                  <b>{displayName(name)}</b>
                   <small>
                     {date(item)} · {item.version}
                   </small>
@@ -400,7 +405,7 @@ export function Library({
               <div className="price">
                 <b>{usd(item.product.price_usd)}</b>
                 <span className={item.verdict === "Worth it" ? "good" : "bad"}>
-                  {item.verdict}
+                  {t(item.verdict)}
                 </span>
               </div>
               {!selecting && (
@@ -409,8 +414,8 @@ export function Library({
                   {!wishlist && (
                     <>
                       <button
-                        aria-label={"Re-analyze " + name}
-                        title="Re-analyze"
+                        aria-label={t("Re-analyze") + " " + name}
+                        title={t("Re-analyze")}
                         onClick={() => {
                           view(item);
                           void act(item, false);
@@ -419,8 +424,8 @@ export function Library({
                         <RotateCw size={17} />
                       </button>
                       <button
-                        aria-label={"Delete " + name}
-                        title="Delete"
+                        aria-label={t("Delete") + " " + name}
+                        title={t("Delete")}
                         onClick={() => view(item, true)}
                       >
                         <Trash2 size={17} />
@@ -438,7 +443,7 @@ export function Library({
           <Bunny />
           {list.length ? (
             <>
-              <h3>No matches</h3>
+              <h3>{t("No matches")}</h3>
               <button
                 onClick={() => {
                   setQuery("");
@@ -447,18 +452,18 @@ export function Library({
                   setUnder(false);
                 }}
               >
-                Clear filters
+                {t("Clear filters")}{" "}
               </button>
             </>
           ) : (
             <>
               <h3>
                 {wishlist
-                  ? "Save products with the heart button"
-                  : "Your first analysis will appear here"}
+                  ? t("Save products with the heart button")
+                  : t("Your first analysis will appear here")}
               </h3>
               <button onClick={analyze}>
-                Analyze product <ArrowRight size={16} />
+                {t("Analyze product")} <ArrowRight size={16} />
               </button>
             </>
           )}
@@ -475,11 +480,13 @@ export function Library({
           <>
             <header>
               <h3 id="record-title">
-                {deleting ? "Delete analysis?" : selected.product.name}
+                {deleting
+                  ? t("Delete analysis?")
+                  : displayName(selected.product.name)}
               </h3>
               <button
                 disabled={busy}
-                aria-label="Close"
+                aria-label={t("Close")}
                 onClick={() => dialog.current?.close()}
               >
                 <X />
@@ -487,17 +494,21 @@ export function Library({
             </header>
             {deleting ? (
               <p>
-                Delete {selected.product.name} from History
-                {selected.saved ? " and Wishlist" : ""}? This cannot be undone.
+                {t("Remove “{name}” from your diary?", {
+                  name: displayName(selected.product.name),
+                })}{" "}
+                {selected.saved &&
+                  t("This also removes it from your wishlist.")}{" "}
+                {t("This cannot be undone.")}
               </p>
             ) : (
               <>
                 <small>
-                  {selected.product.brand} ·{" "}
+                  {displayName(selected.product.brand)} ·{" "}
                   {human(selected.product.functional_category)} ·{" "}
                   {usd(selected.product.price_usd)}{" "}
                   {selected.product.size_ml
-                    ? " · " + selected.product.size_ml + " ml"
+                    ? " · " + selected.product.size_ml + " " + t("ml")
                     : ""}
                 </small>
                 <section>
@@ -505,16 +516,16 @@ export function Library({
                   <Score result={selected} />
                 </section>
                 <details>
-                  <summary>Ingredients</summary>
+                  <summary>{t("Ingredients")}</summary>
                   {selected.product.ingredients}
                 </details>
               </>
             )}
-            <p role="status">{busy ? "Working…" : message || error}</p>
+            <p role="status">{busy ? t("Working…") : t(message || error)}</p>
             <div className="actions">
               {deleting ? (
                 <button onClick={() => dialog.current?.close()} disabled={busy}>
-                  Cancel
+                  {t("Cancel")}{" "}
                 </button>
               ) : (
                 heart(selected)
@@ -524,7 +535,7 @@ export function Library({
                 disabled={busy}
                 onClick={() => act(selected, deleting)}
               >
-                {deleting ? "Delete permanently" : "Re-analyze"}
+                {deleting ? t("Delete permanently") : t("Re-analyze")}
               </button>
             </div>
           </>

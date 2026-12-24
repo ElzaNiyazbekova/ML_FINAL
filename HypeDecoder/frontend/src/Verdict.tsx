@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Bunny, celebrate } from "./Bunny";
 import "./decoding.css";
 import { Heart, Sparkles, Star } from "lucide-react";
@@ -90,7 +91,7 @@ export function Verdict({ item }: { item: Input }) {
       timers.forEach((timer) => clearTimeout(timer));
     };
   }, [item]);
-  if (message) return <p role="alert">{message}</p>;
+  if (message) return <p role="alert">{t(message)}</p>;
   if (!result || phase < 4) {
     const ready = phase >= 3 && !!result;
     const label = ready
@@ -115,7 +116,7 @@ export function Verdict({ item }: { item: Input }) {
             </>
           )}
         </div>
-        <h3 role="status">{label}</h3>
+        <h3 role="status">{t(label)}</h3>
         <div className="decode-track" aria-hidden="true">
           <span />
         </div>
@@ -132,9 +133,9 @@ export function Verdict({ item }: { item: Input }) {
         onClick={save}
       >
         <Heart size={17} fill={saved ? "currentColor" : "none"} />
-        {saved ? "Saved to wishlist" : "Add to wishlist"}
+        {saved ? t("Saved to wishlist") : t("Add to wishlist")}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </>
   );
 }

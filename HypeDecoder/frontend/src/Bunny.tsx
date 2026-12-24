@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useId, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import "./bunny.css";
@@ -178,7 +179,7 @@ export function SavedBunny() {
     ? createPortal(
         <div className="bunny-toast" role="status" key={key}>
           <Bunny hug />
-          Saved to wishlist ♡
+          {t("Saved to wishlist ♡")}{" "}
         </div>,
         document.querySelector("dialog[open]") ?? document.body,
       )
@@ -196,8 +197,8 @@ export function HugButton() {
     <button
       type="button"
       className="hug-button"
-      title="Give bunny a hug"
-      aria-label="Give bunny a hug"
+      title={t("Give bunny a hug")}
+      aria-label={t("Give bunny a hug")}
       onClick={() => play((n) => n + 1)}
     >
       <Bunny key={hug} hug={!!hug} />

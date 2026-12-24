@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useId } from "react";
 
 export type Shape = "serum" | "cream" | "toner";
@@ -51,7 +52,7 @@ export function Product({ shape, color }: { shape: Shape; color: string }) {
           h.d.
         </text>
         <text x="50" y={jar ? 137 : 114} fontSize="4" letterSpacing="1.5">
-          {shape.toUpperCase()}
+          {t(shape).toUpperCase()}
         </text>
       </g>
     </svg>

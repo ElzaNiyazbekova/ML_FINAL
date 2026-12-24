@@ -1,3 +1,4 @@
+import { t, decimal } from "./i18n";
 import "./score.css";
 
 type Factor = { label: string; value: number };
@@ -12,16 +13,17 @@ type Prediction = {
   version: string;
   details?: PredictionDetails | null;
 };
-const percent = (p: number) => (p * 100).toFixed(1) + "%";
+const percent = (p: number) => decimal(p * 100, 1) + "%";
 
 export function Score({ result }: { result: Prediction }) {
   const { verdict, version, details } = result;
   if (!details)
     return (
       <div>
-        <h3>{verdict}</h3>
+        <h3>{t(verdict)}</h3>
         <small>
-          Model {version} · No breakdown recorded for this analysis.
+          {t("Model")} {version}{" "}
+          {t("· No breakdown recorded for this analysis.")}{" "}
         </small>
       </div>
     );
@@ -37,9 +39,10 @@ export function Score({ result }: { result: Prediction }) {
     <div className="score">
       <div className="score-heading" role="status">
         <small>
-          Model {version} · {ingredient_count} ingredients
+          {t("Model")} {version} ·{" "}
+          {t("Ingredients: {n}", { n: ingredient_count })}
         </small>
-        <h3>{verdict}</h3>
+        <h3>{t(verdict)}</h3>
       </div>
       <div className="score-bar" aria-hidden="true">
         {classes.map((c) => (
@@ -50,35 +53,38 @@ export function Score({ result }: { result: Prediction }) {
         {classes.map((c) => (
           <div key={c.label}>
             <b>{percent(c.probability)}</b>
-            {c.label}
+            {t(c.label)}
           </div>
         ))}
       </div>
       <small>
-        Model probabilities estimate the two labels. They do not measure
-        effectiveness or skin compatibility.
+        {t(
+          "Model probabilities estimate the two labels. They do not measure effectiveness or skin compatibility.",
+        )}{" "}
       </small>
       {explanation && (
         <details className="why" open>
-          <summary>What influenced this result?</summary>
+          <summary>{t("What influenced this result?")}</summary>
           <small>
-            Longer bars show a stronger push toward the label on that side.
+            {t(
+              "Longer bars show a stronger push toward the label on that side.",
+            )}{" "}
           </small>
           <div className="directions">
-            <b>← {classes[0].label}</b>
-            <b>{classes[1].label} →</b>
+            <b>← {t(classes[0].label)}</b>
+            <b>{t(classes[1].label)} →</b>
           </div>
           {contributions.map(({ label, value }) => {
             const positive = value > 0;
             return (
               <div className="factor" key={label}>
-                <span>{label}</span>
+                <span>{t(label)}</span>
                 <div
                   className="meter"
                   aria-label={
                     value === 0
-                      ? "No effect"
-                      : "Toward " + classes[Number(positive)].label
+                      ? t("No effect")
+                      : t("Toward") + " " + t(classes[Number(positive)].label)
                   }
                 >
                   <i
@@ -88,20 +94,28 @@ export function Score({ result }: { result: Prediction }) {
                 </div>
                 <span>
                   {value > 0 ? "+" : ""}
-                  {value.toFixed(3)}
+                  {decimal(value, 3)}
                 </span>
               </div>
             );
           })}
           <small>
-            The starting point plus the seven contributions gives a log-odds
-            score of{" "}
-            {contributions.reduce((sum, f) => sum + f.value, 0).toFixed(3)} for{" "}
-            {classes[1].label}. The model converts it to a probability and
-            applies a {percent(threshold)} cutoff.
+            {t(
+              "Log-odds for “{label}”: {value}. The model converts this sum to a probability and applies a {threshold} cutoff.",
+              {
+                label: t(classes[1].label),
+                value: decimal(
+                  contributions.reduce((sum, f) => sum + f.value, 0),
+                  3,
+                ),
+                threshold: percent(threshold),
+              },
+            )}
           </small>
           {explanation.factors.some((f) => f.label.includes("imputed")) && (
-            <small>Missing volume and unit price use training medians.</small>
+            <small>
+              {t("Missing volume and unit price use training medians.")}
+            </small>
           )}
         </details>
       )}

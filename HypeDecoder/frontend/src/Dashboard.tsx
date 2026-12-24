@@ -1,3 +1,13 @@
+import {
+  t,
+  displayName,
+  language,
+  locale,
+  languages,
+  languageName,
+  setLanguage,
+  type Language,
+} from "./i18n";
 import { Bunny, Bow, HugButton, SavedBunny, celebrate } from "./Bunny";
 import { Profile, type Account } from "./Profile";
 import { Insights } from "./Insights";
@@ -54,7 +64,8 @@ function Stats({ samples }: { samples: RecordItem[] }) {
   return (
     <div className="stats">
       <div className="counted">
-        <strong>{samples.length}</strong>Products analyzed
+        <strong>{samples.length}</strong>
+        {t("Products analyzed")}{" "}
       </div>
       <div
         className="stat-disc"
@@ -67,14 +78,19 @@ function Stats({ samples }: { samples: RecordItem[] }) {
         <b>{samples.length ? percent + "%" : "♡"}</b>
       </div>
       <div className="stat-labels">
-        <span>{worth} Worth it</span>
-        <span>{samples.length - worth} Mixed or Overhyped</span>
+        <span>
+          {worth} {t("Worth it")}
+        </span>
+        <span>
+          {samples.length - worth} {t("Mixed or Overhyped")}
+        </span>
       </div>
     </div>
   );
 }
 
 export default function Dashboard() {
+  const [, render] = useState(language);
   const [account, setAccount] = useState<Account | null>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -94,14 +110,29 @@ export default function Dashboard() {
   if (failed)
     return (
       <main>
-        Account service unavailable.{" "}
-        <button onClick={() => location.reload()}>Retry</button>
+        {t("Account service unavailable.")}{" "}
+        <button onClick={() => location.reload()}>{t("Retry")}</button>
       </main>
     );
-  if (account === undefined) return <main>Loading HypeDecoder...</main>;
-  return <Workspace account={account} />;
+  if (account === undefined) return <main>{t("Loading HypeDecoder...")}</main>;
+  return (
+    <Workspace
+      account={account}
+      switchLanguage={(code) => {
+        setLanguage(code);
+        localStorage.setItem("hype.language", code);
+        render(code);
+      }}
+    />
+  );
 }
-function Workspace({ account }: { account: Account | null }) {
+function Workspace({
+  account,
+  switchLanguage,
+}: {
+  account: Account | null;
+  switchLanguage: (code: Language) => void;
+}) {
   const [samples, setSamples] = useState<RecordItem[]>([]);
   const [error, setError] = useState("");
   const saved = samples.filter((r) => r.saved);
@@ -166,15 +197,15 @@ function Workspace({ account }: { account: Account | null }) {
           <Product shape={shape} color={color} />
         </span>
         <div className="flex-1">
-          <b>{name}</b>
+          <b>{displayName(name)}</b>
           <small>
-            {brand} · {item.version} ·{" "}
-            {new Date(item.created).toLocaleDateString()}
+            {displayName(brand)} · {item.version} ·{" "}
+            {new Date(item.created).toLocaleDateString(locale)}
           </small>
         </div>
-        <span className={worth ? "good" : "bad"}>{item.verdict}</span>
+        <span className={worth ? "good" : "bad"}>{t(item.verdict)}</span>
         <button
-          aria-label={"Save " + name}
+          aria-label={t("Save") + " " + name}
           aria-pressed={liked}
           onClick={() => toggle(item)}
         >
@@ -200,10 +231,24 @@ function Workspace({ account }: { account: Account | null }) {
             <Bunny />
           </span>
           <b>
-            {account?.name ?? "Sign in"}
-            <small>{account ? "My profile" : "or create account"}</small>
+            {account?.name ?? t("Sign in")}
+            <small>{account ? t("My profile") : t("or create account")}</small>
           </b>
         </button>
+        <div className="languages" role="group" aria-label={t("Language")}>
+          {languages.map((code) => (
+            <button
+              key={code}
+              lang={code}
+              aria-label={languageName(code)}
+              title={languageName(code)}
+              aria-pressed={language === code}
+              onClick={() => switchLanguage(code)}
+            >
+              {code === "kk" ? "ҚАЗ" : code.toUpperCase()}
+            </button>
+          ))}
+        </div>
         <nav>
           {navigation.map(([label, Icon]) => (
             <button
@@ -212,13 +257,15 @@ function Workspace({ account }: { account: Account | null }) {
               aria-current={label === section ? "page" : undefined}
             >
               <Icon size={18} />
-              {label === "Insights"
-                ? "Beauty stats"
-                : label === "History"
-                  ? "Beauty diary"
-                  : label === "Profile"
-                    ? "My profile"
-                    : label}
+              {t(
+                label === "Insights"
+                  ? "Beauty stats"
+                  : label === "History"
+                    ? "Beauty diary"
+                    : label === "Profile"
+                      ? "My profile"
+                      : label,
+              )}
             </button>
           ))}
         </nav>
@@ -256,35 +303,47 @@ function Workspace({ account }: { account: Account | null }) {
         <main className="home">
           <header>
             <h1>
-              Hey gorgeous{account ? ", " + account.name : ""}! <i>♡</i>
+              {t("Hey gorgeous")}
+              {account ? ", " + account.name : ""}! <i>♡</i>
             </h1>
             <div className="shortcuts">
-              <button aria-label="My wishlist" onClick={() => open("Wishlist")}>
+              <button
+                aria-label={t("My wishlist")}
+                onClick={() => open("Wishlist")}
+              >
                 <Heart size={19} />
               </button>
-              <button aria-label="My profile" onClick={() => open("Profile")}>
+              <button
+                aria-label={t("My profile")}
+                onClick={() => open("Profile")}
+              >
                 <Bunny />
               </button>
             </div>
           </header>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{t(error)}</p>}
           <div className="layout">
             <section className="hero">
-              <p>Pretty packaging is cute,</p>
+              <p>{t("Pretty packaging is cute,")}</p>
               <h2>
-                but is it worth
-                <br />
-                the <i>hype?</i>
+                {t("but is it worth")} <br />
+                {language === "en" ? (
+                  <>
+                    the <i>hype?</i>
+                  </>
+                ) : (
+                  <i>{t("the hype?")}</i>
+                )}
               </h2>
               <button onClick={() => open("Analyze")}>
-                Let’s find out <ArrowRight size={17} />
+                {t("Let’s find out")} <ArrowRight size={17} />
               </button>
             </section>
             <section className="summary">
               <Bow />
               <h3>
                 <button className="mx-auto" onClick={() => open("Insights")}>
-                  My beauty stats
+                  {t("My beauty stats")}{" "}
                 </button>
               </h3>
               <Stats samples={samples} />
@@ -292,24 +351,24 @@ function Workspace({ account }: { account: Account | null }) {
             </section>
             <section>
               <header>
-                <h3>My beauty diary</h3>
+                <h3>{t("My beauty diary")}</h3>
                 <button onClick={() => open("History")}>
-                  See all <ArrowUpRight size={16} />
+                  {t("See all")} <ArrowUpRight size={16} />
                 </button>
               </header>
               {samples.length ? (
                 samples.slice(0, 3).map(row)
               ) : (
                 <p className="mt-4">
-                  Analyze a product to see your results here.
+                  {t("Analyze a product to see your results here.")}{" "}
                 </p>
               )}
             </section>
             <section className="wishlist">
               <header>
-                <h3>My little wishlist ♡</h3>
+                <h3>{t("My little wishlist ♡")}</h3>
                 <button onClick={() => open("Wishlist")}>
-                  View all <ArrowUpRight size={16} />
+                  {t("View all")} <ArrowUpRight size={16} />
                 </button>
               </header>
               <div className="cards">
@@ -323,14 +382,16 @@ function Workspace({ account }: { account: Account | null }) {
                     >
                       <Product shape={shape} color={color} />
                       <span>
-                        <small>{brand}</small>
-                        {name}
+                        <small>{displayName(brand)}</small>
+                        {displayName(name)}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              {!saved.length && <p>Tap a heart to save a product here.</p>}
+              {!saved.length && (
+                <p>{t("Tap a heart to save a product here.")}</p>
+              )}
             </section>
           </div>
         </main>
@@ -341,17 +402,20 @@ function Workspace({ account }: { account: Account | null }) {
         onClose={() => setSection(page())}
       >
         <header>
-          <h3 id="title">{section}</h3>
-          <button aria-label="Close" onClick={() => dialog.current?.close()}>
+          <h3 id="title">{t(section)}</h3>
+          <button
+            aria-label={t("Close")}
+            onClick={() => dialog.current?.close()}
+          >
             <X />
           </button>
         </header>
 
         {section === "About model" && (
           <p>
-            Each result shows the model version used. The v3.2 labels are Worth
-            it and Mixed or Overhyped. Skin type and budget do not affect the
-            model verdict.
+            {t(
+              "Each result shows the model version used. The v3.2 labels are Worth it and Mixed or Overhyped. Skin type and budget do not affect the model verdict.",
+            )}{" "}
           </p>
         )}
       </dialog>

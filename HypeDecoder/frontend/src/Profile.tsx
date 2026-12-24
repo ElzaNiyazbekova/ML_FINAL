@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { Flower2, LogOut } from "lucide-react";
 import "./profile.css";
@@ -51,28 +52,32 @@ export function Profile({ account }: { account: Account | null }) {
       <header>
         <h1>
           {editing
-            ? "My profile"
+            ? t("My profile")
             : register
-              ? "Create account"
-              : "Welcome back"}
+              ? t("Create account")
+              : t("Welcome back")}
         </h1>
         {editing && (
           <button disabled={pending} onClick={() => submit("logout")}>
             <LogOut size={17} />
-            Sign out
+            {t("Sign out")}{" "}
           </button>
         )}
       </header>
       <div className="account-grid">
         <section className="account-intro">
           <Flower2 size={44} strokeWidth={1.2} />
-          <h2>{editing ? account.name : "Your skincare history"}</h2>
+          <h2>{editing ? account.name : t("Your skincare history")}</h2>
           <p>
             {editing
               ? account.email
               : register
-                ? "Your guest analyses and wishlist will move to this account."
-                : "Sign in to access your saved analyses and wishlist. Guest history stays separate."}
+                ? t(
+                    "Your guest analyses and wishlist will move to this account.",
+                  )
+                : t(
+                    "Sign in to access your saved analyses and wishlist. Guest history stays separate.",
+                  )}
           </p>
         </section>
         <section>
@@ -90,7 +95,7 @@ export function Profile({ account }: { account: Account | null }) {
           >
             {settings && (
               <label>
-                Display name
+                {t("Display name")}{" "}
                 <input
                   name="name"
                   autoComplete="nickname"
@@ -104,7 +109,7 @@ export function Profile({ account }: { account: Account | null }) {
             {!editing && (
               <>
                 <label>
-                  Email
+                  {t("Email")}{" "}
                   <input
                     name="email"
                     type="email"
@@ -113,7 +118,7 @@ export function Profile({ account }: { account: Account | null }) {
                   />
                 </label>
                 <label>
-                  Password
+                  {t("Password")}{" "}
                   <input
                     name="password"
                     type="password"
@@ -124,30 +129,32 @@ export function Profile({ account }: { account: Account | null }) {
                       register ? "new-password" : "current-password"
                     }
                   />
-                  {register && <small>Use at least 12 characters.</small>}
+                  {register && (
+                    <small>{t("Use at least 12 characters.")}</small>
+                  )}
                 </label>
               </>
             )}
             {settings && (
               <>
                 <label>
-                  Skin type
+                  {t("Skin type")}{" "}
                   <select
                     name="skin"
                     defaultValue={
                       account?.skin ?? localStorage.getItem("hype.skin") ?? ""
                     }
                   >
-                    <option value="">Choose later</option>
+                    <option value="">{t("Choose later")}</option>
                     {["Normal", "Dry", "Oily", "Combination"].map((s) => (
                       <option key={s} value={s.toLowerCase()}>
-                        {s}
+                        {t(s.toLowerCase())}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  Budget · USD
+                  {t("Budget · USD")}{" "}
                   <input
                     type="number"
                     min={0}
@@ -161,20 +168,21 @@ export function Profile({ account }: { account: Account | null }) {
                   />
                 </label>
                 <small>
-                  These defaults apply to new analyses. Your skin type filters
-                  reviews only.
+                  {t(
+                    "These defaults apply to new analyses. Your skin type filters reviews only.",
+                  )}{" "}
                 </small>
               </>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{t(error)}</p>}
             <button className="account-submit" disabled={pending}>
               {pending
-                ? "Please wait…"
+                ? t("Please wait…")
                 : editing
-                  ? "Save changes"
+                  ? t("Save changes")
                   : register
-                    ? "Create account"
-                    : "Sign in"}
+                    ? t("Create account")
+                    : t("Sign in")}
             </button>
             {!editing && (
               <button
@@ -186,8 +194,8 @@ export function Profile({ account }: { account: Account | null }) {
                 }}
               >
                 {register
-                  ? "Already registered? Sign in"
-                  : "New here? Create account"}
+                  ? t("Already registered? Sign in")
+                  : t("New here? Create account")}
               </button>
             )}
           </form>

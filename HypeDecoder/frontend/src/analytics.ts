@@ -29,6 +29,7 @@ export function analytics(
   days: number,
   version: string,
   now = new Date(),
+  locale = "en-US",
 ) {
   const today = day(now);
   const filtered = rows.filter((row) => {
@@ -46,12 +47,19 @@ export function analytics(
   const span = today - start + 1;
   const step = Math.ceil(span / 15);
   const format = (n: number) =>
-    new Date(n * 86400000).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      timeZone: "UTC",
-      year: span > 365 ? "numeric" : undefined,
-    });
+    locale === "kk-KZ"
+      ? new Date(n * 86400000).toLocaleDateString("kk-KZ", {
+          timeZone: "UTC",
+          month: "2-digit",
+          day: "2-digit",
+          year: span > 365 ? "numeric" : undefined,
+        })
+      : new Date(n * 86400000).toLocaleDateString(locale, {
+          month: "short",
+          day: "numeric",
+          timeZone: "UTC",
+          year: span > 365 ? "numeric" : undefined,
+        });
   const activity: Group[] = [];
   for (let d = start; d <= today; d += step) {
     const end = Math.min(d + step - 1, today);

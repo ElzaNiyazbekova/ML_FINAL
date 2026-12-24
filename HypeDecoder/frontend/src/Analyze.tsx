@@ -1,3 +1,4 @@
+import { t, money, decimal, displayName } from "./i18n";
 import type { Account } from "./Profile";
 import { Verdict } from "./Verdict";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ const categories =
   "moisturizers face_serums cleansers toners sunscreens face_masks face_oils eye_treatments lip_treatments acne_treatments exfoliators mists_essences".split(
     " ",
   );
-const usd = (value: number) => "$" + value.toFixed(2);
+const usd = money;
 function usePreference(key: string, initial: string, personal: boolean) {
   const [value, set] = useState(() =>
     personal ? initial : (localStorage.getItem("hype." + key) ?? initial),
@@ -103,10 +104,10 @@ export default function Analyze({
   return (
     <main className="analyze">
       <header>
-        <h1>{result ? "Your analysis" : "Analyze product"}</h1>
+        <h1>{result ? t("Your analysis") : t("Analyze product")}</h1>
         <button onClick={back}>
           <ArrowLeft size={16} />
-          Dashboard
+          {t("Dashboard")}{" "}
         </button>
       </header>
       {result && (
@@ -115,12 +116,12 @@ export default function Analyze({
             <Product shape="serum" color="#d6a6c4" />
             <div>
               <small>
-                {result.brand} · {result.source}
+                {displayName(result.brand)} · {t(result.source)}
               </small>
-              <h2>{result.name}</h2>
+              <h2>{displayName(result.name)}</h2>
               <p>
-                {result.category.replaceAll("_", " ")} · {usd(result.price)}{" "}
-                {result.ml ? " · " + result.ml + " ml" : ""}
+                {t(result.category.replaceAll("_", " "))} · {usd(result.price)}{" "}
+                {result.ml ? " · " + result.ml + " " + t("ml") : ""}
               </p>
             </div>
           </section>
@@ -128,37 +129,42 @@ export default function Analyze({
             <Verdict item={result} />
             {result.historical && (
               <p>
-                Historical Sephora dataset label · <b>{result.historical}</b>
+                {t("Historical Sephora dataset label ·")}{" "}
+                <b>{t(result.historical)}</b>
               </p>
             )}
           </section>
           <div className="pair">
             <section>
-              <h3>Your budget · {usd(Number(budget))}</h3>
+              <h3>
+                {t("Your budget ·")} {usd(Number(budget))}
+              </h3>
               <p>
                 {difference >= 0
-                  ? usd(difference) + " remaining"
-                  : usd(-difference) + " over budget"}
+                  ? t("Remaining") + " · " + usd(difference)
+                  : t("Over budget") + " · " + usd(-difference)}
               </p>
             </section>
             <section>
-              <h3>Reviews · {skin} skin</h3>
+              <h3>
+                {t("Reviews ·")} {t(skin)}
+              </h3>
               {rating ? (
                 <p>
-                  <Star size={16} /> {rating[0].toFixed(2)} / 5 · {rating[1]}{" "}
-                  reviews
+                  <Star size={16} /> {decimal(rating[0], 2)} / 5 ·{" "}
+                  {t("Reviews: {n}", { n: rating[1] })}
                 </p>
               ) : (
-                <p>No reviews for this skin type.</p>
+                <p>{t("No reviews for this skin type.")}</p>
               )}
             </section>
           </div>
           <details>
-            <summary>Ingredients</summary>
+            <summary>{t("Ingredients")}</summary>
             {result.ingredients}
           </details>
           <button className="primary" onClick={() => setResult(undefined)}>
-            Edit analysis
+            {t("Edit analysis")}{" "}
           </button>
         </div>
       )}
@@ -192,7 +198,7 @@ export default function Analyze({
       >
         <section className="preferences">
           <fieldset>
-            <legend>Skin type</legend>
+            <legend>{t("Skin type")}</legend>
             <div>
               {skins.map((s) => (
                 <label key={s}>
@@ -204,13 +210,13 @@ export default function Analyze({
                     onChange={() => setSkin(s)}
                     required
                   />
-                  {s}
+                  {t(s)}
                 </label>
               ))}
             </div>
           </fieldset>
           <label>
-            Budget · USD
+            {t("Budget · USD")}{" "}
             <input
               type="number"
               min="0"
@@ -222,9 +228,9 @@ export default function Analyze({
           </label>
           <small>
             {account
-              ? "Edit your defaults in My profile."
-              : "Preferences are saved in this browser."}{" "}
-            Skin type filters reviews only.
+              ? t("Edit your defaults in My profile.")
+              : t("Preferences are saved in this browser.")}{" "}
+            {t("Skin type filters reviews only.")}{" "}
           </small>
         </section>
         <section>
@@ -236,7 +242,7 @@ export default function Analyze({
                 aria-pressed={manual === !!i}
                 onClick={() => changeMode(!!i)}
               >
-                {name}
+                {t(name)}
               </button>
             ))}
           </div>
@@ -244,30 +250,30 @@ export default function Analyze({
             <div className="manual" key="manual">
               <div className="pair">
                 <label>
-                  Product name
-                  <input name="name" placeholder="Optional" />
+                  {t("Product name")}{" "}
+                  <input name="name" placeholder={t("Optional")} />
                 </label>
                 <label>
-                  Brand
-                  <input name="brand" placeholder="Optional" />
+                  {t("Brand")}{" "}
+                  <input name="brand" placeholder={t("Optional")} />
                 </label>
               </div>
               <label>
-                Category
+                {t("Category")}{" "}
                 <select name="category" required defaultValue="">
                   <option value="" disabled>
-                    Select category
+                    {t("Select category")}{" "}
                   </option>
                   {categories.map((c) => (
                     <option key={c} value={c}>
-                      {c.replaceAll("_", " ")}
+                      {t(c.replaceAll("_", " "))}
                     </option>
                   ))}
                 </select>
               </label>
               <div className="pair">
                 <label>
-                  Price · USD
+                  {t("Price · USD")}{" "}
                   <input
                     name="price"
                     type="number"
@@ -277,18 +283,18 @@ export default function Analyze({
                   />
                 </label>
                 <label>
-                  Volume · ml
+                  {t("Volume · ml")}{" "}
                   <input
                     name="ml"
                     type="number"
                     step="any"
                     min=".001"
-                    placeholder="Optional"
+                    placeholder={t("Optional")}
                   />
                 </label>
               </div>
               <label>
-                Ingredients · INCI
+                {t("Ingredients · INCI")}{" "}
                 <textarea
                   name="ingredients"
                   required
@@ -296,7 +302,7 @@ export default function Analyze({
                   rows={4}
                   onChange={(e) =>
                     e.target.setCustomValidity(
-                      e.target.value.trim() ? "" : "Enter ingredients.",
+                      e.target.value.trim() ? "" : t("Enter ingredients."),
                     )
                   }
                 />
@@ -305,11 +311,12 @@ export default function Analyze({
           ) : (
             <div className="quick">
               <label>
-                <Search size={17} /> Product or brand
+                <Search size={17} />
+                {t("Product or brand")}{" "}
                 <input
                   type="search"
                   maxLength={150}
-                  placeholder="Try COSRX or The Ordinary"
+                  placeholder={t("Try COSRX or The Ordinary")}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
@@ -325,24 +332,26 @@ export default function Analyze({
                     <b>{current.name}</b>
                     <small>
                       {current.brand} · {usd(current.price)}{" "}
-                      {current.ml ? " · " + current.ml + " ml" : ""}
+                      {current.ml ? " · " + current.ml + " " + t("ml") : ""}
                     </small>
                   </div>
                   <button type="button" onClick={() => select(undefined)}>
-                    Change
+                    {t("Change")}{" "}
                   </button>
                 </div>
               ) : (
                 <>
                   <small role="status">
                     {!items
-                      ? "Loading products…"
+                      ? t("Loading products…")
                       : total < 0
-                        ? "Search data unavailable. Use manual analysis."
+                        ? t("Search data unavailable. Use manual analysis.")
                         : query.trim()
-                          ? total + " matches"
-                          : total +
-                            " products · Sephora and K-beauty · snapshot prices"}
+                          ? t("Matches: {n}", { n: total })
+                          : t(
+                              "Products: {n} · Sephora and K-beauty · snapshot prices",
+                              { n: total },
+                            )}
                   </small>
                   <div className="matches">
                     {matches?.slice(0, limit).map((item) => (
@@ -355,20 +364,20 @@ export default function Analyze({
                           {item.name}
                           <small>
                             {item.brand} · {item.source}{" "}
-                            {item.ml ? " · " + item.ml + " ml" : ""}
+                            {item.ml ? " · " + item.ml + " " + t("ml") : ""}
                           </small>
                         </span>
                         <b>
                           {usd(item.price)}
                           {budget && item.price > Number(budget) && (
-                            <small>Over budget</small>
+                            <small>{t("Over budget")}</small>
                           )}
                         </b>
                       </button>
                     ))}
                     {matches?.length === limit && total > limit && (
                       <button type="button" onClick={() => setLimit(limit + 8)}>
-                        Show more
+                        {t("Show more")}{" "}
                       </button>
                     )}
                   </div>
@@ -377,7 +386,7 @@ export default function Analyze({
                     type="button"
                     onClick={() => changeMode(true)}
                   >
-                    Can’t find your product? Enter manually →
+                    {t("Can’t find your product? Enter manually →")}{" "}
                   </button>
                 </>
               )}
@@ -386,7 +395,7 @@ export default function Analyze({
         </section>
         <button className="primary" disabled={!manual && !current}>
           <Sparkles size={17} />
-          Analyze product
+          {t("Analyze product")}{" "}
         </button>
       </form>
     </main>
