@@ -41,13 +41,13 @@ Source files are local under `data/processed/`. Types are intended logical types
 | (unnamed) | integer | row index | 0 | Technical export index excluded from duplicate comparison |
 | author_id | string | ID | 0 | Local reviewer identifier for duplicate checks |
 | rating | integer | stars 1–5 | 0 | Individual rating for valid count and mean |
-| is_recommended | flag | 0/1 | 165,956 | Recommendation indicator for context |
+| is_recommended | flag | 0/1 | 165,956 | Training and evaluation label for review polarity in v6. Missing responses stay unlabeled |
 | helpfulness | decimal | proportion | 555,282 | Reported helpfulness for context |
 | total_feedback_count | integer | votes | 0 | All feedback for consistency checks |
 | total_neg_feedback_count | integer | votes | 0 | Negative feedback component |
 | total_pos_feedback_count | integer | votes | 0 | Positive feedback component |
 | submission_time | date | calendar day | 0 | Review submission date for validation |
-| review_text | text | free text | 1,429 | Local review body for duplicate checks |
+| review_text | text | free text | 1,429 | Local review body for duplicate checks and v6 text analysis. Keep individual texts private |
 | review_title | text | free text | 305,667 | Local heading for duplicate checks |
 | skin_tone | text | category | 167,244 | Optional reviewer attribute for coverage checks |
 | eye_color | text | category | 206,597 | Optional reviewer attribute for coverage checks |

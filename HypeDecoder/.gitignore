@@ -14,11 +14,27 @@ env/
 # --- Jupyter ---
 .ipynb_checkpoints/
 
+<<<<<<< Updated upstream
 # All datasets and local exports stay outside Git.
 /data/
 /models/checkpoints/
 /models/runs/
 /backups/
+=======
+# --- Данные ---
+# Сырые и промежуточные данные большие и воспроизводятся скриптами сбора
+data/sephora/
+data/official-brands/
+data/kbeauty_2024_2026/
+data/raw/*
+data/interim/*
+data/processed/*
+data/labeled/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/labeled/.gitkeep
+>>>>>>> Stashed changes
 
 # --- Кэш скрапинга и API ---
 /.chrome-brand-refresh-profile/
@@ -26,7 +42,11 @@ cache/
 *.har
 playwright/.local-browsers/
 
-# Trained models and the v3 routing manifest can be tracked in models/.
+# Keep versioned model bundles. Ignore early prototype reruns.
+/models/classifier.joblib
+/models/overhyped_binary.joblib
+/models/classifier_v2_binary.joblib
+/models/classifier_v2_multiclass.joblib
 # кэш предобученных трансформеров (Hugging Face)
 .huggingface/
 huggingface/

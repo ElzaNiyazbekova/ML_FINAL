@@ -4,18 +4,19 @@ Does a Sephora product's popularity match what its ingredients and customer revi
 
 ## 1. Project objective and current status
 
-We want to compare products of the same type and price range. Our proposed method combines an ingredient score with customer ratings and compares the result with each product's popularity on Sephora. The planned cart will explain the verdict for each item and recommend alternatives within the shopper's budget.
+**HypeDecoder analyzes existing customer reviews and product ingredients together.** The v6 classifier covers 1,613 skincare products across 12 categories. See the [project README](HypeDecoder/README.md) for commands, local inputs and the [evaluation report](HypeDecoder/reports/nlp_verdict.md) for measured results.
 
-**Day 5 complete.** We cleaned 1,076,283 review rows, joined the results to 4,092 catalog products and checked the ingredient lists. **322 of 345 historical moisturizer candidates (93.3%) passed the parser checks.** We have not assigned product scores or verdicts yet. Our next step is to define and justify the moisturizer scoring rules.
+**Original pilot.** The team cleaned 1,076,283 review rows, retained 4,092 catalog products and checked the ingredient lists. Of 345 historical moisturizer candidates, 322 passed the parser checks. The scope later expanded to other skincare categories.
 
 | Stage | Status | Where to find the work |
 | --- | --- | --- |
-| 2 · Audit | Main checks complete | [Audit notebook](notebooks/01_obs.ipynb), [data dictionary](reports/data_dictionary.md) and [audit summary](reports/dataset_audit.md) |
-| 3 · Preparation | Complete | [Preparation notebook](notebooks/02_data_preparation.ipynb) |
-| 4A · Ingredient parsing | Complete | [Parser](src/preprocessing/ingredients_parser.py) and the C2–C3 cells in the preparation notebook |
-| 4B · Ingredient and review scoring | Next | Define the moisturizer rubric and check two examples by hand. |
-| 7A · Fresh data feasibility | Pilot complete, benchmark pending | [Field mapping and pilot results](reports/fresh_data_feasibility.md) |
-| 5–6, 7B and 8–9 | Planned | Labels, modeling, external evaluation, cart and defense |
+| 2 · Audit | Main checks complete | [Audit notebook](HypeDecoder/notebooks/01_obs.ipynb), [data dictionary](HypeDecoder/reports/audit/data_dictionary.md) and [audit summary](HypeDecoder/reports/audit/dataset_audit.md) |
+| 3 · Preparation | Complete | [Preparation notebook](HypeDecoder/notebooks/02_data_preparation.ipynb) |
+| 4A · Ingredient parsing | Complete | [Parser](HypeDecoder/src/preprocessing/ingredients_parser.py) and the C2–C3 cells in the preparation notebook |
+| 4B · Ingredient and review scoring | Complete | Historical formula and star-based scores |
+| 7A · Fresh data feasibility | Pilot complete, benchmark pending | [Field mapping and pilot results](HypeDecoder/reports/audit/fresh_data_feasibility.md) |
+| 5–6 · Reference labels, review NLP and verdict | Evaluated on historical data | [Results by task](HypeDecoder/reports/nlp_evaluation.csv) |
+| 7B and 8–9 | Planned | External evaluation, cart and defense |
 
 ### Start here on a new machine
 
@@ -49,7 +50,7 @@ A product can have a catalog rating and zero linked reviews. In that case, `mean
 
 ## 2. Dataset audit
 
-We loaded the product catalog and five review files, checked the product IDs, and compared the catalog's summary ratings with the availability of individual reviews. The [data dictionary](reports/data_dictionary.md) describes all 46 source columns. The [audit notebook](notebooks/01_obs.ipynb) checks coverage at minimums of 1, 5, 10, 20 and 50 valid reviews and writes the summary to `data/interim/dataset_audit.json`.
+We loaded the product catalog and five review files, checked the product IDs, and compared the catalog's summary ratings with the availability of individual reviews. The [data dictionary](HypeDecoder/reports/audit/data_dictionary.md) describes all 46 source columns. The [audit notebook](HypeDecoder/notebooks/01_obs.ipynb) checks coverage at minimums of 1, 5, 10, 20 and 50 valid reviews and writes the summary to `data/interim/dataset_audit.json`.
 
 | Check | Finding |
 | --- | --- |
@@ -70,13 +71,13 @@ We counted valid reviews per product after removing duplicates. The last column 
 | Makeup | 1,952 | 0 | 0 |
 | **Total** | **4,092** | **2,101** | **1,896** |
 
-![Catalog products and products with individual reviews in Skincare and Makeup](reports/figures/coverage.png)
+![Catalog products and products with individual reviews in Skincare and Makeup](HypeDecoder/reports/figures/coverage.png)
 
 The catalog includes summary ratings for 1,931 Makeup products. The five review files contain no individual reviews for those products, so we kept them in the catalog with their review evidence marked as missing.
 
 ## 3. Data cleaning and merging
 
-The [preparation notebook](notebooks/02_data_preparation.ipynb) contains four functions. Run the cells in order to rebuild the tables.
+The [preparation notebook](HypeDecoder/notebooks/02_data_preparation.ipynb) contains four functions. Run the cells in order to rebuild the tables.
 
 1. **`clean_products()`** standardizes product IDs, categories and numeric fields. It preserves the original ingredients and renames the catalog rating and review count so we can distinguish them from our own calculations.
 2. **`clean_reviews()`** removes duplicate rows across all five files, ignoring the exported index. It standardizes skin types, parses dates and flags invalid ratings, dates and unknown product IDs. Removing 224 duplicates left **1,076,059 reviews**.
@@ -116,7 +117,7 @@ Run `notebooks/01_obs.ipynb` to inspect coverage, then run `notebooks/02_data_pr
 
 **C1 · Inspect the source.** We found 141 blank cells, 3,534 lists with one entry and 417 lists with multiple entries. One entry can contain many ingredients. Multiple entries can represent shades, headings or fragments, so we kept them separate and withheld those products from scoring.
 
-**C2 · Normalize names.** The [parser](src/preprocessing/ingredients_parser.py) safely decodes serialized lists and preserves the original text and ingredient order. It splits on commas and semicolons outside parentheses and brackets while protecting names such as `1,2-Hexanediol`. It standardizes case, spacing and common water and fragrance aliases. It stores optional colorants separately from the base ingredients.
+**C2 · Normalize names.** The [parser](HypeDecoder/src/preprocessing/ingredients_parser.py) safely decodes serialized lists and preserves the original text and ingredient order. It splits on commas and semicolons outside parentheses and brackets while protecting names such as `1,2-Hexanediol`. It standardizes case, spacing and common water and fragrance aliases. It stores optional colorants separately from the base ingredients.
 
 **C3 · Check the results.** We compared source excerpts with the parsed names, corrected spaced numeric prefixes and removed trailing formula references such as `(F.I.L B270143/1)`. We verified one row per original ID, unchanged source text and no empty tokens.
 
@@ -137,7 +138,7 @@ For the 652 unresolved products, we retained the raw field and a reason, left th
 | Exactly one list entry | 326 |
 | Passed the parser checks | 322 |
 
-Of the 23 exclusions, 19 had multiple entries, two had unclear section boundaries and two had gaps between separators. The [preparation notebook](notebooks/02_data_preparation.ipynb) shows these filters in a bar chart and includes examples of the parsing checks. Passing those checks tells us we can use the ingredient names. It does not establish product effectiveness.
+Of the 23 exclusions, 19 had multiple entries, two had unclear section boundaries and two had gaps between separators. The [preparation notebook](HypeDecoder/notebooks/02_data_preparation.ipynb) shows these filters in a bar chart and includes examples of the parsing checks. Passing those checks tells us we can use the ingredient names. It does not establish product effectiveness.
 
 #### Reproduce the ingredient checks
 
@@ -153,9 +154,9 @@ python3 src/preprocessing/ingredients_parser.py --build
 
 Alternatively, run the C2 and C3 cells in the preparation notebook in order to rebuild the table and review the results.
 
-### 4B. Define the scoring rules (next)
+### 4B. Historical scoring rules
 
-We will start with moisturizers, document the evidence for each criterion and work through two examples by hand.
+The moisturizer pilot established the ingredient and star-based evidence used for historical reference labels. Review language enters the v6 model separately in section 6.
 
 | Decision | Proposed starting point |
 | --- | --- |
@@ -165,7 +166,7 @@ We will start with moisturizers, document the evidence for each criterion and wo
 
 Implement both scores in `src/features/tabular_features.py`. Join the ingredient features to the prepared catalog by `product_id` and save `data/interim/products_scored.csv`. Compare the code's output with the two hand calculations before assigning labels. Ingredient lists describe declared ingredients. Concentrations and clinical performance generally remain unknown.
 
-## 5. Product Score, Hype Gap, and labels (planned)
+## 5. Historical Product Score, Hype Gap and labels
 
 | Action | File and purpose |
 | --- | --- |
@@ -180,7 +181,7 @@ Hype Gap      = Popularity Rank − Product Score Rank
 
 Calculate ranks **within the same category and price band**. For the first version, use percentile ranks on a 0–100 scale, with higher values indicating greater popularity or a higher Product Score. Assign average ranks for ties. The historical catalog can use `loves_count` as a proxy for Sephora popularity. Record a comparable popularity measure and its observation date for fresh products. Mark records with missing inputs or too few comparable products as `insufficient_data`.
 
-The thresholds below are **proposed starting values**. Check them on historical data and fix them before evaluating the fresh sample.
+The historical comparison uses the following thresholds. Keep them fixed for fresh evaluation.
 
 | Rule | Label | Interpretation |
 | --- | --- | --- |
@@ -193,18 +194,13 @@ For example, an ingredient score of 80 and a review score of 60 yield a Product 
 
 Explain the choice of the 70/30 weighting and report how often verdicts change under other weights or thresholds. The verdicts describe a product's relative standing within its comparison group.
 
-## 6. Modeling and historical evaluation (planned)
+## 6. Review NLP and product evaluation
 
-| Action | File and purpose |
-| --- | --- |
-| Update | `src/models/train.py`, `src/models/evaluate.py`, and `src/models/predict.py` — train, compare, and run models. |
-| Create | `notebooks/03_modeling.ipynb` — run reproducible experiments. |
-| Output | `reports/model_evaluation.md` — report metrics, class distribution, confusion matrix, and limitations. |
-| Output | `models/classifier.joblib` — save the selected model and its preprocessing pipeline. |
+**How does the customer feel?** The text model learns words, word pairs and short negations from historical recommendations. The author’s yes or no response is a proxy for opinion. A score of 0.5 or higher means positive and a lower score means negative. Texts without usable tokens stay unclassified. For example, the saved model classifies “I love it” as favorable and “I don’t love it” as unfavorable. Review-level accuracy was 91.51% against 755,278 observed responses.
 
-Compare a majority class baseline, logistic regression, and one additional model. Use stratified five-fold cross-validation if each class has enough examples. Keep one row per product and place variants of the same product in the same fold. Fit preprocessing within each training fold. Report macro F1 and recall by class.
+**Is the product overhyped?** Use the full cleaned history and at least ten usable review texts. Combine the mean opinion score, negative share, variation and review volume with INCI names, ingredient functions, price, size and category. Yes covers Mixed or Overhyped and No means Worth it. The historical 70/30 rule provides training labels. The model learns its own weights. It achieved 80.35% accuracy and 78.77% macro F1 against the historical labels on 1,613 products in five family-grouped folds. Fresh evaluation remains pending.
 
-The labels come from a rule, so model evaluation measures how well the available features reproduce that rule. Define the prediction use case and the features available at prediction time. Exclude the Hype Gap, both ranks, the Product Score, and direct inputs that would reveal the target. When all scoring inputs are available, the cart can calculate the verdict directly.
+From the HypeDecoder directory, use `python -m src.models.train_nlp` with the private inputs described in the [training guide](HypeDecoder/README.md#14-nlp-and-ingredient-functions-v6). The bundle `models/v6/nlp_verdict.joblib` includes both classifiers.
 
 ## 7. Fresh Sephora sample
 
@@ -212,9 +208,9 @@ The labels come from a rule, so model evaluation measures how well the available
 
 We mapped the historical fields to the existing collection scripts, then tested a local export of four Korean skincare products from publicly indexed Sephora pages inspected on 2026-12-19 UTC. Three page item numbers matched their requested SKUs. Two product IDs already appeared in the historical catalog. A different ID alone does not establish that a product is unseen.
 
-**None of the four records had every required input.** We could not verify exact Loves counts, USD prices or matching product categories. Individual dated review rows were unavailable, so we could not reproduce the historical review calculation. The [feasibility report](reports/fresh_data_feasibility.md) explains the gaps and why the external benchmark remains pending.
+**None of the four records had every required input.** We could not verify exact Loves counts, USD prices or matching product categories. Individual dated review rows were unavailable, so we could not reproduce the historical review calculation. The [feasibility report](HypeDecoder/reports/audit/fresh_data_feasibility.md) explains the gaps and why the external benchmark remains pending.
 
-The [local importer](src/data_collection/scraper_sephora.py) reads `data/raw/pilot_products_2026-12-19.csv` and compares its IDs with `data/processed/product_info.csv`. Run the check with those local files available.
+The [local importer](HypeDecoder/src/data_collection/scraper_sephora.py) reads `data/raw/pilot_products_2026-12-19.csv` and compares its IDs with `data/processed/product_info.csv`. Run the check with those local files available.
 
 ```bash
 python3 src/data_collection/scraper_sephora.py 2026-12-19
@@ -242,7 +238,7 @@ We plan to collect 500–1,000 currently popular products. Record the collection
 | Update | `src/recommender/similarity.py` — identify similar products in the same category. |
 | Output | `data/processed/scored_catalog.csv` — prices, ingredients, scores, and verdicts for the API. |
 
-The planned API will accept product IDs, quantities, a total budget, and skin type. It will return an explanation for each product, the cart total, and suggested replacements with an updated total. Compare normalized ingredient lists within the same category and account for the full cart budget. Show reviews for the selected skin type when coverage is sufficient. Display the price currency and observation date.
+Choose Dry, Oily, Combination, Normal or All skin types and enter a budget. Browse by category or search for a product or brand, select the correct item and quantity, then open the analysis receipt. Each line will show the overall hype verdict, ingredient functions, review polarity counts, a separate summary for the selected skin type and the subtotal. Display matched counts and explain sparse evidence. Changing skin type updates the subgroup view and can change swap ordering. The general v6 result uses all reviews. The shopper can accept or decline a replacement and check the revised total against the budget.
 
 ## 9. Final deliverables (planned)
 

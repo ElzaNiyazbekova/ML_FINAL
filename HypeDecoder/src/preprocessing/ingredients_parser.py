@@ -26,7 +26,7 @@ def decode_entries(raw):
 
 
 def has_outer_semicolon(text):
-    """Reuse the depth rule from scripts/audit_formulas.py without tokenizing."""
+    """Identify semicolons outside parentheses and brackets."""
     depth = 0
     for char in text:
         if char in "([":
