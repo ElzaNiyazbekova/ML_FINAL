@@ -1,4 +1,4 @@
-import { Bunny } from "./Bunny";
+import { Bunny, celebrate } from "./Bunny";
 import { Score } from "./Score";
 import { useRef, useState } from "react";
 import { Heart, RotateCw, Trash2, X, ArrowRight } from "lucide-react";
@@ -16,6 +16,7 @@ const date = (item: RecordItem) =>
   });
 
 type Props = {
+  batchDone: (ids: Set<number>, action: "save" | "delete") => void;
   defaultBudget?: number;
   wishlist: boolean;
   rows: RecordItem[];
@@ -27,6 +28,7 @@ type Props = {
 };
 
 export function Library({
+  batchDone,
   defaultBudget,
   wishlist,
   rows,
@@ -76,6 +78,54 @@ export function Library({
           return b.id - a.id;
       }
     });
+  const [selecting, setSelecting] = useState(false);
+  const [checked, setChecked] = useState(new Set<number>());
+  const [batchError, setBatchError] = useState("");
+  const confirmBatch = useRef<HTMLDialogElement>(null);
+  const chosen = visible.filter((item) => checked.has(item.id));
+  const count = chosen.length;
+  const favorites = chosen.filter((item) => item.saved).length;
+  function mark(id: number) {
+    const next = new Set(checked);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setChecked(next);
+  }
+  function resetSelection() {
+    setChecked(new Set());
+    setBatchError("");
+  }
+  async function perform(action: "save" | "delete") {
+    if (busy || !count) return;
+    setBusy(true);
+    setBatchError("");
+    const ids = chosen.map((item) => item.id);
+    try {
+      const response = await fetch("/api/history/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ids }),
+      });
+      if (!response.ok) throw Error();
+      confirmBatch.current?.close();
+      batchDone(new Set(ids), action);
+      if (action === "save") celebrate();
+      if (action === "delete" && count === visible.length) {
+        setCategory("");
+        setVerdict("");
+        setQuery("");
+      }
+      setSelecting(false);
+      resetSelection();
+    } catch {
+      confirmBatch.current?.close();
+      setBatchError(
+        "Could not update the selection. Refresh your diary and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   const total = list.reduce((sum, i) => sum + i.product.price_usd, 0);
   const worth = list.filter((r) => r.verdict === "Worth it").length;
   function view(item: RecordItem, confirm = false) {
@@ -159,7 +209,7 @@ export function Library({
       </div>
       {list.length > 0 && (
         <>
-          <div className="filters">
+          <div className="filters" onChange={resetSelection}>
             <input
               type="search"
               aria-label="Search by product or brand"
@@ -207,6 +257,19 @@ export function Library({
             <small>
               Showing {visible.length} of {list.length}
             </small>
+            {!wishlist && (
+              <button
+                className="select-mode"
+                disabled={busy}
+                aria-pressed={selecting}
+                onClick={() => {
+                  resetSelection();
+                  setSelecting(!selecting);
+                }}
+              >
+                {selecting ? "Cancel selection" : "Select"}
+              </button>
+            )}
             {wishlist && (
               <label>
                 <input
@@ -231,12 +294,96 @@ export function Library({
           </div>
         </>
       )}
+      {selecting && (
+        <>
+          <div className="batch-tools">
+            <button
+              disabled={busy || !visible.length}
+              onClick={() =>
+                setChecked(
+                  count === visible.length
+                    ? new Set()
+                    : new Set(visible.map((r) => r.id)),
+                )
+              }
+            >
+              {count && count === visible.length
+                ? "Deselect all"
+                : "Select all"}
+            </button>
+            <b aria-live="polite">{count} selected</b>
+            <button
+              disabled={busy || count === favorites}
+              onClick={() => perform("save")}
+            >
+              <Heart size={16} />
+              Add to wishlist
+            </button>
+            <button
+              disabled={busy || !count}
+              onClick={() => confirmBatch.current?.showModal()}
+            >
+              <Trash2 size={16} />
+              Delete
+            </button>
+          </div>
+          {batchError && <p role="alert">{batchError}</p>}
+          <dialog
+            ref={confirmBatch}
+            aria-labelledby="batch-title"
+            onCancel={(e) => {
+              if (busy) e.preventDefault();
+            }}
+          >
+            <h3 id="batch-title">
+              Delete {count} {count === 1 ? "analysis" : "analyses"}?
+            </h3>
+            <p>
+              {favorites > 0 && (
+                <>
+                  This also removes {favorites}{" "}
+                  {favorites === 1 ? "item" : "items"} from your wishlist.{" "}
+                </>
+              )}
+              This cannot be undone.
+            </p>
+            <div className="actions">
+              <button
+                disabled={busy}
+                onClick={() => confirmBatch.current?.close()}
+              >
+                Cancel
+              </button>
+              <button
+                className="action"
+                disabled={busy}
+                onClick={() => perform("delete")}
+              >
+                Delete permanently
+              </button>
+            </div>
+          </dialog>
+        </>
+      )}
       <div className={wishlist ? "collection" : "timeline"}>
         {visible.map((item) => {
           const [name, brand, shape, color] = appearance(item);
           return (
-            <article key={item.id}>
-              <button className="identity" onClick={() => view(item)}>
+            <article key={item.id} className={selecting ? "selectable" : ""}>
+              {selecting && (
+                <input
+                  type="checkbox"
+                  aria-label={"Select " + name}
+                  checked={checked.has(item.id)}
+                  disabled={busy}
+                  onChange={() => mark(item.id)}
+                />
+              )}
+              <button
+                className="identity"
+                disabled={busy}
+                onClick={() => (selecting ? mark(item.id) : view(item))}
+              >
                 <span style={{ background: color + "40" }}>
                   <Product shape={shape} color={color} />
                 </span>
@@ -256,30 +403,32 @@ export function Library({
                   {item.verdict}
                 </span>
               </div>
-              <div className="tools">
-                {heart(item)}
-                {!wishlist && (
-                  <>
-                    <button
-                      aria-label={"Re-analyze " + name}
-                      title="Re-analyze"
-                      onClick={() => {
-                        view(item);
-                        void act(item, false);
-                      }}
-                    >
-                      <RotateCw size={17} />
-                    </button>
-                    <button
-                      aria-label={"Delete " + name}
-                      title="Delete"
-                      onClick={() => view(item, true)}
-                    >
-                      <Trash2 size={17} />
-                    </button>
-                  </>
-                )}
-              </div>
+              {!selecting && (
+                <div className="tools">
+                  {heart(item)}
+                  {!wishlist && (
+                    <>
+                      <button
+                        aria-label={"Re-analyze " + name}
+                        title="Re-analyze"
+                        onClick={() => {
+                          view(item);
+                          void act(item, false);
+                        }}
+                      >
+                        <RotateCw size={17} />
+                      </button>
+                      <button
+                        aria-label={"Delete " + name}
+                        title="Delete"
+                        onClick={() => view(item, true)}
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </article>
           );
         })}

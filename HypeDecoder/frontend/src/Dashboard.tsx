@@ -240,6 +240,13 @@ function Workspace({ account }: { account: Account | null }) {
           error={error}
           toggle={toggle}
           analyze={() => open("Analyze")}
+          batchDone={(ids, action) =>
+            setSamples((prev) =>
+              action === "delete"
+                ? prev.filter((r) => !ids.has(r.id))
+                : prev.map((r) => (ids.has(r.id) ? { ...r, saved: true } : r)),
+            )
+          }
           added={(item) => setSamples((prev) => [item, ...prev])}
           remove={(id) => setSamples((prev) => prev.filter((r) => r.id !== id))}
         />

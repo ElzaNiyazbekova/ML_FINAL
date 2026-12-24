@@ -225,3 +225,60 @@
     grid-template-columns: 1fr;
   }
 }
+
+.select-mode,
+.batch-tools button {
+  padding: 8px 14px;
+  border-radius: 22px;
+  color: #942f50;
+  background: #ffe4eb;
+  font-weight: 600;
+}
+.batch-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #fff7f6;
+  border: 1px solid #f2ccd2;
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.batch-tools b {
+  margin-right: auto;
+}
+.batch-tools button:nth-last-child(2) {
+  background: #a62b53;
+  color: white;
+}
+.batch-tools button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.timeline .selectable:has(:checked) {
+  background: #ffe9ed;
+  outline: 2px solid #ce7695;
+  outline-offset: -2px;
+}
+.selectable input {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #aa3157;
+}
+@media (max-width: 680px) {
+  .timeline .selectable .identity {
+    flex-basis: 75%;
+  }
+  .selectable .price {
+    margin-left: 30px;
+  }
+  .batch-tools {
+    font-size: 12px;
+  }
+  .batch-tools button {
+    padding: 9px;
+    gap: 5px;
+  }
+}
