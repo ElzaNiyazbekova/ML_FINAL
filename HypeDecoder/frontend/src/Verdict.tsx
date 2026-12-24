@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 
 type Input = {
+  name: string;
+  brand: string;
   ingredients: string;
   tokens?: string[];
   category: string;
@@ -17,6 +19,8 @@ export function Verdict({ item }: { item: Input }) {
       signal: controller.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        name: item.name,
+        brand: item.brand,
         ingredients: item.ingredients,
         tokens: item.tokens,
         functional_category: item.category,

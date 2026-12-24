@@ -400,3 +400,16 @@ dialog::backdrop {
     padding: 6px 0;
   }
 }
+
+.row .flex-1,
+.cards span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.row .bad {
+  max-width: 105px;
+  text-align: center;
+}
+.stats > div {
+  text-wrap: balance;
+}

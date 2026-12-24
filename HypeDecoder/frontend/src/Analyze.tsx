@@ -23,12 +23,6 @@ const categories =
     " ",
   );
 const usd = (value: number) => "$" + value.toFixed(2);
-const normalize = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}]/gu, "");
 function usePreference(key: string, initial: string) {
   const [value, set] = useState(
     () => localStorage.getItem("hype." + key) ?? initial,
@@ -51,19 +45,43 @@ export default function Analyze({ back }: { back: () => void }) {
   const [selected, select] = useState<Item>();
   const [result, setResult] = useState<Item>();
   const [limit, setLimit] = useState(8);
+  const [total, setTotal] = useState(0);
   useEffect(() => {
-    fetch("/products.json")
-      .then((r) => r.json())
-      .then((data) => setItems(Array.isArray(data) ? data : []))
-      .catch(() => setItems([]));
-  }, []);
-  const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean);
-  const matches = terms.length
-    ? items?.filter((item) => {
-        const title = normalize(item.brand + item.name);
-        return terms.every((t) => title.includes(t));
-      })
-    : [];
+    const controller = new AbortController();
+    if (limit === 8) setItems(undefined);
+    const timer = setTimeout(() => {
+      fetch(
+        "/api/products?" +
+          new URLSearchParams({
+            q: query,
+            limit: "8",
+            offset: String(limit - 8),
+          }),
+        { signal: controller.signal },
+      )
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((data) => {
+          setItems((prev) =>
+            limit === 8 ? data.items : [...(prev || []), ...data.items],
+          );
+          setTotal(data.total);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setItems([]);
+            setTotal(-1);
+          }
+        });
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, limit]);
+  const matches = items;
   const current = manual ? undefined : selected;
   function changeMode(next: boolean) {
     setManual(next);
@@ -278,6 +296,7 @@ export default function Analyze({ back }: { back: () => void }) {
                 <Search size={17} /> Product or brand
                 <input
                   type="search"
+                  maxLength={150}
                   placeholder="Try COSRX or The Ordinary"
                   value={query}
                   onChange={(e) => {
@@ -306,11 +325,11 @@ export default function Analyze({ back }: { back: () => void }) {
                   <small role="status">
                     {!items
                       ? "Loading products…"
-                      : !items.length
+                      : total < 0
                         ? "Search data unavailable. Use manual analysis."
-                        : terms.length
-                          ? matches?.length + " matches"
-                          : items.length +
+                        : query.trim()
+                          ? total + " matches"
+                          : total +
                             " products · Sephora and K-beauty · snapshot prices"}
                   </small>
                   <div className="matches">
@@ -335,7 +354,7 @@ export default function Analyze({ back }: { back: () => void }) {
                         </b>
                       </button>
                     ))}
-                    {matches && matches.length > limit && (
+                    {matches?.length === limit && total > limit && (
                       <button type="button" onClick={() => setLimit(limit + 8)}>
                         Show more
                       </button>
