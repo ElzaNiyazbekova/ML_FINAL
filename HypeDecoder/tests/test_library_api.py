@@ -13,11 +13,18 @@ class LibraryTest(unittest.TestCase):
     def test_guest_scope(self):
         a, b = TestClient(app), TestClient(app)
         try:
-            item = a.get("/api/products?q=cosrx&limit=1").json()["items"][0]
+            missing = a.get("/api/products?q=cosrx&limit=1").json()["items"][0]
+            self.assertEqual(missing["review_count"], 0)
+            item = next(p for p in a.get("/api/products?q=algenist").json()["items"] if p["review_count"])
+
             data = dict(name=item["name"], brand=item["brand"], tokens=item["tokens"],
                         ingredients=item["ingredients"], functional_category=item["category"],
                         price_usd=item["price"], size_ml=item["ml"])
+            self.assertEqual(a.post("/api/predict", json=dict(data, product_id=missing["id"])).status_code, 422)
+            data["product_id"] = item["id"]
             result = a.post("/api/predict", json=data).json()
+            self.assertEqual(result["version"], "v6")
+            self.assertEqual(result["details"]["review_count"], item["review_count"])
             key = result["id"]
             self.assertEqual(a.get("/api/history").json()[0]["version"], result["version"])
             details = result["details"]

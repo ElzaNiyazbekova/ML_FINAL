@@ -1,11 +1,13 @@
 """Local HypeDecoder inference API. Run from the project root with uvicorn."""
 import json
 from functools import lru_cache
-import os
+from typing import Annotated
 from fastapi import Depends
 from src.accounts import guest, router as accounts_router
 from src.library_api import router, save_prediction
-from src.store import ROOT
+from sqlalchemy import select
+from src.store import engine, products
+from src.review_cache import MODEL, aggregate, catalog
 
 import joblib
 import pandas as pd
@@ -19,10 +21,11 @@ from src.preprocessing.model_inputs import add_features
 app = FastAPI(title="HypeDecoder")
 app.include_router(router)
 app.include_router(accounts_router)
-MODEL = ROOT / os.getenv("MODEL_PATH", "models/unified_v3_2.joblib")
 
 
 class Product(BaseModel):
+    product_id: str | None = None
+    reviews: list[Annotated[str, Field(max_length=5000)]] = Field(default_factory=list, max_length=100)
     name: str = Field("Custom product", max_length=500)
     brand: str = Field("Unbranded", max_length=300)
     functional_category: str
@@ -46,7 +49,7 @@ def features(product):
     tokens = product.tokens
     if tokens is None:
         parsed = parse_ingredients(json.dumps([product.ingredients], ensure_ascii=False))
-        tokens = parsed["ingredient_tokens"]
+        tokens = parsed["ingredient_tokens"] if parsed["parse_status"] == "ok" else []
     if not tokens or any(not token.strip() for token in tokens):
         raise HTTPException(422, "Check the ingredient list for a single product.")
     frame = pd.DataFrame([{
@@ -63,22 +66,43 @@ def predict(product: Product):
     bundle = load_model()
     if product.functional_category not in bundle["supported_categories"]:
         raise HTTPException(422, "Unsupported category.")
+    if product.product_id:
+        stats = catalog().get(product.product_id)
+    else:
+        texts = [text.strip() for text in product.reviews if text.strip()]
+        stats = None
+        if len(texts) >= 10:
+            reviews = pd.DataFrame({"product_id": "manual", "review_text": texts})
+            stats = aggregate(bundle, reviews).get("manual")
+    if not stats:
+        raise HTTPException(422, "A verdict requires at least 10 usable English reviews.")
+    frame = frame.assign(**stats)
     pipeline = bundle["pipeline"]
     inputs = frame[bundle["feature_schema"]]
     scores = pipeline.predict_proba(inputs)[0]
     positive = float(scores[list(pipeline.classes_).index(1)])
-    index = int(positive >= bundle["threshold"])
+    index = int(positive >= 0.5)
     labels = bundle["label_names"]
     return {"verdict": labels[index], "version": bundle["model_version"],
             "details": {"classes": [{"label": label, "probability": float(scores[list(pipeline.classes_).index(i)])}
-                                    for i, label in enumerate(labels)],
-                        "threshold": float(bundle["threshold"]),
+                                    for i, label in sorted(labels.items())],
+                        "threshold": 0.5,
+                        "review_count": int(stats["usable"]),
+                        "negative_count": round(stats["negative_share"] * stats["usable"]),
                         "ingredient_count": int(frame["ingredient_count"].iloc[0]),
                         "explanation": explain(pipeline, inputs, positive)}}
 
 
 @app.post("/api/predict")
 def analyze(product: Product, owner: str = Depends(guest)):
+    if product.product_id:
+        with engine.connect() as db:
+            item = db.scalar(select(products.c.data).where(products.c.id == product.product_id))
+        if not item:
+            raise HTTPException(404, "Product not found.")
+        product = Product(product_id=item["id"], name=item["name"], brand=item["brand"],
+                          functional_category=item["category"], price_usd=item["price"],
+                          size_ml=item["ml"], tokens=item["tokens"], ingredients=item["ingredients"])
     result = predict(product)
-    key = save_prediction(owner, product.model_dump(exclude_none=True), result)
+    key = save_prediction(owner, product.model_dump(exclude_none=True, exclude={"reviews"}), result)
     return {"id": key, **result}

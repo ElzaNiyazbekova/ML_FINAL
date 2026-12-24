@@ -23,9 +23,17 @@ Before first startup, obtain at least one snapshot separately. Git excludes data
 For K-beauty place sources.csv and features.csv under data/external/kbeauty_2024_2026/.
 For Sephora include data/labeled/products_labeled_v3.csv,
 data/interim/ingredient_features.csv and optionally data/interim/reviews_by_skin_type.csv.
-The backend reads data/ and models/ from the host. Use a relative MODEL_PATH
-under models/ and run `docker compose up -d --force-recreate --wait backend`
-after changing the model or its configuration.
+The backend also requires data/interim/reviews_clean.parquet. On first startup,
+it computes sentiment aggregates for products with at least ten usable reviews.
+Allow several minutes. The local .cache directory stores only aggregate scores
+and counts. Clear reviews-*.json there after changing product IDs and restart
+the backend. Changes to the model or the Parquet modification time invalidate
+the cache automatically on restart.
+
+Manual analysis accepts 10 to 100 English reviews, one per line. Use the full
+review history where possible. A sample changes the volume and sentiment
+features. The API discards submitted texts after inference. Only catalog
+predictions with a product ID can be rerun directly from history.
 
 ## Native development with PostgreSQL in Docker
 
@@ -38,6 +46,7 @@ initializing the volume. Keep .env local.
 python -m pip install -r requirements-demo.txt
 docker compose up -d --wait db
 python -m src.store
+python -m src.review_cache
 python -m uvicorn src.demo_api:app --port 8012
 ```
 
@@ -75,13 +84,13 @@ local demo. Address these and configure HTTPS before public deployment.
 
 ## Model updates
 
-Set MODEL_PATH in HypeDecoder/.env to a trusted joblib bundle relative to
-HypeDecoder or an absolute path. Restart the API after changes. The bundle
-must include pipeline, feature_schema, supported_categories, threshold,
-label_names and model_version. It must use compatible preprocessing modules,
-predict_proba and binary classes 0 and 1. Provide a distinct model_version
-for each release. Existing predictions retain their original labels and versions.
+Replace models/v6/nlp_verdict.joblib with a trusted compatible bundle and run
+`docker compose up -d --force-recreate --wait backend`. The API expects
+the v6 sentiment classifier, product pipeline, feature_schema,
+supported_categories, label_names keyed by integer class and model_version.
+The decision threshold is 0.5. Use a distinct version for each release.
+Existing predictions retain their original labels and versions.
 
 For integration tests set RUN_DB_TESTS=1 and run
 `python -m unittest discover -s tests -p "test_*api.py"` from HypeDecoder
-against an initialized development database with COSRX products.
+against an initialized development database with COSRX and Algenist products.

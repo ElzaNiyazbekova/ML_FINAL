@@ -186,7 +186,8 @@ class LocalNLPCheck(unittest.TestCase):
 
         reviews = ROOT / "data/interim/reviews_clean.parquet"
         formulas = ROOT / "data/interim/ingredient_features.csv"
-        if not all(p.exists() for p in (MODEL, reviews, formulas)):
+        labels = ROOT / "data/labeled/products_labeled_v4.csv"
+        if not all(p.exists() for p in (MODEL, reviews, formulas, labels)):
             self.skipTest("Requires the private historical data and trained v6 model")
         catalog, skin = load_catalog()
         sample = catalog.sort_values("review_count").drop_duplicates(

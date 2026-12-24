@@ -20,14 +20,30 @@ class DemoTests(unittest.TestCase):
         self.product.tokens = ["water", "1,2-hexanediol"]
         self.assertEqual(features(self.product).iloc[0].ingredient_count, 2)
 
+    def test_review_gate(self):
+        for reviews in ([], ["Good"] * 9, ["Good"] * 9 + ["123"]):
+            self.product.reviews = reviews
+            with self.assertRaises(HTTPException) as error:
+                predict(self.product)
+            self.assertEqual(error.exception.status_code, 422)
+
+    def test_manual_v6(self):
+        self.product.reviews = ["Great moisturizer", "I dislike it"] * 5
+        result = predict(self.product)
+        self.assertEqual(result["version"], "v6")
+        self.assertEqual(result["details"]["review_count"], 10)
+        self.assertIsNotNone(result["details"]["explanation"])
+
+    @patch("src.demo_api.catalog", return_value={"sample": {"usable": 10, "negative_share": 0.4}})
     @patch("src.demo_api.load_model")
-    def test_labels(self, load):
+    def test_labels(self, load, cache):
+        self.product.product_id = "sample"
         from unittest.mock import Mock
         pipeline = Mock(classes_=[0, 1])
         load.return_value = dict(supported_categories=["moisturizers"],
                                  feature_schema=["price_usd"], pipeline=pipeline,
-                                 threshold=0.5, label_names=["Worth it", "Mixed or Overhyped"],
-                                 model_version="v3.2")
+                                 label_names={0: "Worth it", 1: "Mixed or Overhyped"},
+                                 model_version="v6")
         for score, expected in [(0.49, "Worth it"), (0.5, "Mixed or Overhyped")]:
             pipeline.predict_proba.return_value = [[1-score, score]]
             self.assertEqual(predict(self.product)["verdict"], expected)

@@ -2,7 +2,6 @@
 
 HypeDecoder uses English customer reviews and a skincare product’s ingredients, category, price and size to assess whether its popularity is justified. The saved model covers 12 skincare categories.
 
-<<<<<<< Updated upstream
 ## Run the web demo
 
 Place a [local product snapshot](frontend/README.md) in data/ before startup.
@@ -13,9 +12,7 @@ Open [HypeDecoder](http://localhost:5186) or [API docs](http://localhost:8012/do
 See [demo setup](frontend/README.md) for model changes and local development.
 
 ## 1. Project objective and current status
-=======
 **Yes** groups Mixed and Overhyped. **No** means Worth it. With fewer than ten usable review texts or an ambiguous formula, the model withholds a verdict.
->>>>>>> Stashed changes
 
 | Task | Accuracy | Macro F1 | Evaluation set |
 | --- | ---: | ---: | --- |

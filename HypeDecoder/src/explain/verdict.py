@@ -1,4 +1,4 @@
-"""Exact additive terms for the binary logistic pipeline used by v3.2."""
+"""Exact additive terms for the binary logistic pipeline used by v6."""
 import numpy as np
 from scipy.special import expit
 from sklearn.linear_model import LogisticRegression
@@ -13,25 +13,20 @@ def explain(pipeline, inputs, positive):
     if not isinstance(model, LogisticRegression) or list(model.classes_) != [0, 1]:
         return None
     blocks = getattr(prep, "output_indices_", {})
-    if not {"numeric", "category", "inci", "families"} <= blocks.keys():
+    if not {"num", "cat", "inci", "reviews", "roles"} <= blocks.keys():
         return None
-    if list(prep.transformers_[0][2]) != ["price_usd", "ingredient_count", "size_ml", "price_per_ml"]:
-        return None
-
     values = prep.transform(inputs)
     row = values.toarray()[0] if hasattr(values, "toarray") else values[0]
     terms = row * model.coef_[0]
     base = float(model.intercept_[0])
-    numeric = terms[blocks["numeric"]]
-    missing = inputs["size_ml"].isna().iloc[0]
+    reviews = terms[blocks["reviews"]]
     factors = {
-        "Price": numeric[0],
-        "Ingredient count": numeric[1],
-        "Volume" + (" (imputed)" if missing else ""): numeric[2],
-        "Price per ml" + (" (imputed)" if missing else ""): numeric[3],
-        "Product category": terms[blocks["category"]].sum(),
+        "Price, size and formula": terms[blocks["num"]].sum(),
+        "Product category": terms[blocks["cat"]].sum(),
         "Ingredient names": terms[blocks["inci"]].sum(),
-        "Ingredient groups by category": terms[blocks["families"]].sum(),
+        "Ingredient groups by category": terms[blocks["roles"]].sum(),
+        "Review sentiment": reviews[:3].sum(),
+        "Review volume": reviews[3],
     }
     if not np.isclose(expit(base + sum(factors.values())), positive, atol=1e-10, rtol=0):
         return None

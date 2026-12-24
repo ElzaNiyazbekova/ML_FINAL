@@ -12,7 +12,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
 from scipy.special import expit
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
@@ -30,7 +29,6 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
-from xgboost import XGBClassifier
 
 from src.features.category_rubrics import (
     ANTIOXIDANTS,
@@ -153,6 +151,9 @@ def build_pipeline(estimator) -> Pipeline:
 
 
 def get_models() -> dict:
+    from lightgbm import LGBMClassifier
+    from xgboost import XGBClassifier
+
     return {
         "logreg": LogisticRegression(C=1.0, class_weight="balanced", max_iter=1000, random_state=SEED),
         "svm": LinearSVC(C=0.5, class_weight="balanced", max_iter=5000, random_state=SEED),

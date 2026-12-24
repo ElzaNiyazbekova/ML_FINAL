@@ -23,18 +23,20 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      MODEL_PATH: ${MODEL_PATH:-models/unified_v3_2.joblib}
+
     ports:
       - "127.0.0.1:8012:8012"
     volumes:
       - ./src:/app/src:ro
       - ./models:/app/models:ro
       - ./data:/app/data:ro
+      - ./.cache:/app/.cache
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8012/api/products', timeout=4)"]
       interval: 5s
       timeout: 6s
       retries: 24
+      start_period: 5m
   frontend:
     build: ./frontend
     depends_on:

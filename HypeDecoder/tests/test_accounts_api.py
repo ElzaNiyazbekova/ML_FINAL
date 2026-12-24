@@ -17,7 +17,9 @@ class AccountTest(unittest.TestCase):
         data = dict(**login, name="Tester", skin="dry", budget=37)
         try:
             key = a.post("/api/predict", json=dict(functional_category="moisturizers",
-                         ingredients="Water, Glycerin", price_usd=20)).json()["id"]
+                         ingredients="Water, Glycerin", price_usd=20,
+                         reviews=["Great moisturizer", "Too sticky"] * 5)).json()["id"]
+            self.assertNotIn("reviews", a.get("/api/history").json()[0]["product"])
             a.put(f"/api/wishlist/{key}")
             guest = a.cookies.get("hype_guest")
             self.assertEqual(a.post("/api/auth/register", json=data).status_code, 201)

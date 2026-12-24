@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, PositiveInt
 
 from src.accounts import guest
+from src.review_cache import catalog
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
@@ -23,6 +24,8 @@ def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=50
         total = db.scalar(select(func.count()).select_from(products).where(*filters))
         items = db.scalars(select(products.c.data).where(*filters).order_by(
             products.c.id).limit(limit).offset(offset)).all() if terms else []
+    for item in items:
+        item["review_count"] = catalog().get(item["id"], {}).get("usable", 0)
     return {"total": total, "items": items}
 
 
