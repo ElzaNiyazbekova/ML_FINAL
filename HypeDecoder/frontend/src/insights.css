@@ -1,0 +1,229 @@
+.insights {
+  min-height: 680px;
+  overflow-wrap: anywhere;
+}
+.insights > header,
+.period,
+.axis,
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.period {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+.period button,
+.period select,
+.empty button {
+  padding: 9px 14px;
+  background: #f1e7ec;
+  border-radius: 18px;
+  font-weight: 500;
+}
+.period select {
+  margin-left: auto;
+}
+.period button[aria-pressed="true"],
+.empty button {
+  background: #704864;
+  color: white;
+}
+.plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.insights section {
+  padding: 20px;
+  background: #f6eff1;
+  border-radius: 21px;
+}
+.insights section:nth-child(2),
+.insights section:nth-child(3) {
+  background: #f0e9f1;
+}
+.donut-wrap {
+  justify-content: center;
+  margin: 18px 0 4px;
+  gap: 18px;
+}
+.donut,
+.donut span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 138px;
+  height: 138px;
+}
+.donut span {
+  width: 101px;
+  height: 101px;
+  background: #f6eff1;
+  align-content: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.donut b {
+  font: 500 30px "Playfair Display";
+}
+.legend {
+  text-align: left;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.legend b {
+  display: block;
+  font-size: 15px;
+}
+.legend:hover,
+.ranking button:hover {
+  text-decoration: underline;
+}
+.trend,
+.track {
+  position: relative;
+  margin: 28px 10px 16px;
+  height: 92px;
+  background: linear-gradient(#dacdd9 1px, transparent 1px) 0 0/100% 50%;
+  border-bottom: 1px solid #dacdd9;
+}
+.trend svg {
+  width: 100%;
+  height: 100%;
+}
+.track button,
+.trend button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+  color: #291828;
+}
+.trend button::before {
+  content: "";
+  background: #895f80;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+.trend button.active::before,
+.trend button:hover::before {
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 0 0 4px #895f8026;
+}
+.ranking button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  text-align: left;
+  width: 100%;
+  margin-top: 12px;
+  text-transform: capitalize;
+}
+.ranking i,
+.ranking i span {
+  display: block;
+  height: 8px;
+  background: #fffaf6;
+  border-radius: 10px;
+  grid-column: 1/-1;
+}
+.ranking i span {
+  background: #997391;
+}
+.plots section:nth-child(4) .ranking i span {
+  background: #ce88a0;
+}
+.prices {
+  grid-column: 1/-1;
+}
+.prices b {
+  display: block;
+  font-size: 12px;
+  margin-top: 16px;
+}
+.track {
+  height: 1px;
+  margin: 17px 12px 20px;
+}
+.track button:hover,
+.track button:focus-visible {
+  z-index: 1;
+  box-shadow: 0 0 0 4px #70486433;
+}
+.hint {
+  margin: 14px 0;
+}
+.insight-row {
+  padding: 12px 0;
+  border-top: 1px solid #e8dce2;
+}
+.insight-row strong {
+  font: 600 15px "DM Sans Variable";
+}
+.insights dialog header {
+  position: sticky;
+  top: 0;
+  background: #fffaf6;
+}
+.insights .empty {
+  text-align: center;
+  padding: 64px 15px;
+}
+.empty button {
+  margin: 16px auto 0;
+}
+@media (max-width: 820px) {
+  .plots {
+    grid-template-columns: 100%;
+  }
+  .period select {
+    margin-left: 0;
+  }
+  .period button,
+  .period select {
+    padding: 8px 11px;
+  }
+  .insights h1 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 500px) {
+  .track button {
+    width: 13px;
+    height: 15px;
+    font-size: 9px;
+  }
+  .insights section {
+    padding: 15px;
+  }
+  .trend button {
+    width: 15px;
+  }
+  .donut-wrap {
+    gap: 10px;
+  }
+  .donut {
+    width: 120px;
+    height: 120px;
+  }
+  .donut span {
+    width: 90px;
+    height: 90px;
+  }
+}

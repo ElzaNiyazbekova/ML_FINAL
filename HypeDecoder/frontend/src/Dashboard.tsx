@@ -1,3 +1,4 @@
+import { Insights } from "./Insights";
 import Analyze from "./Analyze";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -18,6 +19,8 @@ import { appearance, type RecordItem } from "./records";
 import { Library } from "./Library";
 function page(): Section {
   switch (location.hash) {
+    case "#insights":
+      return "Insights";
     case "#history":
       return "History";
     case "#wishlist":
@@ -117,7 +120,7 @@ export default function Dashboard() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   function open(name: Section) {
-    if (name === "Insights" || name === "About model") {
+    if (name === "About model") {
       setSection(name);
       dialog.current?.showModal();
       return;
@@ -177,7 +180,13 @@ export default function Dashboard() {
           ))}
         </nav>
       </aside>
-      {section === "History" || section === "Wishlist" ? (
+      {section === "Insights" ? (
+        <Insights
+          rows={samples}
+          error={error}
+          analyze={() => open("Analyze")}
+        />
+      ) : section === "History" || section === "Wishlist" ? (
         <Library
           key={section}
           wishlist={section === "Wishlist"}
@@ -215,7 +224,11 @@ export default function Dashboard() {
               </button>
             </section>
             <section className="summary">
-              <h3>My insights</h3>
+              <h3>
+                <button className="mx-auto" onClick={() => open("Insights")}>
+                  My insights <ArrowUpRight size={16} />
+                </button>
+              </h3>
               <Stats samples={samples} />
             </section>
             <section>
@@ -274,7 +287,7 @@ export default function Dashboard() {
             <X />
           </button>
         </header>
-        {section === "Insights" && <Stats samples={samples} />}
+
         {section === "About model" && (
           <p>
             Each result shows the model version used. The v3.2 labels are Worth
