@@ -1,5 +1,6 @@
 """Local HypeDecoder inference API. Run from the project root with uvicorn."""
 import json
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Annotated, Literal
 import anyio
@@ -22,7 +23,15 @@ from src.explain.verdict import explain
 from src.preprocessing.ingredients_parser import parse_ingredients
 from src.preprocessing.model_inputs import add_features
 
-app = FastAPI(title="HypeDecoder")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Warm the in-process cache before concurrent searches can trigger a rebuild.
+    # The Docker preflight populates the disk cache in a separate process.
+    await anyio.to_thread.run_sync(catalog)
+    yield
+
+
+app = FastAPI(title="HypeDecoder", lifespan=lifespan)
 app.include_router(router)
 app.include_router(accounts_router)
 
