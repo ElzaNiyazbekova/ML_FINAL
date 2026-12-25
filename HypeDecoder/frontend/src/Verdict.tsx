@@ -24,6 +24,7 @@ export function Verdict({ item, skin, budget }: { item: Input; skin: string; bud
   const [phase, setPhase] = useState(0);
   const [result, setResult] = useState<{
     id: number;
+    catalog_status?: "added" | "updated";
     version: string;
     verdict: string;
     details: PredictionDetails;
@@ -132,6 +133,11 @@ export function Verdict({ item, skin, budget }: { item: Input; skin: string; bud
   }
   return (
     <>
+      {result.catalog_status && (
+        <span className="catalog-status" role="status">
+          ✓ {result.catalog_status === "added" ? t("Added to catalog") : t("Updated in catalog")}
+        </span>
+      )}
       <Score result={result} />
       <button
         className="save-result"

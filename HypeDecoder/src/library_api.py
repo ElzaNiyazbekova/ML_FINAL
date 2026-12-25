@@ -1,16 +1,19 @@
 """History and saved predictions for the current account or guest."""
 from typing import Literal
+import json
+from hashlib import sha256
+from uuid import uuid4
 
 from pydantic import BaseModel, Field, PositiveInt
 
-from src.accounts import guest
+from src.accounts import existing_owner, guest
 from src.review_cache import catalog
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from src.store import active_product, details, engine, normalize, predictions, products, wishlist
+from src.store import active_product, details, engine, normalize, personal, predictions, products, wishlist
 
 router = APIRouter(prefix="/api")
 
@@ -30,21 +33,42 @@ def public_record(row):
 
 @router.get("/products")
 def search(q: str = Query("", max_length=150), limit: int = Query(8, ge=1, le=500),
-           offset: int = Query(0, ge=0)):
+           offset: int = Query(0, ge=0), owner: str | None = Depends(existing_owner)):
     terms = list(filter(None, map(normalize, q.split())))
-    filters = [active_product, *(products.c.search.contains(term) for term in terms)]
+    index = select(personal.c.id, personal.c.search, personal.c.data).where(
+        personal.c.owner == owner).union_all(
+        select(products.c.id, products.c.search, products.c.data).where(active_product)
+    ).subquery()
+    filters = [index.c.search.contains(term) for term in terms]
     with engine.connect() as db:
-        total = db.scalar(select(func.count()).select_from(products).where(*filters))
-        items = db.scalars(select(products.c.data).where(*filters).order_by(
-            products.c.id).limit(limit).offset(offset)).all() if terms else []
+        total = db.scalar(select(func.count()).select_from(index).where(*filters))
+        items = db.execute(select(index.c.id, index.c.data).where(*filters).order_by(
+            index.c.id.startswith("user-").desc(), index.c.id).limit(limit).offset(offset)).all() if terms else []
+    items = [dict(data, id=key) for key, data in items]
     for item in items:
+        if item["id"].startswith("user-"):
+            continue
         item["historical"] = display_label(item.get("historical"))
         item["review_count"] = catalog().get(item["id"], {}).get("usable", 0)
     return {"total": total, "items": items}
 
 
-def save_prediction(owner, item, result):
+def save_prediction(owner, item, result, signals=None, imported=False):
     with engine.begin() as db:
+        if signals:
+            brand, name = item["brand"], item["name"]
+            identity = json.dumps([normalize(brand), normalize(name), item.get("size_ml"),
+                                   item["functional_category"], item["tokens"]])
+            data = dict(name=name, brand=brand, category=item["functional_category"],
+                        price=item["price_usd"], ml=item.get("size_ml"), tokens=item["tokens"],
+                        ingredients=item["ingredients"], source="Sephora US" if imported else "My product",
+                        ratings={}, review_count=int(signals["usable"]))
+            new_id = "user-" + uuid4().hex
+            values = dict(search=normalize(brand + name), data=data, signals=signals)
+            stmt = insert(personal).values(owner=owner, identity=sha256(identity.encode()).hexdigest(), id=new_id, **values)
+            item["product_id"] = db.scalar(stmt.on_conflict_do_update(
+                index_elements=["owner", "identity"], set_=values).returning(personal.c.id))
+            result["catalog_status"] = "added" if item["product_id"] == new_id else "updated"
         key = db.scalar(predictions.insert().values(
             owner=owner, product=item, verdict=result["verdict"],
             version=result["version"]).returning(predictions.c.id))

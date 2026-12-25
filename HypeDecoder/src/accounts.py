@@ -11,7 +11,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from src.store import accounts, engine, predictions, sessions, users
+from src.store import accounts, engine, personal, predictions, sessions, users
 
 router = APIRouter(prefix="/api/auth")
 hasher = PasswordHasher()
@@ -58,14 +58,20 @@ def identity(request: Request, response: Response):
         return owner
 
 
-def guest(request: Request, response: Response, account=Depends(identity)):
+def existing_owner(request: Request, account=Depends(identity)):
     if account:
         return account
     key = request.cookies.get("hype_guest")
+    if key:
+        with engine.connect() as db:
+            return db.scalar(select(users.c.id).outerjoin(accounts).where(
+                users.c.id == key, accounts.c.owner.is_(None)))
+
+
+def guest(request: Request, response: Response, owner=Depends(existing_owner)):
+    if owner:
+        return owner
     with engine.begin() as db:
-        if key and db.scalar(select(users.c.id).outerjoin(accounts).where(
-                users.c.id == key, accounts.c.owner.is_(None))):
-            return key
         key = secrets.token_urlsafe(32)
         db.execute(users.insert().values(id=key))
         cookie(request, response, "hype_guest", key, 31536000)
@@ -103,6 +109,7 @@ def register(data: Registration, request: Request, response: Response,
         ).on_conflict_do_nothing().returning(accounts.c.owner))
         if not created:
             raise HTTPException(409, "This email is already registered.")
+        db.execute(personal.update().where(personal.c.owner == previous).values(owner=owner))
         db.execute(predictions.update().where(predictions.c.owner == previous).values(owner=owner))
         return start(db, request, response, owner)
 

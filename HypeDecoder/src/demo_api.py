@@ -7,7 +7,7 @@ from src import live_import
 from src.accounts import guest, router as accounts_router
 from src.library_api import display_label, owned, router, save_prediction
 from sqlalchemy import select
-from src.store import active_product, engine, predictions, products
+from src.store import active_product, engine, personal, predictions, products
 from src.recommender.web import recommend, scored_products, skin_rating
 from src.review_cache import MODEL, aggregate, catalog
 
@@ -64,12 +64,14 @@ def features(product):
     return add_features(frame)
 
 
-def predict(product: Product, owner=None):
+def predict(product: Product, owner=None, *, saved_stats=None, capture=None):
     frame = features(product)
     bundle = load_model()
     if product.functional_category not in bundle["supported_categories"]:
         raise HTTPException(422, "Unsupported category.")
-    if product.product_id:
+    if saved_stats is not None:
+        stats = saved_stats
+    elif product.product_id:
         stats = catalog().get(product.product_id)
     elif product.import_token:
         stats = live_import.resolve(product.import_token, owner, product.name, product.brand)
@@ -81,6 +83,8 @@ def predict(product: Product, owner=None):
             stats = aggregate(bundle, reviews).get("manual")
     if not stats:
         raise HTTPException(422, "A verdict requires at least 10 usable English reviews.")
+    if capture is not None:
+        capture.update(stats)
     frame = frame.assign(**stats)
     pipeline = bundle["pipeline"]
     inputs = frame[bundle["feature_schema"]]
@@ -100,16 +104,31 @@ def predict(product: Product, owner=None):
 
 @app.post("/api/predict")
 def analyze(product: Product, owner: str = Depends(guest)):
+    saved_stats = None
+    capture = {}
     if product.product_id:
         with engine.connect() as db:
-            item = db.scalar(select(products.c.data).where(active_product, products.c.id == product.product_id))
+            if product.product_id.startswith("user-"):
+                row = db.execute(select(personal.c.data, personal.c.signals).where(
+                    personal.c.owner == owner, personal.c.id == product.product_id)).first()
+                if not row:
+                    raise HTTPException(404, "Product not found.")
+                item = dict(row.data, id=product.product_id)
+                saved_stats = row.signals
+            else:
+                item = db.scalar(select(products.c.data).where(active_product, products.c.id == product.product_id))
         if not item:
             raise HTTPException(404, "Product not found.")
         product = Product(product_id=item["id"], name=item["name"], brand=item["brand"],
                           functional_category=item["category"], price_usd=item["price"],
                           size_ml=item["ml"], tokens=item["tokens"], ingredients=item["ingredients"])
-    result = predict(product, owner)
-    key = save_prediction(owner, product.model_dump(exclude_none=True, exclude={"reviews", "import_token"}), result)
+    else:
+        product.tokens = None
+        product.tokens = features(product).tokens_list.iloc[0]
+    result = predict(product, owner, saved_stats=saved_stats,
+                     capture=capture if not product.product_id else None)
+    snapshot = product.model_dump(exclude_none=True, exclude={"reviews", "import_token"})
+    key = save_prediction(owner, snapshot, result, capture, bool(product.import_token))
     return {"id": key, **result}
 
 @app.get("/api/history/{key}/alternatives")

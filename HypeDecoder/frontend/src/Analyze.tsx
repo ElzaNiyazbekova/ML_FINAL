@@ -37,9 +37,9 @@ const usd = money;
 function productCount(total: number) {
   const n = total.toLocaleString(locale, { useGrouping: true });
   const form = new Intl.PluralRules(locale).select(total);
-  if (form === "one") return t("{n} product · Sephora", { n });
-  if (form === "few") return t("{n} items · Sephora", { n });
-  return t("{n} products · Sephora", { n });
+  if (form === "one") return t("{n} product", { n });
+  if (form === "few") return t("{n} items", { n });
+  return t("{n} products", { n });
 }
 function usePreference(key: string, initial: string, personal: boolean) {
   const [value, set] = useState(() =>
@@ -104,6 +104,7 @@ export default function Analyze({
   const [limit, setLimit] = useState(8);
   const [total, setTotal] = useState(0);
   useEffect(() => {
+    if (manual || result) return;
     const controller = new AbortController();
     if (limit === 8) setItems(undefined);
     const timer = setTimeout(() => {
@@ -137,7 +138,7 @@ export default function Analyze({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, limit]);
+  }, [query, limit, manual, result]);
   const matches = items;
   const current = manual ? undefined : selected;
   function changeMode(next: number) {
@@ -438,9 +439,9 @@ export default function Analyze({
                         onClick={() => select(item)}
                       >
                         <span>
-                          {item.name}
+                          {displayName(item.name)}
                           <small>
-                            {!item.review_count && <>{t("Too few reviews")} · </>}{item.brand} · {item.source}{" "}
+                            {!item.review_count && <>{t("Too few reviews")} · </>}{displayName(item.brand)} · {t(item.source)}{" "}
                             {item.ml ? " · " + item.ml + " " + t("ml") : ""}
                           </small>
                         </span>

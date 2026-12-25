@@ -20,9 +20,19 @@ class AccountTest(unittest.TestCase):
                          ingredients="Water, Glycerin", price_usd=20,
                          reviews=["Great moisturizer", "Too sticky"] * 5)).json()["id"]
             self.assertNotIn("reviews", a.get("/api/history").json()[0]["product"])
+            snapshot = a.get("/api/history").json()[0]["product"]
+            lookup = "/api/products?q=Custom+product"
+            self.assertEqual(a.get(lookup).json()["items"][0]["id"], snapshot["product_id"])
+            self.assertEqual(b.post("/api/predict", json=snapshot).status_code, 404)
+            self.assertNotIn("catalog_status", a.post("/api/predict", json=snapshot).json())
+            repeat = dict(snapshot, reviews=["Great moisturizer", "Too sticky"] * 5)
+            del repeat["product_id"]
+            self.assertEqual(a.post("/api/predict", json=repeat).json()["catalog_status"], "updated")
+            self.assertEqual(len([r for r in a.get(lookup).json()["items"] if r["source"] == "My product"]), 1)
             a.put(f"/api/wishlist/{key}")
             guest = a.cookies.get("hype_guest")
             self.assertEqual(a.post("/api/auth/register", json=data).status_code, 201)
+            self.assertEqual(a.get(lookup).json()["items"][0]["id"], snapshot["product_id"])
             self.assertEqual(a.get("/api/wishlist").json()[0]["id"], key)
             b.cookies.set("hype_guest", guest, path="/api")
             self.assertEqual(b.get("/api/history").json(), [])
@@ -37,7 +47,7 @@ class AccountTest(unittest.TestCase):
             self.assertEqual(a.put("/api/auth/me", json=dict(name="X")).status_code, 401)
             self.assertEqual(b.post("/api/auth/login", json={**login,"password":"wrong"}).status_code,401)
             self.assertEqual(b.post("/api/auth/login", json=login).json()["name"], "New")
-            self.assertEqual(b.get("/api/history").json()[0]["id"], key)
+            self.assertIn(key, [r["id"] for r in b.get("/api/history").json()])
         finally:
             with engine.begin() as db:
                 owner = db.scalar(select(accounts.c.owner).where(accounts.c.email == login["email"]))

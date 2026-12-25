@@ -43,6 +43,14 @@ products = Table("products", metadata,
 # Older databases also contain external snapshots. Keep those rows out of the app.
 active_product = products.c.data["source"].as_string() == "Sephora"
 
+personal = Table("personal_products", metadata,
+                 Column("owner", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+                 Column("identity", String, primary_key=True),
+                 Column("id", String, unique=True, nullable=False),
+                 Column("search", String, nullable=False),
+                 Column("data", JSON, nullable=False),
+                 Column("signals", JSON, nullable=False))
+
 predictions = Table("predictions", metadata,
                     Column("id", Integer, primary_key=True),
                     Column("owner", ForeignKey("users.id"), index=True, nullable=False),
