@@ -95,3 +95,26 @@ html:not([lang="en"]) .summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.preferences-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+.preferences-row .languages { margin: 0; }
+.preferences-row .languages button { padding-inline: 8px; }
+.music-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fffbf5aa;
+  border: 1px solid #e6afbc;
+  color: #a52f55;
+}
+.music-toggle[aria-pressed="true"] { background: #a52f55; color: white; }
+.preferences-row small { position: absolute; top: 100%; }

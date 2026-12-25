@@ -1,3 +1,4 @@
+import { MusicToggle } from "./MusicToggle";
 import {
   t,
   displayName,
@@ -235,6 +236,7 @@ function Workspace({
             <small>{account ? t("My profile") : t("or create account")}</small>
           </b>
         </button>
+        <div className="preferences-row">
         <div className="languages" role="group" aria-label={t("Language")}>
           {languages.map((code) => (
             <button
@@ -248,6 +250,8 @@ function Workspace({
               {code === "kk" ? "ҚАЗ" : code.toUpperCase()}
             </button>
           ))}
+        </div>
+        <MusicToggle />
         </div>
         <nav>
           {navigation.map(([label, Icon]) => (
