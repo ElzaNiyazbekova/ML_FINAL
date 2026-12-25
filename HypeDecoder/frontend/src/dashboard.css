@@ -2,9 +2,13 @@ body {
   font-size: 14px;
   background: #fbe4e7;
   color: #45242b;
-  padding: 2vw;
+  --page-inset: 2vw;
+  padding: var(--page-inset);
+  min-height: 100dvh;
 }
 .shell {
+  min-height: calc(100vh - 2 * var(--page-inset));
+  min-height: calc(100dvh - 2 * var(--page-inset));
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   max-width: 1380px;
@@ -88,7 +92,12 @@ nav button {
   font-weight: 500;
 }
 nav button:nth-last-child(2) {
-  margin-top: 44px;
+  margin-top: auto;
+}
+@media (min-width: 1025px) {
+  nav button:nth-last-child(3) {
+    margin-bottom: 39px;
+  }
 }
 nav button:hover,
 nav [aria-current] {
@@ -379,7 +388,7 @@ dialog::backdrop {
 }
 @media (max-width: 1100px) {
   body {
-    padding: 0;
+    --page-inset: 0px;
   }
   .shell {
     grid-template-columns: 190px minmax(0, 1fr);
@@ -402,8 +411,10 @@ dialog::backdrop {
 .menu-close {
   display: none;
 }
-#menu[open] {
-  display: contents;
+@media (width > 1024px) {
+  #menu[open] {
+    display: contents;
+  }
 }
 @media (max-width: 1024px) {
   .shell {
@@ -446,6 +457,8 @@ dialog::backdrop {
     overflow: hidden;
   }
   #menu {
+    position: fixed;
+    inset: 0 auto 0 0;
     margin: 0;
     padding: 0;
     border: 0;
@@ -456,7 +469,7 @@ dialog::backdrop {
     overscroll-behavior: contain;
     transform: translateX(-100%);
   }
-  #menu[open] {
+  #menu:modal {
     display: block;
     transform: translateX(0);
     box-shadow: 8px 0 36px #52223133;
@@ -465,7 +478,7 @@ dialog::backdrop {
     background: #52223166;
     opacity: 0;
   }
-  #menu[open]::backdrop {
+  #menu:modal::backdrop {
     opacity: 1;
   }
   #menu aside {
@@ -486,8 +499,8 @@ dialog::backdrop {
       display 300ms allow-discrete, overlay 300ms allow-discrete;
   }
   @starting-style {
-    #menu[open] { transform: translateX(-100%); }
-    #menu[open]::backdrop { opacity: 0; }
+    #menu:modal { transform: translateX(-100%); }
+    #menu:modal::backdrop { opacity: 0; }
   }
 }
 @media (max-width: 800px) {

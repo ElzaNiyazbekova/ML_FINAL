@@ -1,6 +1,23 @@
 .analyze {
-  min-height: 680px;
   overflow-wrap: anywhere;
+}
+@media (min-width: 621px) and (orientation: portrait) {
+  .shell .analyze:has(form:not([hidden]) .quick) {
+    --space: clamp(18px, 3dvh, 44px);
+    padding: clamp(24px, 10dvh - 50px, 100px) 4vw var(--space);
+    font-size: clamp(14px, 1.65vw, 18px);
+  }
+  .analyze:has(.quick) form,
+  .analyze form .quick {
+    gap: var(--space, 17px);
+  }
+  .analyze:has(.quick) form section {
+    padding: var(--space, 24px);
+  }
+  .analyze:has(.quick) form > .primary {
+    width: 100%;
+    justify-content: center;
+  }
 }
 .analyze form,
 .analysis-result,
