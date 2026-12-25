@@ -1,5 +1,5 @@
 import { t } from "./i18n";
-import { useId, useState, useEffect } from "react";
+import { useCallback, useId, useState, useEffect, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import "./bunny.css";
 
@@ -94,6 +94,8 @@ export function Bunny({ hug = false }: { hug?: boolean }) {
               fill="#f7a4b4"
               opacity=".52"
             />
+            <path className="happy-eye" d="M20 77 Q27 64 34 77" stroke="#482833"
+              strokeWidth="4" strokeLinecap="round" fill="none" />
             <g className="eyes">
               <ellipse cx="27" cy="74" rx="5.6" ry="7" fill="#482833" />
               <circle cx="25" cy="71" r="2" fill="white" />
@@ -107,6 +109,10 @@ export function Bunny({ hug = false }: { hug?: boolean }) {
             />
           </g>
         ))}
+        <g className="happy-mouth">
+          <path d="M95 91 Q105 96 115 91 C114 111 96 111 95 91" fill="#873c50" />
+          <path d="M99 102 Q105 97 111 102 Q105 110 99 102" fill="#ff9ab1" />
+        </g>
         <path d="M98 82 Q105 78 112 82 Q105 93 98 82" fill="#d27e89" />
         <g transform="translate(124 -3) rotate(20 35 25)">
           <svg width="77" height="48">
@@ -186,27 +192,49 @@ export function SavedBunny() {
     : null;
 }
 
-export function HugButton() {
-  const [hug, play] = useState(0);
+function HeartBurst({ id, remove }: { id: number; remove: (id: number) => void }) {
   useEffect(() => {
-    if (!hug) return;
-    const timer = window.setTimeout(() => play(0), 2100);
+    const timer = window.setTimeout(() => remove(id), 1700);
     return () => clearTimeout(timer);
-  }, [hug]);
+  }, [id, remove]);
+
+  return (
+    <span className="heart-burst" aria-hidden="true">
+      {[-2, -1, 0, 1, 2].map((lane, i) => {
+        const offset = (id * 37 + i * 17) % 23;
+        return (
+          <i key={lane} style={{
+            "--drift": (lane * 21 + offset - 11) + "px",
+            "--rise": -(66 + offset * 2) + "px",
+            "--tilt": (lane * 12 + offset - 11) + "deg",
+            animationDelay: (i * 45) + "ms",
+            fontSize: (15 + offset % 12) + "px",
+          } as CSSProperties}>♥</i>
+        );
+      })}
+    </span>
+  );
+}
+
+export function HugButton() {
+  const sequence = useRef(0);
+  const [bursts, setBursts] = useState<number[]>([]);
+  const remove = useCallback((id: number) => {
+    setBursts(active => active.filter(key => key !== id));
+  }, []);
   return (
     <button
       type="button"
-      className="hug-button"
+      className={"hug-button" + (bursts.length >= 3 ? " excited" : "")}
       title={t("Give bunny a hug")}
       aria-label={t("Give bunny a hug")}
-      onClick={() => play((n) => n + 1)}
+      onClick={() => {
+        const id = ++sequence.current;
+        setBursts(active => [...active.slice(-23), id]);
+      }}
     >
-      <Bunny key={hug} hug={!!hug} />
-      {hug > 0 && (
-        <span key={"hearts" + hug} aria-hidden="true">
-          ♡ ♥ ♡
-        </span>
-      )}
+      <Bunny hug={bursts.length > 0} />
+      {bursts.map(id => <HeartBurst key={id} id={id} remove={remove} />)}
     </button>
   );
 }

@@ -585,29 +585,37 @@ dialog::backdrop {
   width: 100%;
   position: relative;
 }
-.hug-button span {
+.hug-button { touch-action: manipulation; user-select: none; }
+.happy-eye, .happy-mouth, .hug-button .hug .eyes { display: none; }
+.hug-button .hug .happy-eye, .hug-button .hug .happy-mouth { display: initial; }
+.heart-burst {
   position: absolute;
-  top: -4px;
-  width: 100%;
-  color: #b12453;
-  font-size: 20px;
+  left: 50%;
+  top: 15%;
+  pointer-events: none;
+  line-height: 1;
 }
+.heart-burst i {
+  position: absolute;
+  color: #d93671;
+  font-style: normal;
+  text-shadow: 0 1px 3px #fff;
+  transform: translate(-50%, -50%) translate(var(--drift), -32px) rotate(var(--tilt));
+}
+.heart-burst i:nth-child(even) { color: #ff80a7; }
+.heart-burst i:nth-child(3) { color: #b32d64; }
 @media (prefers-reduced-motion: no-preference) {
-  .hug-button span {
-    animation: floatLove 2.1s ease-out both;
+  .heart-burst i { animation: floatLove 1.45s ease-out both; }
+  .hug-button .hug .ear { animation: happyEars .52s ease-in-out infinite; }
+  .hug-button.excited .hug .ear { animation-duration: .28s; }
+  .hug-button .hug .paw { animation-iteration-count: infinite; }
+  @keyframes happyEars {
+    0%, 100% { transform: rotate(4deg); }
+    50% { transform: rotate(-16deg); }
   }
   @keyframes floatLove {
-    0% {
-      opacity: 0;
-      transform: translateY(15px);
-    }
-    20%,
-    68% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-30px);
-    }
+    0% { opacity: 0; transform: translate(-50%, 0) scale(.3); }
+    18%, 60% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, 0) translate(var(--drift), var(--rise)) rotate(var(--tilt)) scale(1.15); }
   }
 }
