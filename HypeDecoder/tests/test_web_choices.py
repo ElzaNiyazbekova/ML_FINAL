@@ -18,3 +18,12 @@ class WebChoices(unittest.TestCase):
         self.assertEqual([r["id"] for r in result], ["rated", "sparse"])
         self.assertAlmostEqual(result[0]["overlap"], 1/3)
         self.assertIsNone(result[1]["rating"])
+
+        extra = item("unrated", tokens=["water", "glycerin", "oil"],
+                     worth=None, positive=None, reviews=None)
+        weak = dict(extra, id="weak", tokens=["water", "salt"])
+        result = recommend(src, [extra, weak, item("a"), item("b"), item("c"), item("d")], 50, "dry")
+        self.assertEqual([r["id"] for r in result], ["a", "b", "c", "unrated"])
+        self.assertIsNone(result[-1]["worth"])
+        self.assertEqual(recommend(src, [weak], 50, "dry"), [])
+        self.assertEqual(recommend(src, [extra], 50, "dry")[0]["id"], "unrated")

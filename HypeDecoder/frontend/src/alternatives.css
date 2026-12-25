@@ -85,3 +85,15 @@
   .swap-options { grid-template-columns: 1fr; }
   .swaps .swap-options button { gap: 2px; padding: 8px; }
 }
+
+.swap-limited, .swap-rated {
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.swap-rated { background: #eaf4ed; color: #254f41; }
+.swap-limited, .swaps .unrated tr > :last-child {
+  background: #fff1d5;
+  color: #754716;
+}

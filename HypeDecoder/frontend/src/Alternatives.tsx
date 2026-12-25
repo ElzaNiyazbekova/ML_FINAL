@@ -6,7 +6,7 @@ import "./alternatives.css";
 
 type Item = { name: string; brand: string; price: number; ml?: number | null };
 type Choice = Item & {
-  id: string; worth: number; reviews: number; positive: number;
+  id: string; worth: number | null; reviews: number | null; positive: number | null;
   rating: number | null; overlap: number; shared: string[]; count: number;
 };
 type ResponseData = { choices: Choice[]; rating: number | null };
@@ -53,7 +53,7 @@ export function Alternatives({ id, item, details, skin, budget }: Props) {
         <ArrowLeftRight size={17} /> {open ? t("Hide comparison") : t("Find alternatives")}
       </button>
       {open && <div className="swap-panel">
-        <strong><Sparkles size={16} /> {t("Worth it alternatives")}</strong>
+        <strong><Sparkles size={16} /> {t("Alternatives by formula")}</strong>
         <p>{t("Same category, ranked by shared ingredients. Similarity does not guarantee the same effect.")}</p>
         {budget != null && <label>
           <input type="checkbox" checked={limit} onChange={e => setLimit(e.target.checked)} />
@@ -68,6 +68,9 @@ export function Alternatives({ id, item, details, skin, budget }: Props) {
             <div className="swap-options">
               {data.choices.map((c, i) => (
                 <button key={c.id} aria-pressed={i === index} onClick={() => setIndex(i)}>
+                  <span className={c.worth == null ? "swap-limited" : "swap-rated"}>
+                    {c.worth == null ? t("Similar formula, few reviews") : t("Worth it")}
+                  </span>
                   <b>{c.brand}</b><span>{c.name}</span><strong>{money(c.price)}</strong>
                 </button>
               ))}
@@ -77,17 +80,18 @@ export function Alternatives({ id, item, details, skin, budget }: Props) {
                 { price: money(Math.abs(delta)) })}</b>
               <span>{t("Ingredient overlap · {n}", { n: percent(pick.overlap) })}</span>
             </div>
-            <table>
+            {pick.worth == null && <p role="status">{t("Too few reviews for a verdict. Compare the ingredients and price.")}</p>}
+            <table className={pick.worth == null ? "unrated" : undefined}>
               <thead><tr><th></th><th>{t("Your product")}</th><th>{t("Alternative")}</th></tr></thead>
               <tbody>
                 <tr><th>{t("Product")}</th><td>{displayName(item.brand)} · {displayName(item.name)}</td><td>{pick.brand} · {pick.name}</td></tr>
                 <tr><th>{t("Price")}</th><td>{money(item.price)}</td><td>{money(pick.price)}</td></tr>
                 <tr><th>{t("Volume")}</th><td>{volume(item)}</td><td>{volume(pick)}</td></tr>
                 <tr><th>{t("Price per ml")}</th><td>{unit(item)}</td><td>{unit(pick)}</td></tr>
-                <tr><th>{t("Worth it")}</th><td>{percent(details.classes[0].probability)}</td><td>{percent(pick.worth)}</td></tr>
-                <tr><th>{t("Review volume")}</th><td>{details.review_count}</td><td>{pick.reviews}</td></tr>
+                <tr><th>{t("Worth it")}</th><td>{percent(details.classes[0].probability)}</td><td>{pick.worth == null ? t("No verdict") : percent(pick.worth)}</td></tr>
+                <tr><th>{t("Review volume")}</th><td>{details.review_count}</td><td>{pick.reviews ?? "< 10"}</td></tr>
                 <tr><th>{t("Positive reviews")}</th><td>{details.review_count && details.negative_count != null
-                  ? percent(1 - details.negative_count / details.review_count) : "—"}</td><td>{percent(pick.positive)}</td></tr>
+                  ? percent(1 - details.negative_count / details.review_count) : "—"}</td><td>{pick.positive == null ? "—" : percent(pick.positive)}</td></tr>
                 {skin && <tr><th>★ · {t(skin)}</th><td>{stars(data.rating)}</td><td>{stars(pick.rating)}</td></tr>}
                 <tr><th>{t("Ingredients")}</th><td>{details.ingredient_count}</td><td>{pick.count}</td></tr>
               </tbody>

@@ -29,10 +29,14 @@ class LibraryTest(unittest.TestCase):
             self.assertEqual(b.get(path).status_code, 404)
             self.assertEqual(a.get(path, params={"budget": 0}).json()["choices"], [])
             choices = a.get(path, params={"budget": 50, "skin": "dry"}).json()["choices"]
-            self.assertTrue(0 < len(choices) <= 3)
+            self.assertTrue(0 < len(choices) <= 4)
             for choice in choices:
                 self.assertLessEqual(choice["price"], 50)
-                self.assertGreater(choice["worth"], .5)
+                if choice["worth"] is None:
+                    self.assertEqual(choice, choices[-1])
+                    self.assertIsNone(choice["positive"])
+                else:
+                    self.assertGreater(choice["worth"], .5)
                 self.assertNotEqual(choice["id"], item["id"])
                 self.assertTrue(choice["shared"])
             self.assertEqual(a.get(path, params={"budget": -1}).status_code, 422)
