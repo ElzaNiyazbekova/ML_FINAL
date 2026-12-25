@@ -6,7 +6,7 @@ Run from HypeDecoder with the project requirements, the private historical data 
 
 ```bash
 python -m unittest discover -s tests
-python -m app.main --demo
+python -m scripts.recommendation_demo
 ```
 
 The existing command-line demo picks example IDs from historical labels. The recommender evaluates the original items and all eligible replacements using v6. The reference verdict stays in the catalog for comparison. Mixed and Overhyped share one positive flag. Missing model evidence cannot qualify an alternative as Worth it.

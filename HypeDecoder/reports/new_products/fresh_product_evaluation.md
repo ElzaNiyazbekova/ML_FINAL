@@ -1,16 +1,18 @@
 # Day 10 · Fresh Product Evaluation (`D6`)
 
+**Update, 25 December 2026:** the v6 verdicts in sections 2, 4 and 5 are unreliable because of the review-count shift. See [section 7](#7-review-count-correction). The team chose to finish without human labels. [Section 8](#8-automatic-checks-without-human-labels) holds the final automatic checks. The verdicts for the 77 fresh products themselves have no measured accuracy.
+
 **Status:** `D6` **EVALUATED ONCE (partial — rule-based benchmark BLOCKED/DEFERRED; saved `v6` scored on eligible subset; independent human review PENDING).**
 
-No source data or frozen model artifacts (`models/v6/nlp_verdict.joblib`, `models/unified_v3_2.joblib`) were modified. All scoring outputs are written to `data/interim/fresh_products_scored.csv` (111 rows).
+No source data or frozen model artifacts (`models/v6/nlp_verdict.joblib`, `models/unified_v3_2.joblib`) were modified. All scoring outputs are written to `data/new_products/scores/fresh_products_scored.csv` (111 rows).
 
 ---
 
 ## 1. Two Sample Sizes & Reconciliation
 
-Source files audited with `src/models/audit_fresh_benchmark.py`:
-- `data/external/fresh_products_2026-12-24.csv` (111 unique products, 0 duplicates, 0 overlap with historical catalog or pilot IDs)
-- `data/external/fresh_reviews_2026-12-24.csv` (1,389 dated 1–5★ review rows covering 109 products)
+Source files audited with `src/new_products/audit_fresh_benchmark.py`:
+- `data/new_products/collected/fresh_products_2026-12-24.csv` (111 unique products, 0 duplicates, 0 overlap with historical catalog or pilot IDs)
+- `data/new_products/collected/fresh_reviews_2026-12-24.csv` (1,389 dated 1–5★ review rows covering 109 products)
 
 | Evaluation track | Eligible sample size | Blocking / exclusion breakdown |
 | --- | ---: | --- |
@@ -100,9 +102,89 @@ Reviewer: **Same-author / assistant qualitative check** (not independent human v
 Run from `ML_FINAL/HypeDecoder/` (uses `/opt/anaconda3/bin/python3` where `joblib` and `scikit-learn` are installed):
 
 ```bash
-python3 -m src.models.audit_fresh_benchmark \
-  --products data/external/fresh_products_2026-12-24.csv \
-  --reviews data/external/fresh_reviews_2026-12-24.csv
+python3 -m src.new_products.audit_fresh_benchmark \
+  --products data/new_products/collected/fresh_products_2026-12-24.csv \
+  --reviews data/new_products/collected/fresh_reviews_2026-12-24.csv
 ```
 
-The scoring script loaded `models/v6/nlp_verdict.joblib` read-only, evaluated `analyze_reviews` on the 47 rows with `is_recommended`, scored the 77 eligible products, and wrote `data/interim/fresh_products_scored.csv` (111 rows).
+The scoring script loaded `models/v6/nlp_verdict.joblib` read-only, evaluated `analyze_reviews` on the 47 rows with `is_recommended`, scored the 77 eligible products, and wrote `data/new_products/scores/fresh_products_scored.csv` (111 rows).
+
+---
+
+## 7. Review-count correction
+
+**Problem.** v6 uses the log of the review count as an input. The fresh file holds 10 to 18 reviews for most products, while the median training product has 247. The verdicts in section 4 mostly reflect that gap, so "74 of 77 Worth it" is not a finding.
+
+**Test on historical data.** Each held-out Sephora product was cut to 10 to 17 random reviews, averaged over five draws. Product-family folds are the same as in v6. All figures measure agreement with the 70/30 reference rule. Always guessing Mixed or Overhyped scores 66.4% accuracy and 39.9% macro F1.
+
+| Logistic regression | Accuracy, all reviews | Accuracy, 10 to 17 reviews | Macro F1, 10 to 17 reviews |
+| --- | ---: | ---: | ---: |
+| v6 | 80.35% | 50.96% | 49.95% |
+| Without review count | 74.15% | 70.49% | 68.59% |
+| **Without review count, trained on 10 to 17 reviews** | 73.16% | **72.71%** | **70.48%** |
+
+The last variant was chosen on these historical folds, before scoring the fresh products. It is saved as `models/v6_no_count/nlp_verdict.joblib`. v6 is unchanged. Choosing and reporting on the same folds makes the figure slightly optimistic. All values are in [fresh_model_evaluation.csv](fresh_model_evaluation.csv).
+
+**Fresh products, scored again.** These verdicts are superseded by section 8.3. The variant gives 39 Worth it and 38 Mixed or Overhyped, against 74 and 3 from v6. For 68 of 77 products the verdict stays the same in at least 90% of review resamples. This is a second scoring of the same products, made because of the defect above. It has no labels, so it shows no accuracy. Results are in `data/new_products/scores/fresh_products_scored_no_count.csv`.
+
+**Limits that remain.** Without the review count the model has no direct popularity signal, although the label compares quality with popularity. The fresh products come from other shops and mostly from brands absent from training, 90% of the collected reviews are 5 stars, and some star ratings contradict their text.
+
+**Human labels.** Blind sheets were prepared but not used. No human judgements were collected, and none are reported.
+
+```bash
+python3 -m src.new_products.train_fresh            # retrain the variant
+python3 -m src.new_products.train_fresh --score    # score the fresh products
+```
+
+---
+
+## 8. Automatic checks without human labels
+
+Run `python3 -m src.new_products.check_fresh`. All figures, including 95% bootstrap intervals over products or families, are in [fresh_automatic_checks.csv](fresh_automatic_checks.csv).
+
+### 8.1 Review model on the new reviews
+
+The reference is each reviewer's star rating. Three-star reviews are left out as ambiguous, which leaves 1,356 reviews.
+
+| Measure | Result |
+| --- | ---: |
+| Accuracy | 88.7% (86.3% to 91.0%) |
+| Always guessing positive | 96.2% |
+| 4 to 5 star reviews read as positive | 1,185 of 1,305 (90.8%) |
+| 1 to 2 star reviews read as negative | 18 of 51 (35.3%) |
+| ROC AUC | 0.725 |
+
+The model recognizes positive reviews on new shops. This file cannot show that it recognizes negative ones. There are only 51, and most of the 33 it missed contain plain praise, such as "love it" or "will repurchase", under a 1 or 2 star rating. The mismatch covers more products than the two named in section 4, so the collected star ratings are unreliable. Accuracy is below the always-positive baseline and should be reported with it.
+
+### 8.2 Product models on the newest Sephora products
+
+The 339 products whose family first received a review in 2022 or later are treated as unseen. Models train on the 1,274 older products. Reference verdicts are recomputed by ranking each product against older products only. This changed 6.2% of the new products' labels. Always guessing Worth it scores 66.1%.
+
+| Model | Accuracy, all reviews | Accuracy, 10 to 17 reviews | Macro F1, 10 to 17 reviews |
+| --- | ---: | ---: | ---: |
+| v6 | **79.1%** (74.9% to 83.1%) | 73.7% | 60.4% |
+| Without review count | 78.8% (74.5% to 83.0%) | **75.8%** (72.0% to 79.7%) | **74.0%** |
+| Without review count, trained on 10 to 17 reviews (saved in section 7) | 69.6% | 68.9% (64.4% to 73.7%) | 68.1% |
+
+- With full review histories, v6 holds up on newer products: 79.1% against 80.4% in cross-validation.
+- With 10 to 17 reviews, v6 finds only 23% of the Mixed or Overhyped products. Its accuracy looks acceptable because two thirds of newer products are Worth it.
+- The variant saved in section 7 does worse here than the simpler one, and barely beats always guessing Worth it on accuracy. Section 7 preferred it by about two points on historical folds. Cutoffs of July 2021 and July 2022 give the same order. The simpler variant therefore replaces it for products with few reviews. See section 8.3.
+
+### 8.3 Variant used for the fresh products
+
+The simpler variant, without review count and trained on all reviews, is saved as `models/v6_no_count_simple/nlp_verdict.joblib`. It is trained on all 1,613 labeled products. v6 and the section 7 variant are unchanged.
+
+**75.8% is slightly optimistic**, because the same test helped choose this variant. On the section 7 folds, where it came second, it scored 70.5%. Report both.
+
+It gives the 77 fresh products **61 Worth it and 16 Mixed or Overhyped**. The section 7 variant gave 39 and 38, so 22 products changed, all to Worth it. For 58 of 77 products the verdict stays the same in at least 90% of review resamples. Such a large change between two reasonable variants shows how uncertain individual verdicts are. Results are in `data/new_products/scores/fresh_products_scored_no_count_simple.csv`.
+
+```bash
+python3 -m src.new_products.train_fresh --simple          # train this variant
+python3 -m src.new_products.train_fresh --score --simple  # score the fresh products
+```
+
+### 8.4 What this does and does not show
+
+- These are results on Sephora products held out by date. They measure agreement with the 70/30 rule. First review date stands in for launch date.
+- Loves and review counts come from the final snapshot, so newer products had less time to collect both. This is one reason fewer of them are flagged. Older products' reviews written after the cutoff stay in training.
+- The accuracy of the verdicts on the 77 fresh products is still unknown. They come from other shops and have no reference verdicts.

@@ -84,7 +84,6 @@ class Day12Checks(unittest.TestCase):
         self.assertEqual(jaccard_similarity(["a", "b", "c"], ["a", "b", "d"])[0], 0.5)
         self.assertIsNone(jaccard_similarity([], ["a"])[0])
         result = find_alternatives("original", self.cat, self.skin, "dry")
-        self.assertEqual(result["flag_source"], "v6_flag")
         options = result["alternatives"]
         self.assertEqual(
             [o["product_id"] for o in options], ["other", "third", "second", "cheap"]
@@ -96,8 +95,8 @@ class Day12Checks(unittest.TestCase):
         )
         self.assertEqual(options[1]["shared_ingredients"], ["a", "c"])
 
-    def test_budget_search_includes_fourth_choice_even_with_legacy_caps(self):
-        r = self.basket(20, max_swaps_per_item=1, max_combinations=1)
+    def test_budget_search_includes_fourth_choice(self):
+        r = self.basket(20)
         self.assertEqual(r["status"], "matched")
         self.assertEqual(r["swaps"][0]["to_id"], "cheap")
         self.assertEqual(r["revised_total"], 20)
@@ -182,7 +181,8 @@ class Day12Checks(unittest.TestCase):
 class LocalNLPCheck(unittest.TestCase):
     def test_catalog_matches_direct_inference(self):
         from src.models.train_nlp import MODEL, ROOT
-        from src.recommender.similarity import flag_with_v6, load_catalog
+        from src.models.predict_nlp import predict_nlp
+        from src.recommender.similarity import load_catalog
 
         reviews = ROOT / "data/interim/reviews_clean.parquet"
         formulas = ROOT / "data/interim/ingredient_features.csv"
@@ -210,7 +210,7 @@ class LocalNLPCheck(unittest.TestCase):
         for row in sample.itertuples():
             with self.subTest(category=row.functional_category):
                 part = texts[texts.product_id.eq(row.product_id)]
-                direct = flag_with_v6(
+                direct = predict_nlp(
                     row.product_id,
                     row.price_usd,
                     row.functional_category,

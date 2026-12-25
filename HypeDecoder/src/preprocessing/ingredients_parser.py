@@ -1,13 +1,14 @@
-"""Inspect historical ingredient formats or build C2 features with --build."""
-import argparse
+"""Split a shop's ingredient text into a clean list of names.
+
+    python -m src.preprocessing.ingredients_parser   # rebuild ingredient_features.csv
+"""
 import ast
-import csv
 import html
 import json
 import re
-from collections import Counter
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+
+import pandas as pd
 
 MERGED = Path(__file__).resolve().parents[2] / "data/interim/products_merged.csv"
 FEATURES = MERGED.with_name("ingredient_features.csv")
@@ -23,56 +24,6 @@ def decode_entries(raw):
         # escaped backslashes and Unicode escapes (\N and \U) intact.
         literal = re.sub(r"(?<!\\)\\(?=[A-MO-TV-Z])", r"\\\\", raw)
         return ast.literal_eval(literal)
-
-
-def has_outer_semicolon(text):
-    """Identify semicolons outside parentheses and brackets."""
-    depth = 0
-    for char in text:
-        if char in "([":
-            depth += 1
-        elif char in ")]":
-            depth = max(0, depth - 1)
-        elif char == ";" and depth == 0:
-            return True
-    return False
-
-
-def inspect_formats(path=MERGED):
-    """Count list shapes and overlapping text patterns once per product."""
-    patterns = {
-        "semicolon": re.compile(r";"),
-        "nested parentheses": re.compile(r"\([^()]*\([^()]*\)[^()]*\)"),
-        "comma inside parentheses": re.compile(r"\([^()]*,[^()]*\)"),
-        "may contain": re.compile(r"\bmay contain\b", re.I),
-        "bracketed +/- or +-": re.compile(r"\[\s*\+/?-"),
-        "1,2-Hexanediol": re.compile(r"1,2-hexanediol", re.I),
-    }
-    counts = Counter(blank=0, single=0, multiple=0, unexpected=0)
-    ids = set()
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        for row in csv.DictReader(stream):
-            pid = row["product_id"].strip()
-            if not pid or pid in ids:
-                raise ValueError(f"Missing or repeated product ID at line {stream.line_num}")
-            ids.add(pid)
-            raw = row["ingredients"]
-            if not raw.strip():
-                counts["blank"] += 1
-                continue
-            try:
-                entries = decode_entries(raw)
-            except (SyntaxError, ValueError, RecursionError):
-                entries = None
-            if not (isinstance(entries, list) and entries
-                    and all(isinstance(s, str) for s in entries)):
-                counts["unexpected"] += 1
-                continue
-            counts["single" if len(entries) == 1 else "multiple"] += 1
-            for label, pattern in patterns.items():
-                counts[label] += int(any(pattern.search(s) for s in entries))
-            counts["outer semicolon"] += int(any(map(has_outer_semicolon, entries)))
-    return {"unique products": len(ids), **counts}
 
 
 # Exact whole-token aliases for water and fragrance label spellings only.
@@ -225,43 +176,16 @@ def parse_ingredients(raw):
 
 
 def build_features(source=MERGED, destination=FEATURES):
-    """Write one row per original ID, replacing only a completed feature table."""
-    source, destination = Path(source), Path(destination)
-    if source.resolve() == destination.resolve():
-        raise ValueError("Output must differ from the input")
-    counts = Counter()
-    ids = set()
-    with source.open(encoding="utf-8-sig", newline="") as stream:
-        with NamedTemporaryFile("w", encoding="utf-8", newline="", dir=destination.parent,
-                                delete=False) as temp:
-            try:
-                writer = csv.DictWriter(temp, fieldnames=[
-                    "product_id", "ingredients_raw", "ingredient_tokens", "optional_colorants",
-                    "ingredient_count", "parse_status", "parse_reason",
-                ])
-                writer.writeheader()
-                for row in csv.DictReader(stream):
-                    pid = row["product_id"]
-                    if not pid.strip() or pid.strip() in ids:
-                        raise ValueError("Missing or repeated product ID")
-                    ids.add(pid.strip())
-                    features = parse_ingredients(row["ingredients"])
-                    counts[features["parse_status"]] += 1
-                    for key in ("ingredient_tokens", "optional_colorants"):
-                        features[key] = json.dumps(features[key], ensure_ascii=False)
-                    writer.writerow(dict(product_id=pid, **features))
-                if not ids:
-                    raise ValueError("Empty product table")
-                temp.close()
-                Path(temp.name).replace(destination)
-            finally:
-                Path(temp.name).unlink(missing_ok=True)
-    return dict(counts)
+    """Parse every product and save one row per product."""
+    products = pd.read_csv(source, dtype=str, keep_default_na=False)
+    features = pd.DataFrame([parse_ingredients(raw) for raw in products.ingredients])
+    features.insert(0, "product_id", products.product_id)
+    for column in ("ingredient_tokens", "optional_colorants"):
+        features[column] = features[column].map(lambda names: json.dumps(names, ensure_ascii=False))
+    features["ingredient_count"] = features.ingredient_count.astype("Int64")
+    features.to_csv(destination, index=False)
+    return features.parse_status.value_counts().to_dict()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build", action="store_true", help="Write ingredient_features.csv")
-    stats = build_features() if parser.parse_args().build else inspect_formats()
-    for label, count in stats.items():
-        print(f"{label}: {count:,}")
+    print(build_features())

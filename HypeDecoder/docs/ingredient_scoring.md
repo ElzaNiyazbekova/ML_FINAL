@@ -4,13 +4,7 @@ The historical rule combines ingredient evidence with review stars. The [v6 anal
 
 ## C1 · Historical formula formats
 
-Run the read-only inspection from HypeDecoder/ with standard Python 3.
-
-```bash
-python3 -B src/preprocessing/ingredients_parser.py
-```
-
-The [inspection](../src/preprocessing/ingredients_parser.py) reads only `data/interim/products_merged.csv`. It checks product ID uniqueness and examines the outer list in each nonblank `ingredients` cell using `ast.literal_eval`. It prints counts without creating tokens, features or scores.
+The counts below come from a one-time inspection of `data/interim/products_merged.csv`. Its code is no longer in the project.
 
 ### Historical audit comparison
 

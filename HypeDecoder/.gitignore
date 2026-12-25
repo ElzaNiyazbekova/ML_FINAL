@@ -20,3 +20,6 @@ mlruns/
 cache/
 *.har
 playwright/.local-browsers/
+
+# Labelling sheets contain collected review text
+/archive/**/*.xlsx
