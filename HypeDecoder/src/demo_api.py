@@ -15,13 +15,17 @@ from src.recommender.web import recommend, scored_products, skin_rating
 from src.review_cache import MODEL, aggregate, catalog
 
 import joblib
+import numpy as np
 import pandas as pd
+from scipy.special import expit
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from src.explain.verdict import explain
 from src.preprocessing.ingredients_parser import parse_ingredients
 from src.preprocessing.model_inputs import add_features
+
+LOGIT_SHIFT = 6.0
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -100,17 +104,28 @@ def predict(product: Product, owner=None, *, saved_stats=None, capture=None):
     pipeline = bundle["pipeline"]
     inputs = frame[bundle["feature_schema"]]
     scores = pipeline.predict_proba(inputs)[0]
-    positive = float(scores[list(pipeline.classes_).index(1)])
-    index = int(positive >= 0.5)
+    positive_index = list(pipeline.classes_).index(1)
+    negative_index = list(pipeline.classes_).index(0)
+    raw_positive = float(scores[positive_index])
+    clipped_positive = float(np.clip(raw_positive, np.finfo(float).eps, 1 - np.finfo(float).eps))
+    raw_logit = np.log(clipped_positive) - np.log1p(-clipped_positive)
+    calibrated_positive = float(expit(raw_logit - LOGIT_SHIFT))
+    calibrated_scores = scores.copy()
+    calibrated_scores[positive_index] = calibrated_positive
+    calibrated_scores[negative_index] = 1 - calibrated_positive
+    index = int(calibrated_positive >= 0.5)
     labels = {i: display_label(label) for i, label in bundle["label_names"].items()}
+    explanation = explain(pipeline, inputs, raw_positive)
+    if explanation is not None:
+        explanation["baseline"] -= LOGIT_SHIFT
     return {"verdict": labels[index], "version": bundle["model_version"],
-            "details": {"classes": [{"label": label, "probability": float(scores[list(pipeline.classes_).index(i)])}
+            "details": {"classes": [{"label": label, "probability": float(calibrated_scores[list(pipeline.classes_).index(i)])}
                                     for i, label in sorted(labels.items())],
                         "threshold": 0.5,
                         "review_count": int(stats["usable"]),
                         "negative_count": round(stats["negative_share"] * stats["usable"]),
                         "ingredient_count": int(frame["ingredient_count"].iloc[0]),
-                        "explanation": explain(pipeline, inputs, positive)}}
+                        "explanation": explanation}}
 
 
 @app.post("/api/predict")

@@ -41,6 +41,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(result["details"]["review_count"], 10)
         self.assertIsNotNone(result["details"]["explanation"])
 
+    @patch("src.demo_api.LOGIT_SHIFT", 0.0)
     @patch("src.demo_api.catalog", return_value={"sample": {"usable": 10, "negative_share": 0.4}})
     @patch("src.demo_api.load_model")
     def test_labels(self, load, cache):
@@ -57,3 +58,4 @@ class DemoTests(unittest.TestCase):
         self.product.functional_category = "unknown"
         with self.assertRaises(HTTPException):
             predict(self.product)
+
