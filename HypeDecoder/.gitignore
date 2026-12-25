@@ -23,3 +23,9 @@ playwright/.local-browsers/
 
 # Labelling sheets contain collected review text
 /archive/**/*.xlsx
+
+# Local working documents
+/docs/*
+!/docs/cover.svg
+!/docs/demo_scenarios.md
+!/docs/ingredient_scoring.md
