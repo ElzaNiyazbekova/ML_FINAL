@@ -69,21 +69,50 @@ export default function Analyze({
   );
   const [link, setLink] = useState("");
   const [live, setLive] = useState<Imported>();
+  const [progress, setProgress] = useState({ loaded: 0, total: 0 });
+  const percent = progress.total ? Math.floor(100 * progress.loaded / progress.total) : 0;
+  const caption = progress.total
+    ? t("Reviews loaded: {n} of {total}", { n: progress.loaded, total: progress.total })
+    : t("Loading product and reviews…");
   const [minimized, setMinimized] = useState(false);
   const [loading, setLoading] = useState(false);
   const [issue, setIssue] = useState("");
   async function loadLink() {
+    setProgress({ loaded: 0, total: 0 });
     setMinimized(false);
     setLoading(true);
     setIssue("");
     try {
-      const response = await fetch("/api/import/sephora", {
+      const response = await fetch("/api/import/sephora?stream=true", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: link.trim() }),
       });
-      const data = await response.json();
-      if (!response.ok) setIssue(typeof data.detail === "string" ? data.detail : "Could not import product.");
-      else setLive(data);
+      if (!response.ok || !response.body) throw Error();
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let pending = "";
+      let finishAt = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) throw Error();
+        pending += value;
+        const lines = pending.split("\n");
+        pending = lines.pop()!;
+        for (const line of lines) {
+          const event = JSON.parse(line);
+          if (event.detail) {
+            setIssue(event.detail);
+            return;
+          }
+          if (event.result) {
+            const delay = finishAt - performance.now();
+            if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+            setLive(event.result);
+            return;
+          }
+          if (event.loaded === event.total) finishAt = performance.now() + 600;
+          setProgress({ loaded: event.loaded, total: event.total });
+        }
+      }
     } catch {
       setIssue("Could not import product.");
     } finally {
@@ -302,13 +331,22 @@ export default function Analyze({
               </label>
               <small>{t("Paste a link to fill in the details and reviews, or complete the fields below.")}</small>
               {loading && (minimized ? (
-                <small role="status">{t("Loading product and reviews…")}</small>
+                <button type="button" className="save-result" onClick={() => setMinimized(false)}>
+                  {caption} · {percent}%
+                </button>
               ) : createPortal(
                 <div className="import-overlay">
                   <div className="import-loader">
                     <button type="button" aria-label={t("Minimize")} onClick={() => setMinimized(true)}>−</button>
-                    <div className="import-spin" aria-hidden="true"><Bunny hug /></div>
-                    <strong role="status">{t("Loading product and reviews…")}</strong>
+                    <div className="bunny-path" role="progressbar" aria-label={caption}
+                      aria-valuenow={progress.total ? percent : undefined}>
+                      <div className="bunny-fill" style={{ width: percent + "%" }} />
+                      <div className="bunny-position" style={{ left: percent + "%" }}>
+                        <div className="import-spin" aria-hidden="true"><Bunny hug /></div>
+                      </div>
+                    </div>
+                    <b className="import-percent">{percent}%</b>
+                    <strong role="status">{caption}</strong>
                   </div>
                 </div>,
                 document.body,

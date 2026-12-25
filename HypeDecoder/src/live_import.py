@@ -146,7 +146,7 @@ def identify(url):
     return match[1].upper(), sku
 
 
-def download(pid, sku):
+def download(pid, sku, progress=None):
     params = {"productId": pid}
     if sku:
         params["skuId"] = sku
@@ -172,6 +172,8 @@ def download(pid, sku):
             if row.ProductId == pid and (row.ContentLocale or "").lower().startswith("en") and text and row.Id:
                 texts[row.Id] = text
         offset += len(page.Results)
+        if progress and page.TotalResults:
+            progress(min(offset, page.TotalResults), page.TotalResults)
         if offset >= page.TotalResults:
             break
         if not page.Results:
@@ -183,14 +185,14 @@ def download(pid, sku):
                 category=card.parentCategory.displayName), list(texts.values())
 
 
-def cached(pid, sku, model):
+def cached(pid, sku, model, progress=None):
     key = f"{model['model_version']}:{pid}:{sku or 'default'}"
     with engine.connect() as db:
         hit = db.scalar(select(rapid_cache.c.data).where(rapid_cache.c.id == key,
                                                          rapid_cache.c.expires > time.time()))
     if hit:
         return hit["item"], hit["stats"]
-    item, texts = download(pid, sku)
+    item, texts = download(pid, sku, progress)
     stats = None
     if len(texts) >= 10:
         stats = aggregate(model, pd.DataFrame({"product_id": "live", "review_text": texts})).get("live")
@@ -203,11 +205,11 @@ def cached(pid, sku, model):
     return item, stats
 
 
-def prepare(url, owner, model):
+def prepare(url, owner, model, progress=None):
     try:
         pid, sku = identify(url)
         with network:
-            item, stats = cached(pid, sku, model)
+            item, stats = cached(pid, sku, model, progress)
     except (OSError, TransportError, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(502, "Could not import product.") from None
     token = secrets.token_urlsafe(24)

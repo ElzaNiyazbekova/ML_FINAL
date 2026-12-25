@@ -2,7 +2,9 @@
 import json
 from functools import lru_cache
 from typing import Annotated, Literal
-from fastapi import Depends, Query
+import anyio
+from fastapi import Depends, Query, Response
+from fastapi.responses import StreamingResponse
 from src import live_import
 from src.accounts import guest, router as accounts_router
 from src.library_api import display_label, owned, router, save_prediction
@@ -155,6 +157,40 @@ class ImportRequest(BaseModel):
     url: str = Field(max_length=4096)
 
 
+async def import_events(url, owner):
+    sender, receiver = anyio.create_memory_object_stream(2)
+
+    def send(event):
+        anyio.from_thread.run(sender.send, event)
+
+    def run():
+        def progress(loaded, total):
+            send({"loaded": loaded, "total": total})
+
+        try:
+            result = live_import.prepare(url, owner, load_model(), progress)
+            send({"result": result})
+        except HTTPException as exc:
+            send({"detail": exc.detail})
+        except (anyio.BrokenResourceError, anyio.ClosedResourceError):
+            return
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(anyio.to_thread.run_sync, run)
+        async with receiver:
+            async for event in receiver:
+                yield json.dumps(event) + "\n"
+                if "result" in event or "detail" in event:
+                    break
+
+
 @app.post("/api/import/sephora")
-def import_sephora(request: ImportRequest, owner: str = Depends(guest)):
-    return live_import.prepare(request.url, owner, load_model())
+def import_sephora(request: ImportRequest, response: Response, owner: str = Depends(guest),
+                   stream: bool = False):
+    if not stream:
+        return live_import.prepare(request.url, owner, load_model())
+    output = StreamingResponse(import_events(request.url, owner), media_type="application/x-ndjson",
+                               headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    for cookie in response.headers.getlist("set-cookie"):
+        output.headers.append("set-cookie", cookie)
+    return output

@@ -25,7 +25,9 @@ class ImportTests(unittest.TestCase):
             card, dict(data=dict(HasErrors=False, TotalResults=12, Offset=0, Results=reviews[:6])),
             dict(data=dict(HasErrors=False, TotalResults=12, Offset=6,
                            Results=reviews[5:] + [dict(reviews[0], Id="other", ProductId="P1")]))]
-        item, texts = api.download(*api.identify(self.url))
+        steps = []
+        item, texts = api.download(*api.identify(self.url), lambda n, total: steps.append((n, total)))
+        self.assertEqual(steps, [(6, 12), (12, 12)])
         self.assertEqual(len(texts), 10)
         self.assertEqual(item["ml"], 30)
         self.assertEqual(item["ingredients"], "Water, Glycerin")
@@ -88,3 +90,21 @@ class QuotaTests(unittest.TestCase):
             finally:
                 with api.engine.begin() as db:
                     db.execute(api.rapid_quota.delete().where(api.rapid_quota.c.id == api.HOST))
+
+
+class ImportProgressTests(unittest.TestCase):
+    def test_stream(self):
+        import json
+        from fastapi.testclient import TestClient
+        from src.demo_api import app, guest
+
+        def run(url, owner, model, progress):
+            progress(100, 150)
+            progress(150, 150)
+            return {"count": 133}
+
+        with patch.dict(app.dependency_overrides, {guest: lambda: "test"}), patch.object(
+                api, "prepare", side_effect=run), patch("src.demo_api.load_model"):
+            response = TestClient(app).post("/api/import/sephora?stream=true", json={"url": "test"})
+        self.assertEqual([json.loads(line) for line in response.iter_lines()], [
+            {"loaded": 100, "total": 150}, {"loaded": 150, "total": 150}, {"result": {"count": 133}}])

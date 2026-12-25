@@ -195,7 +195,7 @@
 }
 .import-loader {
   position: relative;
-  width: min(320px, 90vw);
+  width: min(390px, 90vw);
   padding: 32px 22px 24px;
   text-align: center;
   background: #fff8f6;
@@ -217,10 +217,9 @@
 .import-spin {
   display: grid;
   place-items: center;
-  width: min(144px, 38vh);
+  width: 76px;
   aspect-ratio: 1;
-  margin: 0 auto 20px;
-  padding: 12px;
+  padding: 5px;
   border-radius: 50%;
   background: radial-gradient(circle, #fbdbe6, #ffedf3);
   border: 3px solid #f7cada;
@@ -230,4 +229,32 @@
 @media (prefers-reduced-motion: no-preference) {
   .import-spin { animation: import-turn 2.6s linear infinite; }
   @keyframes import-turn { to { transform: rotate(1turn); } }
+}
+
+.bunny-path {
+  position: relative;
+  margin: 106px 24px 14px;
+  height: 11px;
+  border-radius: 20px;
+  background: #f3dce5;
+}
+.bunny-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #efa2bb, #b73b70);
+}
+.bunny-position {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+}
+.import-percent {
+  display: block;
+  font-size: 24px;
+  color: #ad3668;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bunny-position { transition: left .55s ease; }
+  .bunny-fill { transition: width .55s ease; }
 }
