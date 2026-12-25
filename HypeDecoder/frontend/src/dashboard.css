@@ -398,37 +398,96 @@ dialog::backdrop {
     font-size: 12px;
   }
 }
-@media (max-width: 1000px) {
+.menu-bar,
+.menu-close {
+  display: none;
+}
+#menu[open] {
+  display: contents;
+}
+@media (max-width: 1024px) {
   .shell {
     display: block;
   }
-  aside {
-    padding: 12px 16px;
+  .menu-bar {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    background: linear-gradient(110deg, #ffe8e7, #f9d7df);
   }
-  .logo {
+  .menu-bar .logo {
+    margin: auto;
+    padding-right: 44px;
     flex-direction: row;
-    justify-content: center;
   }
-  .logo > .bow {
-    width: 58px;
+  .menu-bar .bow {
+    width: 48px;
   }
-  .logo:after,
-  .shell aside .profile {
+  .logo:after {
     display: none;
   }
-  nav {
-    flex-direction: row;
-    justify-content: space-around;
-    margin-top: 6px;
+  .menu-bar button,
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fffbf5;
+    color: #a52f55;
+    box-shadow: 0 3px 10px #ad546426;
+  }
+  .menu-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+  body:has(#menu:modal) {
+    overflow: hidden;
+  }
+  #menu {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(320px, 88vw);
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0 26px 26px 0;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+  }
+  #menu[open] {
+    display: block;
+    transform: translateX(0);
+    box-shadow: 8px 0 36px #52223133;
+  }
+  #menu::backdrop {
+    background: #52223166;
+    opacity: 0;
+  }
+  #menu[open]::backdrop {
+    opacity: 1;
+  }
+  #menu aside {
+    min-height: 100%;
+    padding: 20px;
+  }
+  #menu .profile {
+    margin: 15px auto;
   }
   nav button:nth-last-child(2) {
-    margin-top: 0;
+    margin-top: 12px;
   }
-  nav button {
-    gap: 5px;
-    white-space: nowrap;
-    font-size: 13px;
-    padding: 10px 6px;
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  #menu, #menu::backdrop {
+    transition: transform 300ms cubic-bezier(.22,.8,.28,1), opacity 250ms;
+    transition: transform 300ms cubic-bezier(.22,.8,.28,1), opacity 250ms,
+      display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  @starting-style {
+    #menu[open] { transform: translateX(-100%); }
+    #menu[open]::backdrop { opacity: 0; }
   }
 }
 @media (max-width: 800px) {
@@ -467,23 +526,8 @@ dialog::backdrop {
   .counted {
     font-size: 12px;
   }
-  nav button {
-    flex-direction: column;
-    font-size: 12px;
-  }
 }
 @media (max-width: 620px) {
-  nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-  }
-  nav button {
-    justify-content: center;
-    padding: 5px 2px;
-    font-size: 11px;
-    gap: 2px;
-  }
   main {
     padding: 14px 10px;
   }

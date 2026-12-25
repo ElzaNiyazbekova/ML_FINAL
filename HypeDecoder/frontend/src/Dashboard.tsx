@@ -15,6 +15,7 @@ import { Insights } from "./Insights";
 import Analyze from "./Analyze";
 import { useRef, useState, useEffect } from "react";
 import {
+  Menu,
   LayoutDashboard,
   Sparkles,
   Heart,
@@ -138,6 +139,25 @@ function Workspace({
   const [error, setError] = useState("");
   const saved = samples.filter((r) => r.saved);
   const [section, setSection] = useState<Section>(page);
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const panel = drawer.current!;
+    const compact = window.matchMedia("(max-width: 1024px)");
+    function syncMenu() {
+      panel.close();
+      if (!compact.matches) panel.show();
+    }
+    function dismissMenu() {
+      if (compact.matches) panel.close();
+    }
+    syncMenu();
+    compact.addEventListener("change", syncMenu);
+    window.addEventListener("hashchange", dismissMenu);
+    return () => {
+      compact.removeEventListener("change", syncMenu);
+      window.removeEventListener("hashchange", dismissMenu);
+    };
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (section === "Analyze") return;
@@ -181,6 +201,7 @@ function Workspace({
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   function open(name: Section) {
+    if (drawer.current?.matches(":modal")) drawer.current.close();
     if (name === "About model") {
       setSection(name);
       dialog.current?.showModal();
@@ -218,62 +239,78 @@ function Workspace({
   return (
     <div className="shell">
       <SavedBunny />
-      <aside>
-        <div className="logo">
-          <Bow />
-          HypeDecoder
-        </div>
-        <button
-          className="profile"
-          aria-current={section === "Profile" ? "page" : undefined}
-          onClick={() => open("Profile")}
-        >
-          <span>
-            <Bunny />
-          </span>
-          <b>
-            {account?.name ?? t("Sign in")}
-            <small>{account ? t("My profile") : t("or create account")}</small>
-          </b>
+      <div className="menu-bar">
+        <button aria-label={t("Menu")} aria-haspopup="dialog" aria-controls="menu"
+          onClick={() => drawer.current?.showModal()}>
+          <Menu />
         </button>
-        <div className="preferences-row">
-        <div className="languages" role="group" aria-label={t("Language")}>
-          {languages.map((code) => (
-            <button
-              key={code}
-              lang={code}
-              aria-label={languageName(code)}
-              title={languageName(code)}
-              aria-pressed={language === code}
-              onClick={() => switchLanguage(code)}
-            >
-              {code === "kk" ? "ҚАЗ" : code.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <MusicToggle />
-        </div>
-        <nav>
-          {navigation.map(([label, Icon]) => (
-            <button
-              key={label}
-              onClick={() => open(label)}
-              aria-current={label === section ? "page" : undefined}
-            >
-              <Icon size={18} />
-              {t(
-                label === "Insights"
-                  ? "Beauty stats"
-                  : label === "History"
-                    ? "Beauty diary"
-                    : label === "Profile"
-                      ? "My profile"
-                      : label,
-              )}
-            </button>
-          ))}
-        </nav>
-      </aside>
+        <div className="logo"><Bow />HypeDecoder</div>
+      </div>
+      <dialog id="menu" ref={drawer} aria-label={t("Menu")}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && event.currentTarget.matches(":modal"))
+            event.currentTarget.close();
+        }}>
+        <aside>
+          <button className="menu-close" aria-label={t("Close")} onClick={() => drawer.current?.close()}>
+            <X />
+          </button>
+          <div className="logo">
+            <Bow />
+            HypeDecoder
+          </div>
+          <button
+            className="profile"
+            aria-current={section === "Profile" ? "page" : undefined}
+            onClick={() => open("Profile")}
+          >
+            <span>
+              <Bunny />
+            </span>
+            <b>
+              {account?.name ?? t("Sign in")}
+              <small>{account ? t("My profile") : t("or create account")}</small>
+            </b>
+          </button>
+          <div className="preferences-row">
+          <div className="languages" role="group" aria-label={t("Language")}>
+            {languages.map((code) => (
+              <button
+                key={code}
+                lang={code}
+                aria-label={languageName(code)}
+                title={languageName(code)}
+                aria-pressed={language === code}
+                onClick={() => switchLanguage(code)}
+              >
+                {code === "kk" ? "ҚАЗ" : code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <MusicToggle />
+          </div>
+          <nav>
+            {navigation.map(([label, Icon]) => (
+              <button
+                key={label}
+                onClick={() => open(label)}
+                aria-current={label === section ? "page" : undefined}
+              >
+                <Icon size={18} />
+                {t(
+                  label === "Insights"
+                    ? "Beauty stats"
+                    : label === "History"
+                      ? "Beauty diary"
+                      : label === "Profile"
+                        ? "My profile"
+                        : label,
+                )}
+              </button>
+            ))}
+          </nav>
+        </aside>
+      </dialog>
       {section === "Profile" ? (
         <Profile account={account} />
       ) : section === "Insights" ? (
